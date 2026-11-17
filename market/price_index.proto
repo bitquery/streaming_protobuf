@@ -228,9 +228,76 @@ message PairUpdate {
   PoolPriceUpdate PoolPriceUpdateInQuoteTokens = 14;
 }
 
+// Supply is a token's or a currency's supply as last known, with the second it was
+// taken. It carries no price, unlike MarketCapUpdate: a meta update is sent when the
+// supply changes, not when the price does, so a market cap on it would go stale.
+message Supply {
+  // TotalSupply is the on-chain total; for a Solana Token-2022 mint with a scaled UI
+  // amount it is the raw total times the multiplier, as on TokenUpdate.MarketCapUpdate.
+  double TotalSupply = 1;
+  optional double CirculatingSupply = 2;
+  optional double MaxSupply = 3;
+  // UpdatedAt is the unix second the figure was taken: the block of the trade it was
+  // read with, or the reference source's update for a currency.
+  uint32 UpdatedAt = 4;
+}
+
+// RealWorldAsset says that a token is an issuer's tokenized real-world asset (a tokenized
+// stock) and whose. The trading node decides it from the token's on-chain control
+// addresses, never from its name or symbol.
+message RealWorldAsset {
+  // IssuerName is the issuer as the matching rule names it ("xStocks", "Ondo", "Backpack").
+  string IssuerName = 1;
+  // IssuerAddress is the control address the rule matched: an EIP-1967 beacon or
+  // ProxyAdmin on EVM chains, the mint or freeze authority on Solana, the role admin of
+  // Coinbase's tokens on Base. It is shared by all of the issuer's tokens on the chain.
+  string IssuerAddress = 2;
+  // IssuerRule is the id of the rule that matched, as the node's config names it.
+  string IssuerRule = 3;
+  // TickerSymbol and TickerName are the underlying asset's ("AAPL", "Apple Inc."); empty
+  // when not known.
+  string TickerSymbol = 4;
+  string TickerName = 5;
+  // TickerSource is where the ticker came from: "registry" (the node's reference file),
+  // "symbol" (the token's symbol less the issuer's suffix), or "" when there is none.
+  string TickerSource = 6;
+  // Multiplier is how many units of the underlying one token stands for, as the token
+  // reports it (a Solana Token-2022 scaled UI amount); 0 when it is not known, as on
+  // EVM chains for now.
+  double Multiplier = 7;
+}
+
+// TokenMetaUpdate is what is known about a token apart from its price. It is sent the
+// first time a process sees the token, when one of its fields changes, and when its
+// supply changed and the node's minimum interval passed. Each update carries the whole
+// current state, so the latest one is the answer.
+message TokenMetaUpdate {
+  Currency Currency = 1;
+  Token Token = 2;
+  // Decimals is the token's own, as the chain reports it.
+  uint32 Decimals = 3;
+  Supply Supply = 4;
+  // Rwa is absent when the token is not a recognised real-world asset.
+  RealWorldAsset Rwa = 5;
+}
+
+// CurrencyMetaUpdate is what is known about a currency apart from its price, sent on the
+// same terms as TokenMetaUpdate, for the currencies of the node's reference file and
+// for a currency that is one real-world-asset token.
+message CurrencyMetaUpdate {
+  Currency Currency = 1;
+  Supply Supply = 2;
+  // Rwa is the RealWorldAsset of the token the currency is; absent otherwise.
+  RealWorldAsset Rwa = 3;
+}
+
 message PriceIndexMessage {
   uint64 Time = 1;
   repeated CurrencyUpdate CurrencyUpdates = 2;
   repeated TokenUpdate TokenUpdates = 3;
   repeated PairUpdate PairUpdates = 4;
+  // TokenMetaUpdates and CurrencyMetaUpdates are the meta updates due in this batch;
+  // most batches carry none.
+  repeated TokenMetaUpdate TokenMetaUpdates = 5;
+  repeated CurrencyMetaUpdate CurrencyMetaUpdates = 6;
 }
