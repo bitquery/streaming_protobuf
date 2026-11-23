@@ -1087,8 +1087,12 @@ type TokenUpdate struct {
 	Liquidity       *Liquidity             `protobuf:"bytes,6,opt,name=Liquidity,proto3" json:"Liquidity,omitempty"`
 	RankingDetail   *RankingDetail         `protobuf:"bytes,7,opt,name=RankingDetail,proto3" json:"RankingDetail,omitempty"`
 	LeadingPool     *LeadingPool           `protobuf:"bytes,8,opt,name=LeadingPool,proto3" json:"LeadingPool,omitempty"`
-	unknownFields   protoimpl.UnknownFields
-	sizeCache       protoimpl.SizeCache
+	// Rwa is the token's real-world asset (a tokenized stock: issuer and ticker) as the node had decided it
+	// when it sent the update; absent when the token is none or not yet decided. TokenMetaUpdate carries the
+	// same and is the record; this copy rides on every update for the stream's readers.
+	Rwa           *RealWorldAsset `protobuf:"bytes,9,opt,name=Rwa,proto3" json:"Rwa,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
 }
 
 func (x *TokenUpdate) Reset() {
@@ -1173,6 +1177,13 @@ func (x *TokenUpdate) GetRankingDetail() *RankingDetail {
 func (x *TokenUpdate) GetLeadingPool() *LeadingPool {
 	if x != nil {
 		return x.LeadingPool
+	}
+	return nil
+}
+
+func (x *TokenUpdate) GetRwa() *RealWorldAsset {
+	if x != nil {
+		return x.Rwa
 	}
 	return nil
 }
@@ -1374,8 +1385,12 @@ type PairUpdate struct {
 	RankingDetail                *RankingDetail         `protobuf:"bytes,12,opt,name=RankingDetail,proto3" json:"RankingDetail,omitempty"`
 	PoolPriceUpdate              *PoolPriceUpdate       `protobuf:"bytes,13,opt,name=PoolPriceUpdate,proto3" json:"PoolPriceUpdate,omitempty"`
 	PoolPriceUpdateInQuoteTokens *PoolPriceUpdate       `protobuf:"bytes,14,opt,name=PoolPriceUpdateInQuoteTokens,proto3" json:"PoolPriceUpdateInQuoteTokens,omitempty"`
-	unknownFields                protoimpl.UnknownFields
-	sizeCache                    protoimpl.SizeCache
+	// TokenRwa and QuoteTokenRwa are Token's and QuoteToken's real-world asset, as TokenUpdate.Rwa: absent
+	// when the token is none or not yet decided. A Trade carries them through its Pair.
+	TokenRwa      *RealWorldAsset `protobuf:"bytes,15,opt,name=TokenRwa,proto3" json:"TokenRwa,omitempty"`
+	QuoteTokenRwa *RealWorldAsset `protobuf:"bytes,16,opt,name=QuoteTokenRwa,proto3" json:"QuoteTokenRwa,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
 }
 
 func (x *PairUpdate) Reset() {
@@ -1502,6 +1517,20 @@ func (x *PairUpdate) GetPoolPriceUpdate() *PoolPriceUpdate {
 func (x *PairUpdate) GetPoolPriceUpdateInQuoteTokens() *PoolPriceUpdate {
 	if x != nil {
 		return x.PoolPriceUpdateInQuoteTokens
+	}
+	return nil
+}
+
+func (x *PairUpdate) GetTokenRwa() *RealWorldAsset {
+	if x != nil {
+		return x.TokenRwa
+	}
+	return nil
+}
+
+func (x *PairUpdate) GetQuoteTokenRwa() *RealWorldAsset {
+	if x != nil {
+		return x.QuoteTokenRwa
 	}
 	return nil
 }
@@ -2007,7 +2036,7 @@ const file_market_price_index_proto_rawDesc = "" +
 	"\vPriceUpdate\x18\x02 \x01(\v2 .marketdata_messages.PriceUpdateR\vPriceUpdate\x12S\n" +
 	"\x0fMarketCapUpdate\x18\x03 \x01(\v2$.marketdata_messages.MarketCapUpdateH\x00R\x0fMarketCapUpdate\x88\x01\x01\x12<\n" +
 	"\tLiquidity\x18\x04 \x01(\v2\x1e.marketdata_messages.LiquidityR\tLiquidityB\x12\n" +
-	"\x10_MarketCapUpdate\"\xab\x04\n" +
+	"\x10_MarketCapUpdate\"\xe2\x04\n" +
 	"\vTokenUpdate\x129\n" +
 	"\bCurrency\x18\x01 \x01(\v2\x1d.marketdata_messages.CurrencyR\bCurrency\x120\n" +
 	"\x05Token\x18\x02 \x01(\v2\x1a.marketdata_messages.TokenR\x05Token\x12B\n" +
@@ -2016,7 +2045,8 @@ const file_market_price_index_proto_rawDesc = "" +
 	"\aRanking\x18\x05 \x01(\v2\x1c.marketdata_messages.RankingR\aRanking\x12<\n" +
 	"\tLiquidity\x18\x06 \x01(\v2\x1e.marketdata_messages.LiquidityR\tLiquidity\x12H\n" +
 	"\rRankingDetail\x18\a \x01(\v2\".marketdata_messages.RankingDetailR\rRankingDetail\x12B\n" +
-	"\vLeadingPool\x18\b \x01(\v2 .marketdata_messages.LeadingPoolR\vLeadingPoolB\x12\n" +
+	"\vLeadingPool\x18\b \x01(\v2 .marketdata_messages.LeadingPoolR\vLeadingPool\x125\n" +
+	"\x03Rwa\x18\t \x01(\v2#.marketdata_messages.RealWorldAssetR\x03RwaB\x12\n" +
 	"\x10_MarketCapUpdate\"=\n" +
 	"\aRanking\x12\x1a\n" +
 	"\bPosition\x18\x01 \x01(\rR\bPosition\x12\x16\n" +
@@ -2027,7 +2057,7 @@ const file_market_price_index_proto_rawDesc = "" +
 	"\vLeadingPool\x12\x1a\n" +
 	"\bMarketId\x18\x01 \x01(\tR\bMarketId\x12\"\n" +
 	"\fQuoteTokenId\x18\x02 \x01(\tR\fQuoteTokenId\x12 \n" +
-	"\vPoolAddress\x18\x03 \x01(\tR\vPoolAddress\"\xe3\a\n" +
+	"\vPoolAddress\x18\x03 \x01(\tR\vPoolAddress\"\xef\b\n" +
 	"\n" +
 	"PairUpdate\x129\n" +
 	"\bCurrency\x18\x01 \x01(\v2\x1d.marketdata_messages.CurrencyR\bCurrency\x12C\n" +
@@ -2046,7 +2076,9 @@ const file_market_price_index_proto_rawDesc = "" +
 	"\tLiquidity\x18\v \x01(\v2\x1e.marketdata_messages.LiquidityR\tLiquidity\x12H\n" +
 	"\rRankingDetail\x18\f \x01(\v2\".marketdata_messages.RankingDetailR\rRankingDetail\x12N\n" +
 	"\x0fPoolPriceUpdate\x18\r \x01(\v2$.marketdata_messages.PoolPriceUpdateR\x0fPoolPriceUpdate\x12h\n" +
-	"\x1cPoolPriceUpdateInQuoteTokens\x18\x0e \x01(\v2$.marketdata_messages.PoolPriceUpdateR\x1cPoolPriceUpdateInQuoteTokensB\x12\n" +
+	"\x1cPoolPriceUpdateInQuoteTokens\x18\x0e \x01(\v2$.marketdata_messages.PoolPriceUpdateR\x1cPoolPriceUpdateInQuoteTokens\x12?\n" +
+	"\bTokenRwa\x18\x0f \x01(\v2#.marketdata_messages.RealWorldAssetR\bTokenRwa\x12I\n" +
+	"\rQuoteTokenRwa\x18\x10 \x01(\v2#.marketdata_messages.RealWorldAssetR\rQuoteTokenRwaB\x12\n" +
 	"\x10_MarketCapUpdate\"\xc2\x01\n" +
 	"\x06Supply\x12 \n" +
 	"\vTotalSupply\x18\x01 \x01(\x01R\vTotalSupply\x121\n" +
@@ -2156,37 +2188,40 @@ var file_market_price_index_proto_depIdxs = []int32{
 	11, // 21: marketdata_messages.TokenUpdate.Liquidity:type_name -> marketdata_messages.Liquidity
 	16, // 22: marketdata_messages.TokenUpdate.RankingDetail:type_name -> marketdata_messages.RankingDetail
 	17, // 23: marketdata_messages.TokenUpdate.LeadingPool:type_name -> marketdata_messages.LeadingPool
-	0,  // 24: marketdata_messages.PairUpdate.Currency:type_name -> marketdata_messages.Currency
-	0,  // 25: marketdata_messages.PairUpdate.QuoteCurrency:type_name -> marketdata_messages.Currency
-	24, // 26: marketdata_messages.PairUpdate.Token:type_name -> marketdata_messages.Token
-	24, // 27: marketdata_messages.PairUpdate.QuoteToken:type_name -> marketdata_messages.Token
-	1,  // 28: marketdata_messages.PairUpdate.Market:type_name -> marketdata_messages.Market
-	9,  // 29: marketdata_messages.PairUpdate.PriceUpdate:type_name -> marketdata_messages.PriceUpdate
-	9,  // 30: marketdata_messages.PairUpdate.PriceUpdateInQuoteTokens:type_name -> marketdata_messages.PriceUpdate
-	10, // 31: marketdata_messages.PairUpdate.MarketCapUpdate:type_name -> marketdata_messages.MarketCapUpdate
-	15, // 32: marketdata_messages.PairUpdate.Ranking:type_name -> marketdata_messages.Ranking
-	25, // 33: marketdata_messages.PairUpdate.Pool:type_name -> marketdata_messages.Pool
-	11, // 34: marketdata_messages.PairUpdate.Liquidity:type_name -> marketdata_messages.Liquidity
-	16, // 35: marketdata_messages.PairUpdate.RankingDetail:type_name -> marketdata_messages.RankingDetail
-	12, // 36: marketdata_messages.PairUpdate.PoolPriceUpdate:type_name -> marketdata_messages.PoolPriceUpdate
-	12, // 37: marketdata_messages.PairUpdate.PoolPriceUpdateInQuoteTokens:type_name -> marketdata_messages.PoolPriceUpdate
-	0,  // 38: marketdata_messages.TokenMetaUpdate.Currency:type_name -> marketdata_messages.Currency
-	24, // 39: marketdata_messages.TokenMetaUpdate.Token:type_name -> marketdata_messages.Token
-	19, // 40: marketdata_messages.TokenMetaUpdate.Supply:type_name -> marketdata_messages.Supply
-	20, // 41: marketdata_messages.TokenMetaUpdate.Rwa:type_name -> marketdata_messages.RealWorldAsset
-	0,  // 42: marketdata_messages.CurrencyMetaUpdate.Currency:type_name -> marketdata_messages.Currency
-	19, // 43: marketdata_messages.CurrencyMetaUpdate.Supply:type_name -> marketdata_messages.Supply
-	20, // 44: marketdata_messages.CurrencyMetaUpdate.Rwa:type_name -> marketdata_messages.RealWorldAsset
-	13, // 45: marketdata_messages.PriceIndexMessage.CurrencyUpdates:type_name -> marketdata_messages.CurrencyUpdate
-	14, // 46: marketdata_messages.PriceIndexMessage.TokenUpdates:type_name -> marketdata_messages.TokenUpdate
-	18, // 47: marketdata_messages.PriceIndexMessage.PairUpdates:type_name -> marketdata_messages.PairUpdate
-	21, // 48: marketdata_messages.PriceIndexMessage.TokenMetaUpdates:type_name -> marketdata_messages.TokenMetaUpdate
-	22, // 49: marketdata_messages.PriceIndexMessage.CurrencyMetaUpdates:type_name -> marketdata_messages.CurrencyMetaUpdate
-	50, // [50:50] is the sub-list for method output_type
-	50, // [50:50] is the sub-list for method input_type
-	50, // [50:50] is the sub-list for extension type_name
-	50, // [50:50] is the sub-list for extension extendee
-	0,  // [0:50] is the sub-list for field type_name
+	20, // 24: marketdata_messages.TokenUpdate.Rwa:type_name -> marketdata_messages.RealWorldAsset
+	0,  // 25: marketdata_messages.PairUpdate.Currency:type_name -> marketdata_messages.Currency
+	0,  // 26: marketdata_messages.PairUpdate.QuoteCurrency:type_name -> marketdata_messages.Currency
+	24, // 27: marketdata_messages.PairUpdate.Token:type_name -> marketdata_messages.Token
+	24, // 28: marketdata_messages.PairUpdate.QuoteToken:type_name -> marketdata_messages.Token
+	1,  // 29: marketdata_messages.PairUpdate.Market:type_name -> marketdata_messages.Market
+	9,  // 30: marketdata_messages.PairUpdate.PriceUpdate:type_name -> marketdata_messages.PriceUpdate
+	9,  // 31: marketdata_messages.PairUpdate.PriceUpdateInQuoteTokens:type_name -> marketdata_messages.PriceUpdate
+	10, // 32: marketdata_messages.PairUpdate.MarketCapUpdate:type_name -> marketdata_messages.MarketCapUpdate
+	15, // 33: marketdata_messages.PairUpdate.Ranking:type_name -> marketdata_messages.Ranking
+	25, // 34: marketdata_messages.PairUpdate.Pool:type_name -> marketdata_messages.Pool
+	11, // 35: marketdata_messages.PairUpdate.Liquidity:type_name -> marketdata_messages.Liquidity
+	16, // 36: marketdata_messages.PairUpdate.RankingDetail:type_name -> marketdata_messages.RankingDetail
+	12, // 37: marketdata_messages.PairUpdate.PoolPriceUpdate:type_name -> marketdata_messages.PoolPriceUpdate
+	12, // 38: marketdata_messages.PairUpdate.PoolPriceUpdateInQuoteTokens:type_name -> marketdata_messages.PoolPriceUpdate
+	20, // 39: marketdata_messages.PairUpdate.TokenRwa:type_name -> marketdata_messages.RealWorldAsset
+	20, // 40: marketdata_messages.PairUpdate.QuoteTokenRwa:type_name -> marketdata_messages.RealWorldAsset
+	0,  // 41: marketdata_messages.TokenMetaUpdate.Currency:type_name -> marketdata_messages.Currency
+	24, // 42: marketdata_messages.TokenMetaUpdate.Token:type_name -> marketdata_messages.Token
+	19, // 43: marketdata_messages.TokenMetaUpdate.Supply:type_name -> marketdata_messages.Supply
+	20, // 44: marketdata_messages.TokenMetaUpdate.Rwa:type_name -> marketdata_messages.RealWorldAsset
+	0,  // 45: marketdata_messages.CurrencyMetaUpdate.Currency:type_name -> marketdata_messages.Currency
+	19, // 46: marketdata_messages.CurrencyMetaUpdate.Supply:type_name -> marketdata_messages.Supply
+	20, // 47: marketdata_messages.CurrencyMetaUpdate.Rwa:type_name -> marketdata_messages.RealWorldAsset
+	13, // 48: marketdata_messages.PriceIndexMessage.CurrencyUpdates:type_name -> marketdata_messages.CurrencyUpdate
+	14, // 49: marketdata_messages.PriceIndexMessage.TokenUpdates:type_name -> marketdata_messages.TokenUpdate
+	18, // 50: marketdata_messages.PriceIndexMessage.PairUpdates:type_name -> marketdata_messages.PairUpdate
+	21, // 51: marketdata_messages.PriceIndexMessage.TokenMetaUpdates:type_name -> marketdata_messages.TokenMetaUpdate
+	22, // 52: marketdata_messages.PriceIndexMessage.CurrencyMetaUpdates:type_name -> marketdata_messages.CurrencyMetaUpdate
+	53, // [53:53] is the sub-list for method output_type
+	53, // [53:53] is the sub-list for method input_type
+	53, // [53:53] is the sub-list for extension type_name
+	53, // [53:53] is the sub-list for extension extendee
+	0,  // [0:53] is the sub-list for field type_name
 }
 
 func init() { file_market_price_index_proto_init() }

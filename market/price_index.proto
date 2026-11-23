@@ -176,6 +176,10 @@ message TokenUpdate {
   Liquidity Liquidity = 6;
   RankingDetail RankingDetail = 7;
   LeadingPool LeadingPool = 8;
+  // Rwa is the token's real-world asset (a tokenized stock: issuer and ticker) as the node had decided it
+  // when it sent the update; absent when the token is none or not yet decided. TokenMetaUpdate carries the
+  // same and is the record; this copy rides on every update for the stream's readers.
+  RealWorldAsset Rwa = 9;
 }
 
 message Ranking {
@@ -226,6 +230,10 @@ message PairUpdate {
   RankingDetail RankingDetail = 12;
   PoolPriceUpdate PoolPriceUpdate = 13;
   PoolPriceUpdate PoolPriceUpdateInQuoteTokens = 14;
+  // TokenRwa and QuoteTokenRwa are Token's and QuoteToken's real-world asset, as TokenUpdate.Rwa: absent
+  // when the token is none or not yet decided. A Trade carries them through its Pair.
+  RealWorldAsset TokenRwa = 15;
+  RealWorldAsset QuoteTokenRwa = 16;
 }
 
 // Supply is a token's or a currency's supply as last known, with the second it was
