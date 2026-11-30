@@ -1,0 +1,45 @@
+syntax = "proto3";
+package evm_messages;
+
+import "evm/block_message.proto";
+
+// WatchedLogsBlockMessage is every log one block holds of the contracts on the watch list, as the
+// chain wrote it: the processor selects by emitter and decodes nothing. What a log means is the
+// trading node's to decide. Only logs of frames that did not revert, in transactions that
+// succeeded, are included. Guide: streaming_processor_evm _docs/watched-logs.md.
+message WatchedLogsBlockMessage {
+  Chain Chain = 1;
+  BlockHeader Header = 2;
+  optional BlockHeader L1Header = 3;
+  repeated WatchedLog Logs = 4;
+}
+
+// WatchedLog is one log of a watched contract.
+message WatchedLog {
+  TransactionHeader TransactionHeader = 1;
+  // Header carries the log's block-wide Index, its emitting Address and its Data.
+  LogHeader Header = 2;
+  repeated Topic Topics = 3;
+  // CodeAddress is the code that ran when the log's frame was delegated (a proxy's implementation),
+  // when the trace names one other than the emitter; empty otherwise.
+  bytes CodeAddress = 4;
+  // Created is true when the emitter is not on the list itself but was created, in this
+  // transaction, by a contract on it: a watched factory's new token, whose first logs name its
+  // control addresses.
+  bool Created = 5;
+}
+
+// WatchListMessage is the set of contracts on one network whose every log the trading node wants:
+// the tokens of its registry and their control contracts. A producer publishes its whole set, on
+// change and at an interval; the processor keeps the latest set of each producer and watches the
+// union of them, so a producer's set replaces its earlier one and never another producer's.
+message WatchListMessage {
+  // Producer names the node that published the set.
+  string Producer = 1;
+  // Network is the network's bid, "bid:bsc".
+  string Network = 2;
+  // PublishedAt is the unix second the set was published; a processor drops a producer's set that
+  // has not been renewed within its configured time.
+  uint64 PublishedAt = 3;
+  repeated bytes Addresses = 4;
+}
