@@ -24,61 +24,60 @@ _sym_db = _symbol_database.Default()
 
 from market import marketdata_pb2 as market_dot_marketdata__pb2
 from market import pool_pb2 as market_dot_pool__pb2
+from market import real_world_asset_pb2 as market_dot_real__world__asset__pb2
 
 
-DESCRIPTOR = _descriptor_pool.Default().AddSerializedFile(b'\n\x18market/price_index.proto\x12\x13marketdata_messages\x1a\x17market/marketdata.proto\x1a\x11market/pool.proto\"4\n\x08\x43urrency\x12\n\n\x02Id\x18\x01 \x01(\t\x12\x0c\n\x04Name\x18\x02 \x01(\t\x12\x0e\n\x06Symbol\x18\x03 \x01(\t\"\x93\x01\n\x06Market\x12\n\n\x02Id\x18\x01 \x01(\t\x12\x0f\n\x07Network\x18\x02 \x01(\t\x12\x12\n\nNetworkBid\x18\x03 \x01(\t\x12\x0c\n\x04Name\x18\x04 \x01(\t\x12\x0f\n\x07\x41\x64\x64ress\x18\x05 \x01(\t\x12\x10\n\x08Protocol\x18\x06 \x01(\t\x12\x16\n\x0eProtocolFamily\x18\x07 \x01(\t\x12\x0f\n\x07Program\x18\x08 \x01(\t\"P\n\x07\x41mounts\x12\x0c\n\x04\x42\x61se\x18\x01 \x01(\x02\x12\r\n\x05Quote\x18\x02 \x01(\x02\x12\x0b\n\x03Usd\x18\x03 \x01(\x02\x12\x1b\n\x13\x42\x61seAttributedToUsd\x18\x04 \x01(\x02\"l\n\x05Quote\x12\x34\n\rQuoteCurrency\x18\x01 \x01(\x0b\x32\x1d.marketdata_messages.Currency\x12-\n\x07\x41mounts\x18\x02 \x01(\x0b\x32\x1c.marketdata_messages.Amounts\"<\n\x0cTimeInterval\x12\x10\n\x08\x44uration\x18\x01 \x01(\r\x12\r\n\x05Start\x18\x02 \x01(\r\x12\x0b\n\x03\x45nd\x18\x03 \x01(\r\"N\n\x04Ohlc\x12\x0c\n\x04Open\x18\x01 \x01(\x02\x12\r\n\x05\x43lose\x18\x02 \x01(\x02\x12\x0c\n\x04High\x18\x03 \x01(\x02\x12\x0b\n\x03Low\x18\x04 \x01(\x02\x12\x0e\n\x06Volume\x18\x05 \x01(\x02\"\x9d\x02\n\x13PriceByTimeInterval\x12\x37\n\x0cTimeInterval\x18\x01 \x01(\x0b\x32!.marketdata_messages.TimeInterval\x12-\n\x07\x41mounts\x18\x02 \x01(\x0b\x32\x1c.marketdata_messages.Amounts\x12\x11\n\tMeanPrice\x18\x03 \x01(\x02\x12\x1b\n\x13SimpleMovingAverage\x18\x04 \x01(\x02\x12#\n\x1bWeightedSimpleMovingAverage\x18\x05 \x01(\x02\x12 \n\x18\x45xponentialMovingAverage\x18\x06 \x01(\x02\x12\'\n\x04Ohlc\x18\x07 \x01(\x0b\x32\x19.marketdata_messages.Ohlc\"\xa0\x01\n\rPriceByVolume\x12\x14\n\x0cTargetVolume\x18\x01 \x01(\x02\x12\x37\n\x0cTimeInterval\x18\x02 \x01(\x0b\x32!.marketdata_messages.TimeInterval\x12-\n\x07\x41mounts\x18\x03 \x01(\x0b\x32\x1c.marketdata_messages.Amounts\x12\x11\n\tMeanPrice\x18\x04 \x01(\x02\"(\n\x0f\x45stimatedPrices\x12\x15\n\rAdaptivePrice\x18\x01 \x01(\x02\"\xf6\x01\n\x0bPriceUpdate\x12*\n\x06Quotes\x18\x01 \x03(\x0b\x32\x1a.marketdata_messages.Quote\x12\x46\n\x14PriceByTimeIntervals\x18\x02 \x03(\x0b\x32(.marketdata_messages.PriceByTimeInterval\x12:\n\x0ePriceByVolumes\x18\x03 \x03(\x0b\x32\".marketdata_messages.PriceByVolume\x12\x37\n\tEstimates\x18\x04 \x01(\x0b\x32$.marketdata_messages.EstimatedPrices\"\xb7\x01\n\x0fMarketCapUpdate\x12\x13\n\x0bTotalSupply\x18\x01 \x01(\x01\x12\x11\n\tMarketCap\x18\x02 \x01(\x01\x12 \n\x18\x46ullyDilutedValuationUsd\x18\x03 \x01(\x01\x12\x1e\n\x11\x43irculatingSupply\x18\x04 \x01(\x01H\x00\x88\x01\x01\x12\x16\n\tMaxSupply\x18\x05 \x01(\x01H\x01\x88\x01\x01\x42\x14\n\x12_CirculatingSupplyB\x0c\n\n_MaxSupply\"\xb9\x01\n\tLiquidity\x12\x0b\n\x03Usd\x18\x01 \x01(\x02\x12\x13\n\x0b\x42\x61seReserve\x18\x02 \x01(\x02\x12\x14\n\x0cQuoteReserve\x18\x03 \x01(\x02\x12\x17\n\x0fQuoteReserveUsd\x18\x04 \x01(\x02\x12\x11\n\tUpdatedAt\x18\x05 \x01(\r\x12\x0e\n\x06Source\x18\x06 \x01(\t\x12\x11\n\tRealShare\x18\x07 \x01(\x02\x12\x10\n\x08\x44\x65pthUsd\x18\x08 \x01(\x02\x12\x13\n\x0bNetQuoteUsd\x18\t \x01(\x02\"\x8b\x01\n\x0fPoolPriceUpdate\x12\r\n\x05Price\x18\x01 \x01(\x02\x12\x0e\n\x06Source\x18\x02 \x01(\t\x12\x11\n\tUpdatedAt\x18\x03 \x01(\r\x12\x46\n\x14PriceByTimeIntervals\x18\x04 \x03(\x0b\x32(.marketdata_messages.PriceByTimeInterval\"\x83\x02\n\x0e\x43urrencyUpdate\x12/\n\x08\x43urrency\x18\x01 \x01(\x0b\x32\x1d.marketdata_messages.Currency\x12\x35\n\x0bPriceUpdate\x18\x02 \x01(\x0b\x32 .marketdata_messages.PriceUpdate\x12\x42\n\x0fMarketCapUpdate\x18\x03 \x01(\x0b\x32$.marketdata_messages.MarketCapUpdateH\x00\x88\x01\x01\x12\x31\n\tLiquidity\x18\x04 \x01(\x0b\x32\x1e.marketdata_messages.LiquidityB\x12\n\x10_MarketCapUpdate\"\xfe\x03\n\x0bTokenUpdate\x12/\n\x08\x43urrency\x18\x01 \x01(\x0b\x32\x1d.marketdata_messages.Currency\x12)\n\x05Token\x18\x02 \x01(\x0b\x32\x1a.marketdata_messages.Token\x12\x35\n\x0bPriceUpdate\x18\x03 \x01(\x0b\x32 .marketdata_messages.PriceUpdate\x12\x42\n\x0fMarketCapUpdate\x18\x04 \x01(\x0b\x32$.marketdata_messages.MarketCapUpdateH\x00\x88\x01\x01\x12-\n\x07Ranking\x18\x05 \x01(\x0b\x32\x1c.marketdata_messages.Ranking\x12\x31\n\tLiquidity\x18\x06 \x01(\x0b\x32\x1e.marketdata_messages.Liquidity\x12\x39\n\rRankingDetail\x18\x07 \x01(\x0b\x32\".marketdata_messages.RankingDetail\x12\x35\n\x0bLeadingPool\x18\x08 \x01(\x0b\x32 .marketdata_messages.LeadingPool\x12\x30\n\x03Rwa\x18\t \x01(\x0b\x32#.marketdata_messages.RealWorldAssetB\x12\n\x10_MarketCapUpdate\"+\n\x07Ranking\x12\x10\n\x08Position\x18\x01 \x01(\r\x12\x0e\n\x06Weight\x18\x02 \x01(\x02\"9\n\rRankingDetail\x12\x0f\n\x07Verdict\x18\x01 \x01(\t\x12\x17\n\x0fStaleMultiplier\x18\x02 \x01(\x02\"J\n\x0bLeadingPool\x12\x10\n\x08MarketId\x18\x01 \x01(\t\x12\x14\n\x0cQuoteTokenId\x18\x02 \x01(\t\x12\x13\n\x0bPoolAddress\x18\x03 \x01(\t\"\x92\x07\n\nPairUpdate\x12/\n\x08\x43urrency\x18\x01 \x01(\x0b\x32\x1d.marketdata_messages.Currency\x12\x34\n\rQuoteCurrency\x18\x02 \x01(\x0b\x32\x1d.marketdata_messages.Currency\x12)\n\x05Token\x18\x03 \x01(\x0b\x32\x1a.marketdata_messages.Token\x12.\n\nQuoteToken\x18\x04 \x01(\x0b\x32\x1a.marketdata_messages.Token\x12+\n\x06Market\x18\x05 \x01(\x0b\x32\x1b.marketdata_messages.Market\x12\x35\n\x0bPriceUpdate\x18\x06 \x01(\x0b\x32 .marketdata_messages.PriceUpdate\x12\x42\n\x18PriceUpdateInQuoteTokens\x18\x07 \x01(\x0b\x32 .marketdata_messages.PriceUpdate\x12\x42\n\x0fMarketCapUpdate\x18\x08 \x01(\x0b\x32$.marketdata_messages.MarketCapUpdateH\x00\x88\x01\x01\x12-\n\x07Ranking\x18\t \x01(\x0b\x32\x1c.marketdata_messages.Ranking\x12\'\n\x04Pool\x18\n \x01(\x0b\x32\x19.marketdata_messages.Pool\x12\x31\n\tLiquidity\x18\x0b \x01(\x0b\x32\x1e.marketdata_messages.Liquidity\x12\x39\n\rRankingDetail\x18\x0c \x01(\x0b\x32\".marketdata_messages.RankingDetail\x12=\n\x0fPoolPriceUpdate\x18\r \x01(\x0b\x32$.marketdata_messages.PoolPriceUpdate\x12J\n\x1cPoolPriceUpdateInQuoteTokens\x18\x0e \x01(\x0b\x32$.marketdata_messages.PoolPriceUpdate\x12\x35\n\x08TokenRwa\x18\x0f \x01(\x0b\x32#.marketdata_messages.RealWorldAsset\x12:\n\rQuoteTokenRwa\x18\x10 \x01(\x0b\x32#.marketdata_messages.RealWorldAssetB\x12\n\x10_MarketCapUpdate\"\x8c\x01\n\x06Supply\x12\x13\n\x0bTotalSupply\x18\x01 \x01(\x01\x12\x1e\n\x11\x43irculatingSupply\x18\x02 \x01(\x01H\x00\x88\x01\x01\x12\x16\n\tMaxSupply\x18\x03 \x01(\x01H\x01\x88\x01\x01\x12\x11\n\tUpdatedAt\x18\x04 \x01(\rB\x14\n\x12_CirculatingSupplyB\x0c\n\n_MaxSupply\"\x9a\x02\n\x0eRealWorldAsset\x12\x12\n\nIssuerName\x18\x01 \x01(\t\x12\x15\n\rIssuerAddress\x18\x02 \x01(\t\x12\x14\n\x0cTickerSymbol\x18\x03 \x01(\t\x12\x12\n\nTickerName\x18\x04 \x01(\t\x12\x14\n\x0cTickerSource\x18\x05 \x01(\t\x12\x0c\n\x04Isin\x18\x06 \x01(\t\x12\x12\n\nIsinSource\x18\x07 \x01(\t\x12\x15\n\rIssuerAssetId\x18\x08 \x01(\t\x12\x10\n\x08TermsUrl\x18\t \x01(\t\x12\x0c\n\x04\x46orm\x18\n \x01(\t\x12\x17\n\x0fOriginalNetwork\x18\x0b \x01(\t\x12\x17\n\x0fOriginalAddress\x18\x0c \x01(\t\x12\x12\n\nMultiplier\x18\r \x01(\x01\"\xde\x01\n\x0fTokenMetaUpdate\x12/\n\x08\x43urrency\x18\x01 \x01(\x0b\x32\x1d.marketdata_messages.Currency\x12)\n\x05Token\x18\x02 \x01(\x0b\x32\x1a.marketdata_messages.Token\x12\x10\n\x08\x44\x65\x63imals\x18\x03 \x01(\r\x12+\n\x06Supply\x18\x04 \x01(\x0b\x32\x1b.marketdata_messages.Supply\x12\x30\n\x03Rwa\x18\x05 \x01(\x0b\x32#.marketdata_messages.RealWorldAsset\"\xa4\x01\n\x12\x43urrencyMetaUpdate\x12/\n\x08\x43urrency\x18\x01 \x01(\x0b\x32\x1d.marketdata_messages.Currency\x12+\n\x06Supply\x18\x02 \x01(\x0b\x32\x1b.marketdata_messages.Supply\x12\x30\n\x03Rwa\x18\x03 \x01(\x0b\x32#.marketdata_messages.RealWorldAsset\"\xd3\x02\n\x11PriceIndexMessage\x12\x0c\n\x04Time\x18\x01 \x01(\x04\x12<\n\x0f\x43urrencyUpdates\x18\x02 \x03(\x0b\x32#.marketdata_messages.CurrencyUpdate\x12\x36\n\x0cTokenUpdates\x18\x03 \x03(\x0b\x32 .marketdata_messages.TokenUpdate\x12\x34\n\x0bPairUpdates\x18\x04 \x03(\x0b\x32\x1f.marketdata_messages.PairUpdate\x12>\n\x10TokenMetaUpdates\x18\x05 \x03(\x0b\x32$.marketdata_messages.TokenMetaUpdate\x12\x44\n\x13\x43urrencyMetaUpdates\x18\x06 \x03(\x0b\x32\'.marketdata_messages.CurrencyMetaUpdateb\x06proto3')
+DESCRIPTOR = _descriptor_pool.Default().AddSerializedFile(b'\n\x18market/price_index.proto\x12\x13marketdata_messages\x1a\x17market/marketdata.proto\x1a\x11market/pool.proto\x1a\x1dmarket/real_world_asset.proto\"4\n\x08\x43urrency\x12\n\n\x02Id\x18\x01 \x01(\t\x12\x0c\n\x04Name\x18\x02 \x01(\t\x12\x0e\n\x06Symbol\x18\x03 \x01(\t\"\x93\x01\n\x06Market\x12\n\n\x02Id\x18\x01 \x01(\t\x12\x0f\n\x07Network\x18\x02 \x01(\t\x12\x12\n\nNetworkBid\x18\x03 \x01(\t\x12\x0c\n\x04Name\x18\x04 \x01(\t\x12\x0f\n\x07\x41\x64\x64ress\x18\x05 \x01(\t\x12\x10\n\x08Protocol\x18\x06 \x01(\t\x12\x16\n\x0eProtocolFamily\x18\x07 \x01(\t\x12\x0f\n\x07Program\x18\x08 \x01(\t\"P\n\x07\x41mounts\x12\x0c\n\x04\x42\x61se\x18\x01 \x01(\x02\x12\r\n\x05Quote\x18\x02 \x01(\x02\x12\x0b\n\x03Usd\x18\x03 \x01(\x02\x12\x1b\n\x13\x42\x61seAttributedToUsd\x18\x04 \x01(\x02\"l\n\x05Quote\x12\x34\n\rQuoteCurrency\x18\x01 \x01(\x0b\x32\x1d.marketdata_messages.Currency\x12-\n\x07\x41mounts\x18\x02 \x01(\x0b\x32\x1c.marketdata_messages.Amounts\"<\n\x0cTimeInterval\x12\x10\n\x08\x44uration\x18\x01 \x01(\r\x12\r\n\x05Start\x18\x02 \x01(\r\x12\x0b\n\x03\x45nd\x18\x03 \x01(\r\"N\n\x04Ohlc\x12\x0c\n\x04Open\x18\x01 \x01(\x02\x12\r\n\x05\x43lose\x18\x02 \x01(\x02\x12\x0c\n\x04High\x18\x03 \x01(\x02\x12\x0b\n\x03Low\x18\x04 \x01(\x02\x12\x0e\n\x06Volume\x18\x05 \x01(\x02\"\x9d\x02\n\x13PriceByTimeInterval\x12\x37\n\x0cTimeInterval\x18\x01 \x01(\x0b\x32!.marketdata_messages.TimeInterval\x12-\n\x07\x41mounts\x18\x02 \x01(\x0b\x32\x1c.marketdata_messages.Amounts\x12\x11\n\tMeanPrice\x18\x03 \x01(\x02\x12\x1b\n\x13SimpleMovingAverage\x18\x04 \x01(\x02\x12#\n\x1bWeightedSimpleMovingAverage\x18\x05 \x01(\x02\x12 \n\x18\x45xponentialMovingAverage\x18\x06 \x01(\x02\x12\'\n\x04Ohlc\x18\x07 \x01(\x0b\x32\x19.marketdata_messages.Ohlc\"\xa0\x01\n\rPriceByVolume\x12\x14\n\x0cTargetVolume\x18\x01 \x01(\x02\x12\x37\n\x0cTimeInterval\x18\x02 \x01(\x0b\x32!.marketdata_messages.TimeInterval\x12-\n\x07\x41mounts\x18\x03 \x01(\x0b\x32\x1c.marketdata_messages.Amounts\x12\x11\n\tMeanPrice\x18\x04 \x01(\x02\"(\n\x0f\x45stimatedPrices\x12\x15\n\rAdaptivePrice\x18\x01 \x01(\x02\"\xf6\x01\n\x0bPriceUpdate\x12*\n\x06Quotes\x18\x01 \x03(\x0b\x32\x1a.marketdata_messages.Quote\x12\x46\n\x14PriceByTimeIntervals\x18\x02 \x03(\x0b\x32(.marketdata_messages.PriceByTimeInterval\x12:\n\x0ePriceByVolumes\x18\x03 \x03(\x0b\x32\".marketdata_messages.PriceByVolume\x12\x37\n\tEstimates\x18\x04 \x01(\x0b\x32$.marketdata_messages.EstimatedPrices\"\xb7\x01\n\x0fMarketCapUpdate\x12\x13\n\x0bTotalSupply\x18\x01 \x01(\x01\x12\x11\n\tMarketCap\x18\x02 \x01(\x01\x12 \n\x18\x46ullyDilutedValuationUsd\x18\x03 \x01(\x01\x12\x1e\n\x11\x43irculatingSupply\x18\x04 \x01(\x01H\x00\x88\x01\x01\x12\x16\n\tMaxSupply\x18\x05 \x01(\x01H\x01\x88\x01\x01\x42\x14\n\x12_CirculatingSupplyB\x0c\n\n_MaxSupply\"\xb9\x01\n\tLiquidity\x12\x0b\n\x03Usd\x18\x01 \x01(\x02\x12\x13\n\x0b\x42\x61seReserve\x18\x02 \x01(\x02\x12\x14\n\x0cQuoteReserve\x18\x03 \x01(\x02\x12\x17\n\x0fQuoteReserveUsd\x18\x04 \x01(\x02\x12\x11\n\tUpdatedAt\x18\x05 \x01(\r\x12\x0e\n\x06Source\x18\x06 \x01(\t\x12\x11\n\tRealShare\x18\x07 \x01(\x02\x12\x10\n\x08\x44\x65pthUsd\x18\x08 \x01(\x02\x12\x13\n\x0bNetQuoteUsd\x18\t \x01(\x02\"\x8b\x01\n\x0fPoolPriceUpdate\x12\r\n\x05Price\x18\x01 \x01(\x02\x12\x0e\n\x06Source\x18\x02 \x01(\t\x12\x11\n\tUpdatedAt\x18\x03 \x01(\r\x12\x46\n\x14PriceByTimeIntervals\x18\x04 \x03(\x0b\x32(.marketdata_messages.PriceByTimeInterval\"\x83\x02\n\x0e\x43urrencyUpdate\x12/\n\x08\x43urrency\x18\x01 \x01(\x0b\x32\x1d.marketdata_messages.Currency\x12\x35\n\x0bPriceUpdate\x18\x02 \x01(\x0b\x32 .marketdata_messages.PriceUpdate\x12\x42\n\x0fMarketCapUpdate\x18\x03 \x01(\x0b\x32$.marketdata_messages.MarketCapUpdateH\x00\x88\x01\x01\x12\x31\n\tLiquidity\x18\x04 \x01(\x0b\x32\x1e.marketdata_messages.LiquidityB\x12\n\x10_MarketCapUpdate\"\xfe\x03\n\x0bTokenUpdate\x12/\n\x08\x43urrency\x18\x01 \x01(\x0b\x32\x1d.marketdata_messages.Currency\x12)\n\x05Token\x18\x02 \x01(\x0b\x32\x1a.marketdata_messages.Token\x12\x35\n\x0bPriceUpdate\x18\x03 \x01(\x0b\x32 .marketdata_messages.PriceUpdate\x12\x42\n\x0fMarketCapUpdate\x18\x04 \x01(\x0b\x32$.marketdata_messages.MarketCapUpdateH\x00\x88\x01\x01\x12-\n\x07Ranking\x18\x05 \x01(\x0b\x32\x1c.marketdata_messages.Ranking\x12\x31\n\tLiquidity\x18\x06 \x01(\x0b\x32\x1e.marketdata_messages.Liquidity\x12\x39\n\rRankingDetail\x18\x07 \x01(\x0b\x32\".marketdata_messages.RankingDetail\x12\x35\n\x0bLeadingPool\x18\x08 \x01(\x0b\x32 .marketdata_messages.LeadingPool\x12\x30\n\x03Rwa\x18\t \x01(\x0b\x32#.marketdata_messages.RealWorldAssetB\x12\n\x10_MarketCapUpdate\"+\n\x07Ranking\x12\x10\n\x08Position\x18\x01 \x01(\r\x12\x0e\n\x06Weight\x18\x02 \x01(\x02\"9\n\rRankingDetail\x12\x0f\n\x07Verdict\x18\x01 \x01(\t\x12\x17\n\x0fStaleMultiplier\x18\x02 \x01(\x02\"J\n\x0bLeadingPool\x12\x10\n\x08MarketId\x18\x01 \x01(\t\x12\x14\n\x0cQuoteTokenId\x18\x02 \x01(\t\x12\x13\n\x0bPoolAddress\x18\x03 \x01(\t\"\x92\x07\n\nPairUpdate\x12/\n\x08\x43urrency\x18\x01 \x01(\x0b\x32\x1d.marketdata_messages.Currency\x12\x34\n\rQuoteCurrency\x18\x02 \x01(\x0b\x32\x1d.marketdata_messages.Currency\x12)\n\x05Token\x18\x03 \x01(\x0b\x32\x1a.marketdata_messages.Token\x12.\n\nQuoteToken\x18\x04 \x01(\x0b\x32\x1a.marketdata_messages.Token\x12+\n\x06Market\x18\x05 \x01(\x0b\x32\x1b.marketdata_messages.Market\x12\x35\n\x0bPriceUpdate\x18\x06 \x01(\x0b\x32 .marketdata_messages.PriceUpdate\x12\x42\n\x18PriceUpdateInQuoteTokens\x18\x07 \x01(\x0b\x32 .marketdata_messages.PriceUpdate\x12\x42\n\x0fMarketCapUpdate\x18\x08 \x01(\x0b\x32$.marketdata_messages.MarketCapUpdateH\x00\x88\x01\x01\x12-\n\x07Ranking\x18\t \x01(\x0b\x32\x1c.marketdata_messages.Ranking\x12\'\n\x04Pool\x18\n \x01(\x0b\x32\x19.marketdata_messages.Pool\x12\x31\n\tLiquidity\x18\x0b \x01(\x0b\x32\x1e.marketdata_messages.Liquidity\x12\x39\n\rRankingDetail\x18\x0c \x01(\x0b\x32\".marketdata_messages.RankingDetail\x12=\n\x0fPoolPriceUpdate\x18\r \x01(\x0b\x32$.marketdata_messages.PoolPriceUpdate\x12J\n\x1cPoolPriceUpdateInQuoteTokens\x18\x0e \x01(\x0b\x32$.marketdata_messages.PoolPriceUpdate\x12\x35\n\x08TokenRwa\x18\x0f \x01(\x0b\x32#.marketdata_messages.RealWorldAsset\x12:\n\rQuoteTokenRwa\x18\x10 \x01(\x0b\x32#.marketdata_messages.RealWorldAssetB\x12\n\x10_MarketCapUpdate\"\x8c\x01\n\x06Supply\x12\x13\n\x0bTotalSupply\x18\x01 \x01(\x01\x12\x1e\n\x11\x43irculatingSupply\x18\x02 \x01(\x01H\x00\x88\x01\x01\x12\x16\n\tMaxSupply\x18\x03 \x01(\x01H\x01\x88\x01\x01\x12\x11\n\tUpdatedAt\x18\x04 \x01(\rB\x14\n\x12_CirculatingSupplyB\x0c\n\n_MaxSupply\"\xde\x01\n\x0fTokenMetaUpdate\x12/\n\x08\x43urrency\x18\x01 \x01(\x0b\x32\x1d.marketdata_messages.Currency\x12)\n\x05Token\x18\x02 \x01(\x0b\x32\x1a.marketdata_messages.Token\x12\x10\n\x08\x44\x65\x63imals\x18\x03 \x01(\r\x12+\n\x06Supply\x18\x04 \x01(\x0b\x32\x1b.marketdata_messages.Supply\x12\x30\n\x03Rwa\x18\x05 \x01(\x0b\x32#.marketdata_messages.RealWorldAsset\"\xa4\x01\n\x12\x43urrencyMetaUpdate\x12/\n\x08\x43urrency\x18\x01 \x01(\x0b\x32\x1d.marketdata_messages.Currency\x12+\n\x06Supply\x18\x02 \x01(\x0b\x32\x1b.marketdata_messages.Supply\x12\x30\n\x03Rwa\x18\x03 \x01(\x0b\x32#.marketdata_messages.RealWorldAsset\"\xd3\x02\n\x11PriceIndexMessage\x12\x0c\n\x04Time\x18\x01 \x01(\x04\x12<\n\x0f\x43urrencyUpdates\x18\x02 \x03(\x0b\x32#.marketdata_messages.CurrencyUpdate\x12\x36\n\x0cTokenUpdates\x18\x03 \x03(\x0b\x32 .marketdata_messages.TokenUpdate\x12\x34\n\x0bPairUpdates\x18\x04 \x03(\x0b\x32\x1f.marketdata_messages.PairUpdate\x12>\n\x10TokenMetaUpdates\x18\x05 \x03(\x0b\x32$.marketdata_messages.TokenMetaUpdate\x12\x44\n\x13\x43urrencyMetaUpdates\x18\x06 \x03(\x0b\x32\'.marketdata_messages.CurrencyMetaUpdateb\x06proto3')
 
 _globals = globals()
 _builder.BuildMessageAndEnumDescriptors(DESCRIPTOR, _globals)
 _builder.BuildTopDescriptorsAndMessages(DESCRIPTOR, 'market.price_index_pb2', _globals)
 if not _descriptor._USE_C_DESCRIPTORS:
   DESCRIPTOR._loaded_options = None
-  _globals['_CURRENCY']._serialized_start=93
-  _globals['_CURRENCY']._serialized_end=145
-  _globals['_MARKET']._serialized_start=148
-  _globals['_MARKET']._serialized_end=295
-  _globals['_AMOUNTS']._serialized_start=297
-  _globals['_AMOUNTS']._serialized_end=377
-  _globals['_QUOTE']._serialized_start=379
-  _globals['_QUOTE']._serialized_end=487
-  _globals['_TIMEINTERVAL']._serialized_start=489
-  _globals['_TIMEINTERVAL']._serialized_end=549
-  _globals['_OHLC']._serialized_start=551
-  _globals['_OHLC']._serialized_end=629
-  _globals['_PRICEBYTIMEINTERVAL']._serialized_start=632
-  _globals['_PRICEBYTIMEINTERVAL']._serialized_end=917
-  _globals['_PRICEBYVOLUME']._serialized_start=920
-  _globals['_PRICEBYVOLUME']._serialized_end=1080
-  _globals['_ESTIMATEDPRICES']._serialized_start=1082
-  _globals['_ESTIMATEDPRICES']._serialized_end=1122
-  _globals['_PRICEUPDATE']._serialized_start=1125
-  _globals['_PRICEUPDATE']._serialized_end=1371
-  _globals['_MARKETCAPUPDATE']._serialized_start=1374
-  _globals['_MARKETCAPUPDATE']._serialized_end=1557
-  _globals['_LIQUIDITY']._serialized_start=1560
-  _globals['_LIQUIDITY']._serialized_end=1745
-  _globals['_POOLPRICEUPDATE']._serialized_start=1748
-  _globals['_POOLPRICEUPDATE']._serialized_end=1887
-  _globals['_CURRENCYUPDATE']._serialized_start=1890
-  _globals['_CURRENCYUPDATE']._serialized_end=2149
-  _globals['_TOKENUPDATE']._serialized_start=2152
-  _globals['_TOKENUPDATE']._serialized_end=2662
-  _globals['_RANKING']._serialized_start=2664
-  _globals['_RANKING']._serialized_end=2707
-  _globals['_RANKINGDETAIL']._serialized_start=2709
-  _globals['_RANKINGDETAIL']._serialized_end=2766
-  _globals['_LEADINGPOOL']._serialized_start=2768
-  _globals['_LEADINGPOOL']._serialized_end=2842
-  _globals['_PAIRUPDATE']._serialized_start=2845
-  _globals['_PAIRUPDATE']._serialized_end=3759
-  _globals['_SUPPLY']._serialized_start=3762
-  _globals['_SUPPLY']._serialized_end=3902
-  _globals['_REALWORLDASSET']._serialized_start=3905
-  _globals['_REALWORLDASSET']._serialized_end=4187
-  _globals['_TOKENMETAUPDATE']._serialized_start=4190
-  _globals['_TOKENMETAUPDATE']._serialized_end=4412
-  _globals['_CURRENCYMETAUPDATE']._serialized_start=4415
-  _globals['_CURRENCYMETAUPDATE']._serialized_end=4579
-  _globals['_PRICEINDEXMESSAGE']._serialized_start=4582
-  _globals['_PRICEINDEXMESSAGE']._serialized_end=4921
+  _globals['_CURRENCY']._serialized_start=124
+  _globals['_CURRENCY']._serialized_end=176
+  _globals['_MARKET']._serialized_start=179
+  _globals['_MARKET']._serialized_end=326
+  _globals['_AMOUNTS']._serialized_start=328
+  _globals['_AMOUNTS']._serialized_end=408
+  _globals['_QUOTE']._serialized_start=410
+  _globals['_QUOTE']._serialized_end=518
+  _globals['_TIMEINTERVAL']._serialized_start=520
+  _globals['_TIMEINTERVAL']._serialized_end=580
+  _globals['_OHLC']._serialized_start=582
+  _globals['_OHLC']._serialized_end=660
+  _globals['_PRICEBYTIMEINTERVAL']._serialized_start=663
+  _globals['_PRICEBYTIMEINTERVAL']._serialized_end=948
+  _globals['_PRICEBYVOLUME']._serialized_start=951
+  _globals['_PRICEBYVOLUME']._serialized_end=1111
+  _globals['_ESTIMATEDPRICES']._serialized_start=1113
+  _globals['_ESTIMATEDPRICES']._serialized_end=1153
+  _globals['_PRICEUPDATE']._serialized_start=1156
+  _globals['_PRICEUPDATE']._serialized_end=1402
+  _globals['_MARKETCAPUPDATE']._serialized_start=1405
+  _globals['_MARKETCAPUPDATE']._serialized_end=1588
+  _globals['_LIQUIDITY']._serialized_start=1591
+  _globals['_LIQUIDITY']._serialized_end=1776
+  _globals['_POOLPRICEUPDATE']._serialized_start=1779
+  _globals['_POOLPRICEUPDATE']._serialized_end=1918
+  _globals['_CURRENCYUPDATE']._serialized_start=1921
+  _globals['_CURRENCYUPDATE']._serialized_end=2180
+  _globals['_TOKENUPDATE']._serialized_start=2183
+  _globals['_TOKENUPDATE']._serialized_end=2693
+  _globals['_RANKING']._serialized_start=2695
+  _globals['_RANKING']._serialized_end=2738
+  _globals['_RANKINGDETAIL']._serialized_start=2740
+  _globals['_RANKINGDETAIL']._serialized_end=2797
+  _globals['_LEADINGPOOL']._serialized_start=2799
+  _globals['_LEADINGPOOL']._serialized_end=2873
+  _globals['_PAIRUPDATE']._serialized_start=2876
+  _globals['_PAIRUPDATE']._serialized_end=3790
+  _globals['_SUPPLY']._serialized_start=3793
+  _globals['_SUPPLY']._serialized_end=3933
+  _globals['_TOKENMETAUPDATE']._serialized_start=3936
+  _globals['_TOKENMETAUPDATE']._serialized_end=4158
+  _globals['_CURRENCYMETAUPDATE']._serialized_start=4161
+  _globals['_CURRENCYMETAUPDATE']._serialized_end=4325
+  _globals['_PRICEINDEXMESSAGE']._serialized_start=4328
+  _globals['_PRICEINDEXMESSAGE']._serialized_end=4667
 # @@protoc_insertion_point(module_scope)

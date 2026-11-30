@@ -3,6 +3,7 @@ package solana_messages;
 
 import "solana/block_message.proto";
 import "solana/parsed_idl_block_message.proto";
+import "solana/real_world_asset.proto";
 
 message TokenCreator {
   bytes Address = 1;
@@ -46,6 +47,11 @@ message Currency {
 
   float PriceInUSD = 26;
   float TotalSupplyInUSD = 27;
+
+  // Rwa is the token's real-world asset as the processor's registry holds it at the message's block;
+  // absent when the token is no issuer's. It rides wherever the token does - a trade, a transfer, a
+  // balance - so a reader needs no registry of its own.
+  RealWorldAsset Rwa = 28;
 }
 
 

@@ -110,8 +110,12 @@ type Currency struct {
 	Multiplier           float64                `protobuf:"fixed64,25,opt,name=Multiplier,proto3" json:"Multiplier,omitempty"`
 	PriceInUSD           float32                `protobuf:"fixed32,26,opt,name=PriceInUSD,proto3" json:"PriceInUSD,omitempty"`
 	TotalSupplyInUSD     float32                `protobuf:"fixed32,27,opt,name=TotalSupplyInUSD,proto3" json:"TotalSupplyInUSD,omitempty"`
-	unknownFields        protoimpl.UnknownFields
-	sizeCache            protoimpl.SizeCache
+	// Rwa is the token's real-world asset as the processor's registry holds it at the message's block;
+	// absent when the token is no issuer's. It rides wherever the token does - a trade, a transfer, a
+	// balance - so a reader needs no registry of its own.
+	Rwa           *RealWorldAsset `protobuf:"bytes,28,opt,name=Rwa,proto3" json:"Rwa,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
 }
 
 func (x *Currency) Reset() {
@@ -331,6 +335,13 @@ func (x *Currency) GetTotalSupplyInUSD() float32 {
 		return x.TotalSupplyInUSD
 	}
 	return 0
+}
+
+func (x *Currency) GetRwa() *RealWorldAsset {
+	if x != nil {
+		return x.Rwa
+	}
+	return nil
 }
 
 type CurrencyBalanceUpdate struct {
@@ -741,11 +752,11 @@ var File_solana_token_block_message_proto protoreflect.FileDescriptor
 
 const file_solana_token_block_message_proto_rawDesc = "" +
 	"\n" +
-	" solana/token_block_message.proto\x12\x0fsolana_messages\x1a\x1asolana/block_message.proto\x1a%solana/parsed_idl_block_message.proto\"Z\n" +
+	" solana/token_block_message.proto\x12\x0fsolana_messages\x1a\x1asolana/block_message.proto\x1a%solana/parsed_idl_block_message.proto\x1a\x1dsolana/real_world_asset.proto\"Z\n" +
 	"\fTokenCreator\x12\x18\n" +
 	"\aAddress\x18\x01 \x01(\fR\aAddress\x12\x1a\n" +
 	"\bVerified\x18\x02 \x01(\bR\bVerified\x12\x14\n" +
-	"\x05Share\x18\x03 \x01(\rR\x05Share\"\xf6\a\n" +
+	"\x05Share\x18\x03 \x01(\rR\x05Share\"\xa9\b\n" +
 	"\bCurrency\x12\x12\n" +
 	"\x04Name\x18\x01 \x01(\tR\x04Name\x12\x1a\n" +
 	"\bDecimals\x18\x02 \x01(\rR\bDecimals\x12\x10\n" +
@@ -778,7 +789,8 @@ const file_solana_token_block_message_proto_rawDesc = "" +
 	"\n" +
 	"PriceInUSD\x18\x1a \x01(\x02R\n" +
 	"PriceInUSD\x12*\n" +
-	"\x10TotalSupplyInUSD\x18\x1b \x01(\x02R\x10TotalSupplyInUSDB\x0f\n" +
+	"\x10TotalSupplyInUSD\x18\x1b \x01(\x02R\x10TotalSupplyInUSD\x121\n" +
+	"\x03Rwa\x18\x1c \x01(\v2\x1f.solana_messages.RealWorldAssetR\x03RwaB\x0f\n" +
 	"\r_EditionNonceB\x10\n" +
 	"\x0e_TokenStandard\"\x8c\x02\n" +
 	"\x15CurrencyBalanceUpdate\x12D\n" +
@@ -836,38 +848,40 @@ var file_solana_token_block_message_proto_goTypes = []any{
 	(*InstructionBalanceUpdate)(nil), // 4: solana_messages.InstructionBalanceUpdate
 	(*ParsedTokenTransaction)(nil),   // 5: solana_messages.ParsedTokenTransaction
 	(*TokenBlockMessage)(nil),        // 6: solana_messages.TokenBlockMessage
-	(*BalanceUpdate)(nil),            // 7: solana_messages.BalanceUpdate
-	(*Account)(nil),                  // 8: solana_messages.Account
-	(*ParsedIdlInstruction)(nil),     // 9: solana_messages.ParsedIdlInstruction
-	(*TransactionStatus)(nil),        // 10: solana_messages.TransactionStatus
-	(*TransactionHeader)(nil),        // 11: solana_messages.TransactionHeader
-	(*BlockHeader)(nil),              // 12: solana_messages.BlockHeader
+	(*RealWorldAsset)(nil),           // 7: solana_messages.RealWorldAsset
+	(*BalanceUpdate)(nil),            // 8: solana_messages.BalanceUpdate
+	(*Account)(nil),                  // 9: solana_messages.Account
+	(*ParsedIdlInstruction)(nil),     // 10: solana_messages.ParsedIdlInstruction
+	(*TransactionStatus)(nil),        // 11: solana_messages.TransactionStatus
+	(*TransactionHeader)(nil),        // 12: solana_messages.TransactionHeader
+	(*BlockHeader)(nil),              // 13: solana_messages.BlockHeader
 }
 var file_solana_token_block_message_proto_depIdxs = []int32{
 	0,  // 0: solana_messages.Currency.TokenCreators:type_name -> solana_messages.TokenCreator
-	7,  // 1: solana_messages.CurrencyBalanceUpdate.BalanceUpdate:type_name -> solana_messages.BalanceUpdate
-	1,  // 2: solana_messages.CurrencyBalanceUpdate.Currency:type_name -> solana_messages.Currency
-	8,  // 3: solana_messages.Transfer.Sender:type_name -> solana_messages.Account
-	8,  // 4: solana_messages.Transfer.Receiver:type_name -> solana_messages.Account
-	8,  // 5: solana_messages.Transfer.Authority:type_name -> solana_messages.Account
-	1,  // 6: solana_messages.Transfer.Currency:type_name -> solana_messages.Currency
-	9,  // 7: solana_messages.Transfer.Instruction:type_name -> solana_messages.ParsedIdlInstruction
-	2,  // 8: solana_messages.InstructionBalanceUpdate.TotalCurrencyBalanceUpdates:type_name -> solana_messages.CurrencyBalanceUpdate
-	2,  // 9: solana_messages.InstructionBalanceUpdate.OwnCurrencyBalanceUpdates:type_name -> solana_messages.CurrencyBalanceUpdate
-	2,  // 10: solana_messages.InstructionBalanceUpdate.TokenSupplyUpdates:type_name -> solana_messages.CurrencyBalanceUpdate
-	9,  // 11: solana_messages.InstructionBalanceUpdate.Instruction:type_name -> solana_messages.ParsedIdlInstruction
-	10, // 12: solana_messages.ParsedTokenTransaction.Status:type_name -> solana_messages.TransactionStatus
-	11, // 13: solana_messages.ParsedTokenTransaction.Header:type_name -> solana_messages.TransactionHeader
-	3,  // 14: solana_messages.ParsedTokenTransaction.Transfers:type_name -> solana_messages.Transfer
-	2,  // 15: solana_messages.ParsedTokenTransaction.BalanceUpdates:type_name -> solana_messages.CurrencyBalanceUpdate
-	4,  // 16: solana_messages.ParsedTokenTransaction.InstructionBalanceUpdates:type_name -> solana_messages.InstructionBalanceUpdate
-	12, // 17: solana_messages.TokenBlockMessage.Header:type_name -> solana_messages.BlockHeader
-	5,  // 18: solana_messages.TokenBlockMessage.Transactions:type_name -> solana_messages.ParsedTokenTransaction
-	19, // [19:19] is the sub-list for method output_type
-	19, // [19:19] is the sub-list for method input_type
-	19, // [19:19] is the sub-list for extension type_name
-	19, // [19:19] is the sub-list for extension extendee
-	0,  // [0:19] is the sub-list for field type_name
+	7,  // 1: solana_messages.Currency.Rwa:type_name -> solana_messages.RealWorldAsset
+	8,  // 2: solana_messages.CurrencyBalanceUpdate.BalanceUpdate:type_name -> solana_messages.BalanceUpdate
+	1,  // 3: solana_messages.CurrencyBalanceUpdate.Currency:type_name -> solana_messages.Currency
+	9,  // 4: solana_messages.Transfer.Sender:type_name -> solana_messages.Account
+	9,  // 5: solana_messages.Transfer.Receiver:type_name -> solana_messages.Account
+	9,  // 6: solana_messages.Transfer.Authority:type_name -> solana_messages.Account
+	1,  // 7: solana_messages.Transfer.Currency:type_name -> solana_messages.Currency
+	10, // 8: solana_messages.Transfer.Instruction:type_name -> solana_messages.ParsedIdlInstruction
+	2,  // 9: solana_messages.InstructionBalanceUpdate.TotalCurrencyBalanceUpdates:type_name -> solana_messages.CurrencyBalanceUpdate
+	2,  // 10: solana_messages.InstructionBalanceUpdate.OwnCurrencyBalanceUpdates:type_name -> solana_messages.CurrencyBalanceUpdate
+	2,  // 11: solana_messages.InstructionBalanceUpdate.TokenSupplyUpdates:type_name -> solana_messages.CurrencyBalanceUpdate
+	10, // 12: solana_messages.InstructionBalanceUpdate.Instruction:type_name -> solana_messages.ParsedIdlInstruction
+	11, // 13: solana_messages.ParsedTokenTransaction.Status:type_name -> solana_messages.TransactionStatus
+	12, // 14: solana_messages.ParsedTokenTransaction.Header:type_name -> solana_messages.TransactionHeader
+	3,  // 15: solana_messages.ParsedTokenTransaction.Transfers:type_name -> solana_messages.Transfer
+	2,  // 16: solana_messages.ParsedTokenTransaction.BalanceUpdates:type_name -> solana_messages.CurrencyBalanceUpdate
+	4,  // 17: solana_messages.ParsedTokenTransaction.InstructionBalanceUpdates:type_name -> solana_messages.InstructionBalanceUpdate
+	13, // 18: solana_messages.TokenBlockMessage.Header:type_name -> solana_messages.BlockHeader
+	5,  // 19: solana_messages.TokenBlockMessage.Transactions:type_name -> solana_messages.ParsedTokenTransaction
+	20, // [20:20] is the sub-list for method output_type
+	20, // [20:20] is the sub-list for method input_type
+	20, // [20:20] is the sub-list for extension type_name
+	20, // [20:20] is the sub-list for extension extendee
+	0,  // [0:20] is the sub-list for field type_name
 }
 
 func init() { file_solana_token_block_message_proto_init() }
@@ -877,6 +891,7 @@ func file_solana_token_block_message_proto_init() {
 	}
 	file_solana_block_message_proto_init()
 	file_solana_parsed_idl_block_message_proto_init()
+	file_solana_real_world_asset_proto_init()
 	file_solana_token_block_message_proto_msgTypes[1].OneofWrappers = []any{}
 	type x struct{}
 	out := protoimpl.TypeBuilder{

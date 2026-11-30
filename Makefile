@@ -33,6 +33,7 @@ generate_evm:
 	--go_opt="Mevm/parsed_abi_block_message.proto=evm/messages;evm_messages" \
 	--go_opt="Mevm/token_block_message.proto=evm/messages;evm_messages" \
 	--go_opt="Mevm/prediction_market_block_message.proto=evm/messages;evm_messages" \
+	--go_opt="Mevm/real_world_asset.proto=evm/messages;evm_messages" \
 	--go_opt="Mevm/token_event_block_message.proto=evm/messages;evm_messages" \
 	$(shell find ./evm -type f -name '*.proto')
 	protoc \
@@ -51,6 +52,7 @@ generate_market:
 	--go_opt="Mmarket/trader.proto=market/messages;marketdata_messages" \
 	--go_opt="Mmarket/pool.proto=market/messages;marketdata_messages" \
 	--go_opt="Mmarket/transaction.proto=market/messages;marketdata_messages" \
+	--go_opt="Mmarket/real_world_asset.proto=market/messages;marketdata_messages" \
 	$(shell find ./market -type f -name '*.proto')
 	protoc \
     	-I=. \
@@ -82,6 +84,7 @@ generate_solana:
 	--go_opt="Msolana/prediction_market_block_message.proto=github.com/bitquery/streaming_protobuf/v2/solana/messages;solana_messages" \
 	--go_opt="Msolana/perpetual_block_message.proto=github.com/bitquery/streaming_protobuf/v2/solana/messages;solana_messages" \
 	--go_opt="Msolana/slot_status_message.proto=github.com/bitquery/streaming_protobuf/v2/solana/messages;solana_messages" \
+	--go_opt="Msolana/real_world_asset.proto=github.com/bitquery/streaming_protobuf/v2/solana/messages;solana_messages" \
 	--go_opt="Msolana/corecast/corecast.proto=solana/corecast/stream;solana_corecast" \
 	--go_opt="Msolana/corecast/request.proto=solana/corecast/stream;solana_corecast" \
 	--go_opt="Msolana/corecast/stream_message.proto=solana/corecast/stream;solana_corecast" \
@@ -92,6 +95,7 @@ generate_solana:
 	--go-grpc_opt="Msolana/prediction_market_block_message.proto=github.com/bitquery/streaming_protobuf/v2/solana/messages;solana_messages" \
 	--go-grpc_opt="Msolana/perpetual_block_message.proto=github.com/bitquery/streaming_protobuf/v2/solana/messages;solana_messages" \
 	--go-grpc_opt="Msolana/slot_status_message.proto=github.com/bitquery/streaming_protobuf/v2/solana/messages;solana_messages" \
+	--go-grpc_opt="Msolana/real_world_asset.proto=github.com/bitquery/streaming_protobuf/v2/solana/messages;solana_messages" \
 	--go-grpc_opt="Msolana/corecast/corecast.proto=solana/corecast/stream;solana_corecast" \
 	--go-grpc_opt="Msolana/corecast/request.proto=solana/corecast/stream;solana_corecast" \
 	--go-grpc_opt="Msolana/corecast/stream_message.proto=solana/corecast/stream;solana_corecast" \
@@ -102,7 +106,7 @@ generate_solana:
     	$(shell find ./solana -type f -name '*.proto' ! -name 'dex_stream.proto' ! -name 'transactions_stream.proto')
 	@echo "-- reorganizing generated files into target folders --"
 	@mkdir -p solana/messages solana/corecast/stream
-	@for f in block_message dex_block_message parsed_idl_block_message token_block_message prediction_market_block_message perpetual_block_message slot_status_message; do \
+	@for f in block_message dex_block_message parsed_idl_block_message token_block_message prediction_market_block_message perpetual_block_message slot_status_message real_world_asset; do \
 	  if [ -f solana/$$f.pb.go ]; then mv -f solana/$$f.pb.go solana/messages/; fi; \
 	  if [ -f solana/$$f_grpc.pb.go ]; then mv -f solana/$$f_grpc.pb.go solana/messages/; fi; \
 	done
@@ -135,6 +139,7 @@ generate_solana:
 	--go_opt="Mevm/parsed_abi_block_message.proto=github.com/bitquery/streaming_protobuf/v2/evm/messages;evm_messages" \
 	--go_opt="Mevm/token_block_message.proto=github.com/bitquery/streaming_protobuf/v2/evm/messages;evm_messages" \
 	--go_opt="Mevm/dex_block_message.proto=github.com/bitquery/streaming_protobuf/v2/evm/messages;evm_messages" \
+	--go_opt="Mevm/real_world_asset.proto=github.com/bitquery/streaming_protobuf/v2/evm/messages;evm_messages" \
 	--go_opt="Mtron/block_message.proto=tron/messages;tron_messages" \
 	--go_opt="Mtron/dex_block_message.proto=tron/messages;tron_messages" \
 	--go_opt="Mtron/parsed_abi_block_message.proto=tron/messages;tron_messages" \

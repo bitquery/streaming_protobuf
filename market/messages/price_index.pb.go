@@ -1087,9 +1087,10 @@ type TokenUpdate struct {
 	Liquidity       *Liquidity             `protobuf:"bytes,6,opt,name=Liquidity,proto3" json:"Liquidity,omitempty"`
 	RankingDetail   *RankingDetail         `protobuf:"bytes,7,opt,name=RankingDetail,proto3" json:"RankingDetail,omitempty"`
 	LeadingPool     *LeadingPool           `protobuf:"bytes,8,opt,name=LeadingPool,proto3" json:"LeadingPool,omitempty"`
-	// Rwa is the token's real-world asset (a tokenized stock: issuer and ticker) as the node had decided it
-	// when it sent the update; absent when the token is none or not yet decided. TokenMetaUpdate carries the
-	// same and is the record; this copy rides on every update for the stream's readers.
+	// Rwa is the token's real-world asset (a tokenized stock: issuer and ticker) as the network's
+	// processor labelled the token in the trades this update was made from; absent when the token is no
+	// issuer's. TokenMetaUpdate carries the same and is the record; this copy rides on every update for
+	// the stream's readers.
 	Rwa           *RealWorldAsset `protobuf:"bytes,9,opt,name=Rwa,proto3" json:"Rwa,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
@@ -1386,7 +1387,7 @@ type PairUpdate struct {
 	PoolPriceUpdate              *PoolPriceUpdate       `protobuf:"bytes,13,opt,name=PoolPriceUpdate,proto3" json:"PoolPriceUpdate,omitempty"`
 	PoolPriceUpdateInQuoteTokens *PoolPriceUpdate       `protobuf:"bytes,14,opt,name=PoolPriceUpdateInQuoteTokens,proto3" json:"PoolPriceUpdateInQuoteTokens,omitempty"`
 	// TokenRwa and QuoteTokenRwa are Token's and QuoteToken's real-world asset, as TokenUpdate.Rwa: absent
-	// when the token is none or not yet decided. A Trade carries them through its Pair.
+	// when the token is no issuer's. A Trade carries them through its Pair.
 	TokenRwa      *RealWorldAsset `protobuf:"bytes,15,opt,name=TokenRwa,proto3" json:"TokenRwa,omitempty"`
 	QuoteTokenRwa *RealWorldAsset `protobuf:"bytes,16,opt,name=QuoteTokenRwa,proto3" json:"QuoteTokenRwa,omitempty"`
 	unknownFields protoimpl.UnknownFields
@@ -1610,168 +1611,6 @@ func (x *Supply) GetUpdatedAt() uint32 {
 	return 0
 }
 
-// RealWorldAsset says that a token is an issuer's tokenized real-world asset and which asset it
-// stands for. The issuer is decided from the token's on-chain control address, never from its
-// name or symbol; what the asset is comes from the registry and from the token's own contract.
-// Guide: streaming_processor_trading _docs/topics/rwa-metadata/README.md.
-type RealWorldAsset struct {
-	state protoimpl.MessageState `protogen:"open.v1"`
-	// IssuerName is the issuer as the registry names it ("xStocks", "Ondo", "Backpack").
-	IssuerName string `protobuf:"bytes,1,opt,name=IssuerName,proto3" json:"IssuerName,omitempty"`
-	// IssuerAddress is the control address that proves the issuer: an EIP-1967 admin or beacon on
-	// EVM chains, the mint or freeze authority on Solana, the role admin of Coinbase's tokens. One
-	// address serves all of an issuer's tokens of one family on one network.
-	IssuerAddress string `protobuf:"bytes,2,opt,name=IssuerAddress,proto3" json:"IssuerAddress,omitempty"`
-	// TickerSymbol and TickerName are the underlying asset's ("AAPL", "Apple Inc."); empty when not
-	// known. TickerSource is where they came from: "registry" (the reference file), "symbol" (the
-	// token's symbol less the issuer's suffix), or "" when there is none.
-	TickerSymbol string `protobuf:"bytes,3,opt,name=TickerSymbol,proto3" json:"TickerSymbol,omitempty"`
-	TickerName   string `protobuf:"bytes,4,opt,name=TickerName,proto3" json:"TickerName,omitempty"`
-	TickerSource string `protobuf:"bytes,5,opt,name=TickerSource,proto3" json:"TickerSource,omitempty"`
-	// Isin is the underlying security's ISIN, twelve characters with a valid check digit; empty when
-	// not known. IsinSource is "contract" (the token's identifier()), "issuer_list", or "".
-	Isin       string `protobuf:"bytes,6,opt,name=Isin,proto3" json:"Isin,omitempty"`
-	IsinSource string `protobuf:"bytes,7,opt,name=IsinSource,proto3" json:"IsinSource,omitempty"`
-	// IssuerAssetId is the issuer's own id of the asset (Robinhood's uid()), 0x hex of 32 bytes;
-	// empty when the contract names none.
-	IssuerAssetId string `protobuf:"bytes,8,opt,name=IssuerAssetId,proto3" json:"IssuerAssetId,omitempty"`
-	// TermsUrl is the https address of the issuer's legal terms as the contract names it. It is
-	// reported as written and never fetched.
-	TermsUrl string `protobuf:"bytes,9,opt,name=TermsUrl,proto3" json:"TermsUrl,omitempty"`
-	// Form is what the token is to its original: "" for the original itself, "wrapper" for a vault
-	// over it on the same network, "bridged" for a bridge's copy on another network.
-	// OriginalNetwork ("bid:hyperevm") and OriginalAddress name the original; empty when Form is.
-	Form            string `protobuf:"bytes,10,opt,name=Form,proto3" json:"Form,omitempty"`
-	OriginalNetwork string `protobuf:"bytes,11,opt,name=OriginalNetwork,proto3" json:"OriginalNetwork,omitempty"`
-	OriginalAddress string `protobuf:"bytes,12,opt,name=OriginalAddress,proto3" json:"OriginalAddress,omitempty"`
-	// Multiplier is how many units of the underlying one token stands for, as the token last set it
-	// (a Token-2022 scaled UI amount, an EVM multiplier event); 0 when not known.
-	Multiplier    float64 `protobuf:"fixed64,13,opt,name=Multiplier,proto3" json:"Multiplier,omitempty"`
-	unknownFields protoimpl.UnknownFields
-	sizeCache     protoimpl.SizeCache
-}
-
-func (x *RealWorldAsset) Reset() {
-	*x = RealWorldAsset{}
-	mi := &file_market_price_index_proto_msgTypes[20]
-	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
-	ms.StoreMessageInfo(mi)
-}
-
-func (x *RealWorldAsset) String() string {
-	return protoimpl.X.MessageStringOf(x)
-}
-
-func (*RealWorldAsset) ProtoMessage() {}
-
-func (x *RealWorldAsset) ProtoReflect() protoreflect.Message {
-	mi := &file_market_price_index_proto_msgTypes[20]
-	if x != nil {
-		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
-		if ms.LoadMessageInfo() == nil {
-			ms.StoreMessageInfo(mi)
-		}
-		return ms
-	}
-	return mi.MessageOf(x)
-}
-
-// Deprecated: Use RealWorldAsset.ProtoReflect.Descriptor instead.
-func (*RealWorldAsset) Descriptor() ([]byte, []int) {
-	return file_market_price_index_proto_rawDescGZIP(), []int{20}
-}
-
-func (x *RealWorldAsset) GetIssuerName() string {
-	if x != nil {
-		return x.IssuerName
-	}
-	return ""
-}
-
-func (x *RealWorldAsset) GetIssuerAddress() string {
-	if x != nil {
-		return x.IssuerAddress
-	}
-	return ""
-}
-
-func (x *RealWorldAsset) GetTickerSymbol() string {
-	if x != nil {
-		return x.TickerSymbol
-	}
-	return ""
-}
-
-func (x *RealWorldAsset) GetTickerName() string {
-	if x != nil {
-		return x.TickerName
-	}
-	return ""
-}
-
-func (x *RealWorldAsset) GetTickerSource() string {
-	if x != nil {
-		return x.TickerSource
-	}
-	return ""
-}
-
-func (x *RealWorldAsset) GetIsin() string {
-	if x != nil {
-		return x.Isin
-	}
-	return ""
-}
-
-func (x *RealWorldAsset) GetIsinSource() string {
-	if x != nil {
-		return x.IsinSource
-	}
-	return ""
-}
-
-func (x *RealWorldAsset) GetIssuerAssetId() string {
-	if x != nil {
-		return x.IssuerAssetId
-	}
-	return ""
-}
-
-func (x *RealWorldAsset) GetTermsUrl() string {
-	if x != nil {
-		return x.TermsUrl
-	}
-	return ""
-}
-
-func (x *RealWorldAsset) GetForm() string {
-	if x != nil {
-		return x.Form
-	}
-	return ""
-}
-
-func (x *RealWorldAsset) GetOriginalNetwork() string {
-	if x != nil {
-		return x.OriginalNetwork
-	}
-	return ""
-}
-
-func (x *RealWorldAsset) GetOriginalAddress() string {
-	if x != nil {
-		return x.OriginalAddress
-	}
-	return ""
-}
-
-func (x *RealWorldAsset) GetMultiplier() float64 {
-	if x != nil {
-		return x.Multiplier
-	}
-	return 0
-}
-
 // TokenMetaUpdate is what is known about a token apart from its price. It is sent the
 // first time a process sees the token, when one of its fields changes, and when its
 // supply changed and the node's minimum interval passed. Each update carries the whole
@@ -1783,7 +1622,7 @@ type TokenMetaUpdate struct {
 	// Decimals is the token's own, as the chain reports it.
 	Decimals uint32  `protobuf:"varint,3,opt,name=Decimals,proto3" json:"Decimals,omitempty"`
 	Supply   *Supply `protobuf:"bytes,4,opt,name=Supply,proto3" json:"Supply,omitempty"`
-	// Rwa is absent when the token is not a recognised real-world asset.
+	// Rwa is absent when the token is no issuer's.
 	Rwa           *RealWorldAsset `protobuf:"bytes,5,opt,name=Rwa,proto3" json:"Rwa,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
@@ -1791,7 +1630,7 @@ type TokenMetaUpdate struct {
 
 func (x *TokenMetaUpdate) Reset() {
 	*x = TokenMetaUpdate{}
-	mi := &file_market_price_index_proto_msgTypes[21]
+	mi := &file_market_price_index_proto_msgTypes[20]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1803,7 +1642,7 @@ func (x *TokenMetaUpdate) String() string {
 func (*TokenMetaUpdate) ProtoMessage() {}
 
 func (x *TokenMetaUpdate) ProtoReflect() protoreflect.Message {
-	mi := &file_market_price_index_proto_msgTypes[21]
+	mi := &file_market_price_index_proto_msgTypes[20]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1816,7 +1655,7 @@ func (x *TokenMetaUpdate) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use TokenMetaUpdate.ProtoReflect.Descriptor instead.
 func (*TokenMetaUpdate) Descriptor() ([]byte, []int) {
-	return file_market_price_index_proto_rawDescGZIP(), []int{21}
+	return file_market_price_index_proto_rawDescGZIP(), []int{20}
 }
 
 func (x *TokenMetaUpdate) GetCurrency() *Currency {
@@ -1869,7 +1708,7 @@ type CurrencyMetaUpdate struct {
 
 func (x *CurrencyMetaUpdate) Reset() {
 	*x = CurrencyMetaUpdate{}
-	mi := &file_market_price_index_proto_msgTypes[22]
+	mi := &file_market_price_index_proto_msgTypes[21]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1881,7 +1720,7 @@ func (x *CurrencyMetaUpdate) String() string {
 func (*CurrencyMetaUpdate) ProtoMessage() {}
 
 func (x *CurrencyMetaUpdate) ProtoReflect() protoreflect.Message {
-	mi := &file_market_price_index_proto_msgTypes[22]
+	mi := &file_market_price_index_proto_msgTypes[21]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1894,7 +1733,7 @@ func (x *CurrencyMetaUpdate) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use CurrencyMetaUpdate.ProtoReflect.Descriptor instead.
 func (*CurrencyMetaUpdate) Descriptor() ([]byte, []int) {
-	return file_market_price_index_proto_rawDescGZIP(), []int{22}
+	return file_market_price_index_proto_rawDescGZIP(), []int{21}
 }
 
 func (x *CurrencyMetaUpdate) GetCurrency() *Currency {
@@ -1934,7 +1773,7 @@ type PriceIndexMessage struct {
 
 func (x *PriceIndexMessage) Reset() {
 	*x = PriceIndexMessage{}
-	mi := &file_market_price_index_proto_msgTypes[23]
+	mi := &file_market_price_index_proto_msgTypes[22]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1946,7 +1785,7 @@ func (x *PriceIndexMessage) String() string {
 func (*PriceIndexMessage) ProtoMessage() {}
 
 func (x *PriceIndexMessage) ProtoReflect() protoreflect.Message {
-	mi := &file_market_price_index_proto_msgTypes[23]
+	mi := &file_market_price_index_proto_msgTypes[22]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1959,7 +1798,7 @@ func (x *PriceIndexMessage) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use PriceIndexMessage.ProtoReflect.Descriptor instead.
 func (*PriceIndexMessage) Descriptor() ([]byte, []int) {
-	return file_market_price_index_proto_rawDescGZIP(), []int{23}
+	return file_market_price_index_proto_rawDescGZIP(), []int{22}
 }
 
 func (x *PriceIndexMessage) GetTime() uint64 {
@@ -2008,7 +1847,7 @@ var File_market_price_index_proto protoreflect.FileDescriptor
 
 const file_market_price_index_proto_rawDesc = "" +
 	"\n" +
-	"\x18market/price_index.proto\x12\x13marketdata_messages\x1a\x17market/marketdata.proto\x1a\x11market/pool.proto\"F\n" +
+	"\x18market/price_index.proto\x12\x13marketdata_messages\x1a\x17market/marketdata.proto\x1a\x11market/pool.proto\x1a\x1dmarket/real_world_asset.proto\"F\n" +
 	"\bCurrency\x12\x0e\n" +
 	"\x02Id\x18\x01 \x01(\tR\x02Id\x12\x12\n" +
 	"\x04Name\x18\x02 \x01(\tR\x04Name\x12\x16\n" +
@@ -2142,30 +1981,7 @@ const file_market_price_index_proto_rawDesc = "" +
 	"\tUpdatedAt\x18\x04 \x01(\rR\tUpdatedAtB\x14\n" +
 	"\x12_CirculatingSupplyB\f\n" +
 	"\n" +
-	"_MaxSupply\"\xbc\x03\n" +
-	"\x0eRealWorldAsset\x12\x1e\n" +
-	"\n" +
-	"IssuerName\x18\x01 \x01(\tR\n" +
-	"IssuerName\x12$\n" +
-	"\rIssuerAddress\x18\x02 \x01(\tR\rIssuerAddress\x12\"\n" +
-	"\fTickerSymbol\x18\x03 \x01(\tR\fTickerSymbol\x12\x1e\n" +
-	"\n" +
-	"TickerName\x18\x04 \x01(\tR\n" +
-	"TickerName\x12\"\n" +
-	"\fTickerSource\x18\x05 \x01(\tR\fTickerSource\x12\x12\n" +
-	"\x04Isin\x18\x06 \x01(\tR\x04Isin\x12\x1e\n" +
-	"\n" +
-	"IsinSource\x18\a \x01(\tR\n" +
-	"IsinSource\x12$\n" +
-	"\rIssuerAssetId\x18\b \x01(\tR\rIssuerAssetId\x12\x1a\n" +
-	"\bTermsUrl\x18\t \x01(\tR\bTermsUrl\x12\x12\n" +
-	"\x04Form\x18\n" +
-	" \x01(\tR\x04Form\x12(\n" +
-	"\x0fOriginalNetwork\x18\v \x01(\tR\x0fOriginalNetwork\x12(\n" +
-	"\x0fOriginalAddress\x18\f \x01(\tR\x0fOriginalAddress\x12\x1e\n" +
-	"\n" +
-	"Multiplier\x18\r \x01(\x01R\n" +
-	"Multiplier\"\x86\x02\n" +
+	"_MaxSupply\"\x86\x02\n" +
 	"\x0fTokenMetaUpdate\x129\n" +
 	"\bCurrency\x18\x01 \x01(\v2\x1d.marketdata_messages.CurrencyR\bCurrency\x120\n" +
 	"\x05Token\x18\x02 \x01(\v2\x1a.marketdata_messages.TokenR\x05Token\x12\x1a\n" +
@@ -2196,7 +2012,7 @@ func file_market_price_index_proto_rawDescGZIP() []byte {
 	return file_market_price_index_proto_rawDescData
 }
 
-var file_market_price_index_proto_msgTypes = make([]protoimpl.MessageInfo, 24)
+var file_market_price_index_proto_msgTypes = make([]protoimpl.MessageInfo, 23)
 var file_market_price_index_proto_goTypes = []any{
 	(*Currency)(nil),            // 0: marketdata_messages.Currency
 	(*Market)(nil),              // 1: marketdata_messages.Market
@@ -2218,11 +2034,11 @@ var file_market_price_index_proto_goTypes = []any{
 	(*LeadingPool)(nil),         // 17: marketdata_messages.LeadingPool
 	(*PairUpdate)(nil),          // 18: marketdata_messages.PairUpdate
 	(*Supply)(nil),              // 19: marketdata_messages.Supply
-	(*RealWorldAsset)(nil),      // 20: marketdata_messages.RealWorldAsset
-	(*TokenMetaUpdate)(nil),     // 21: marketdata_messages.TokenMetaUpdate
-	(*CurrencyMetaUpdate)(nil),  // 22: marketdata_messages.CurrencyMetaUpdate
-	(*PriceIndexMessage)(nil),   // 23: marketdata_messages.PriceIndexMessage
-	(*Token)(nil),               // 24: marketdata_messages.Token
+	(*TokenMetaUpdate)(nil),     // 20: marketdata_messages.TokenMetaUpdate
+	(*CurrencyMetaUpdate)(nil),  // 21: marketdata_messages.CurrencyMetaUpdate
+	(*PriceIndexMessage)(nil),   // 22: marketdata_messages.PriceIndexMessage
+	(*Token)(nil),               // 23: marketdata_messages.Token
+	(*RealWorldAsset)(nil),      // 24: marketdata_messages.RealWorldAsset
 	(*Pool)(nil),                // 25: marketdata_messages.Pool
 }
 var file_market_price_index_proto_depIdxs = []int32{
@@ -2243,18 +2059,18 @@ var file_market_price_index_proto_depIdxs = []int32{
 	10, // 14: marketdata_messages.CurrencyUpdate.MarketCapUpdate:type_name -> marketdata_messages.MarketCapUpdate
 	11, // 15: marketdata_messages.CurrencyUpdate.Liquidity:type_name -> marketdata_messages.Liquidity
 	0,  // 16: marketdata_messages.TokenUpdate.Currency:type_name -> marketdata_messages.Currency
-	24, // 17: marketdata_messages.TokenUpdate.Token:type_name -> marketdata_messages.Token
+	23, // 17: marketdata_messages.TokenUpdate.Token:type_name -> marketdata_messages.Token
 	9,  // 18: marketdata_messages.TokenUpdate.PriceUpdate:type_name -> marketdata_messages.PriceUpdate
 	10, // 19: marketdata_messages.TokenUpdate.MarketCapUpdate:type_name -> marketdata_messages.MarketCapUpdate
 	15, // 20: marketdata_messages.TokenUpdate.Ranking:type_name -> marketdata_messages.Ranking
 	11, // 21: marketdata_messages.TokenUpdate.Liquidity:type_name -> marketdata_messages.Liquidity
 	16, // 22: marketdata_messages.TokenUpdate.RankingDetail:type_name -> marketdata_messages.RankingDetail
 	17, // 23: marketdata_messages.TokenUpdate.LeadingPool:type_name -> marketdata_messages.LeadingPool
-	20, // 24: marketdata_messages.TokenUpdate.Rwa:type_name -> marketdata_messages.RealWorldAsset
+	24, // 24: marketdata_messages.TokenUpdate.Rwa:type_name -> marketdata_messages.RealWorldAsset
 	0,  // 25: marketdata_messages.PairUpdate.Currency:type_name -> marketdata_messages.Currency
 	0,  // 26: marketdata_messages.PairUpdate.QuoteCurrency:type_name -> marketdata_messages.Currency
-	24, // 27: marketdata_messages.PairUpdate.Token:type_name -> marketdata_messages.Token
-	24, // 28: marketdata_messages.PairUpdate.QuoteToken:type_name -> marketdata_messages.Token
+	23, // 27: marketdata_messages.PairUpdate.Token:type_name -> marketdata_messages.Token
+	23, // 28: marketdata_messages.PairUpdate.QuoteToken:type_name -> marketdata_messages.Token
 	1,  // 29: marketdata_messages.PairUpdate.Market:type_name -> marketdata_messages.Market
 	9,  // 30: marketdata_messages.PairUpdate.PriceUpdate:type_name -> marketdata_messages.PriceUpdate
 	9,  // 31: marketdata_messages.PairUpdate.PriceUpdateInQuoteTokens:type_name -> marketdata_messages.PriceUpdate
@@ -2265,20 +2081,20 @@ var file_market_price_index_proto_depIdxs = []int32{
 	16, // 36: marketdata_messages.PairUpdate.RankingDetail:type_name -> marketdata_messages.RankingDetail
 	12, // 37: marketdata_messages.PairUpdate.PoolPriceUpdate:type_name -> marketdata_messages.PoolPriceUpdate
 	12, // 38: marketdata_messages.PairUpdate.PoolPriceUpdateInQuoteTokens:type_name -> marketdata_messages.PoolPriceUpdate
-	20, // 39: marketdata_messages.PairUpdate.TokenRwa:type_name -> marketdata_messages.RealWorldAsset
-	20, // 40: marketdata_messages.PairUpdate.QuoteTokenRwa:type_name -> marketdata_messages.RealWorldAsset
+	24, // 39: marketdata_messages.PairUpdate.TokenRwa:type_name -> marketdata_messages.RealWorldAsset
+	24, // 40: marketdata_messages.PairUpdate.QuoteTokenRwa:type_name -> marketdata_messages.RealWorldAsset
 	0,  // 41: marketdata_messages.TokenMetaUpdate.Currency:type_name -> marketdata_messages.Currency
-	24, // 42: marketdata_messages.TokenMetaUpdate.Token:type_name -> marketdata_messages.Token
+	23, // 42: marketdata_messages.TokenMetaUpdate.Token:type_name -> marketdata_messages.Token
 	19, // 43: marketdata_messages.TokenMetaUpdate.Supply:type_name -> marketdata_messages.Supply
-	20, // 44: marketdata_messages.TokenMetaUpdate.Rwa:type_name -> marketdata_messages.RealWorldAsset
+	24, // 44: marketdata_messages.TokenMetaUpdate.Rwa:type_name -> marketdata_messages.RealWorldAsset
 	0,  // 45: marketdata_messages.CurrencyMetaUpdate.Currency:type_name -> marketdata_messages.Currency
 	19, // 46: marketdata_messages.CurrencyMetaUpdate.Supply:type_name -> marketdata_messages.Supply
-	20, // 47: marketdata_messages.CurrencyMetaUpdate.Rwa:type_name -> marketdata_messages.RealWorldAsset
+	24, // 47: marketdata_messages.CurrencyMetaUpdate.Rwa:type_name -> marketdata_messages.RealWorldAsset
 	13, // 48: marketdata_messages.PriceIndexMessage.CurrencyUpdates:type_name -> marketdata_messages.CurrencyUpdate
 	14, // 49: marketdata_messages.PriceIndexMessage.TokenUpdates:type_name -> marketdata_messages.TokenUpdate
 	18, // 50: marketdata_messages.PriceIndexMessage.PairUpdates:type_name -> marketdata_messages.PairUpdate
-	21, // 51: marketdata_messages.PriceIndexMessage.TokenMetaUpdates:type_name -> marketdata_messages.TokenMetaUpdate
-	22, // 52: marketdata_messages.PriceIndexMessage.CurrencyMetaUpdates:type_name -> marketdata_messages.CurrencyMetaUpdate
+	20, // 51: marketdata_messages.PriceIndexMessage.TokenMetaUpdates:type_name -> marketdata_messages.TokenMetaUpdate
+	21, // 52: marketdata_messages.PriceIndexMessage.CurrencyMetaUpdates:type_name -> marketdata_messages.CurrencyMetaUpdate
 	53, // [53:53] is the sub-list for method output_type
 	53, // [53:53] is the sub-list for method input_type
 	53, // [53:53] is the sub-list for extension type_name
@@ -2293,6 +2109,7 @@ func file_market_price_index_proto_init() {
 	}
 	file_market_marketdata_proto_init()
 	file_market_pool_proto_init()
+	file_market_real_world_asset_proto_init()
 	file_market_price_index_proto_msgTypes[10].OneofWrappers = []any{}
 	file_market_price_index_proto_msgTypes[13].OneofWrappers = []any{}
 	file_market_price_index_proto_msgTypes[14].OneofWrappers = []any{}
@@ -2304,7 +2121,7 @@ func file_market_price_index_proto_init() {
 			GoPackagePath: reflect.TypeOf(x{}).PkgPath(),
 			RawDescriptor: unsafe.Slice(unsafe.StringData(file_market_price_index_proto_rawDesc), len(file_market_price_index_proto_rawDesc)),
 			NumEnums:      0,
-			NumMessages:   24,
+			NumMessages:   23,
 			NumExtensions: 0,
 			NumServices:   0,
 		},
