@@ -1,0 +1,107 @@
+syntax = "proto3";
+package marketdata_messages;
+
+import "market/marketdata.proto";
+import "market/price_index.proto";
+import "market/transaction.proto";
+
+// TokenEventKind is what a token event says happened; TokenEvent.Subject says to what. A value is
+// never renumbered or reused. Guide: streaming_processor_trading _docs/topics/rwa-metadata/events.md.
+enum TokenEventKind {
+  // UnknownTokenEvent is never published: an event whose kind is not known is dropped and counted.
+  UnknownTokenEvent = 0;
+  // ControlChanged: an address that holds a power over the token changed. Subject is the power:
+  // "admin", "owner", "minter", "burner", "pauser", "multiplier_updater", "sanctions_list",
+  // "compliance", "pause_manager", "role_admin:<role>". OldValue and NewValue are the addresses
+  // (the roles, for role_admin).
+  ControlChanged = 1;
+  // RoleGranted, RoleRevoked: Account got or lost the role named by Subject ("DEFAULT_ADMIN_ROLE",
+  // "redeem_pauser", or the role's 0x hex when its name is not known).
+  RoleGranted = 2;
+  RoleRevoked = 3;
+  // Upgraded: the code behind the token changed. Subject is "implementation" or "beacon", NewValue
+  // the new address.
+  Upgraded = 4;
+  // Paused, Unpaused: Subject is what: "token", "all_tokens" (every token of a pause manager),
+  // "redemption", "oracle".
+  Paused = 5;
+  Unpaused = 6;
+  // Frozen, Unfrozen: Account may no longer, or may again, move the token. Subject is the list:
+  // "blocklist", "sanctions".
+  Frozen = 7;
+  Unfrozen = 8;
+  // Enabled, Disabled: a switch of the token. Subject is "mint", "burn", "delegate_mode", or
+  // "delegate", with Account the delegate.
+  Enabled = 9;
+  Disabled = 10;
+  // MultiplierChanged: the multiplier applies from this block. MultiplierScheduled: it will apply
+  // from EffectiveAt. MultiplierScheduleReplaced: a scheduled change was replaced by NewMultiplier
+  // from EffectiveAt.
+  MultiplierChanged = 11;
+  MultiplierScheduled = 12;
+  MultiplierScheduleReplaced = 13;
+  // MetadataChanged: Subject is the field: "name", "symbol", "isin", "terms", "contract_uri",
+  // "extra:<key>"; OldValue and NewValue the texts, as the contract wrote them.
+  MetadataChanged = 14;
+  // Announced, AnnouncementEnded: a corporate action the issuer published on chain; NewValue is its
+  // text.
+  Announced = 15;
+  AnnouncementEnded = 16;
+  // Registered: a factory or a manager of the issuer announced the token.
+  Registered = 17;
+}
+
+// TokenEvent is one fact about a token from its issuer's contracts. Only tokens of the registry
+// get one: the trading node decides that by the emitter, which is the token itself or one of its
+// control contracts (EmitterRole). An event that names several accounts gives one fact per account,
+// and an event of a control contract one fact per token it controls. The key of a fact is
+// (Token.Id, TransactionHeader.Hash, EventIndex, SubIndex): a replay gives the same rows.
+message TokenEvent {
+  Block Block = 1;
+  TransactionHeader TransactionHeader = 2;
+  // EventIndex is the log's index in the block on EVM chains, the instruction's index in the
+  // transaction on Solana. SubIndex is the fact's position among the facts of one event.
+  uint32 EventIndex = 3;
+  uint32 SubIndex = 4;
+
+  Currency Currency = 5;
+  Token Token = 6;
+  // Rwa is the token's asset as the registry held it when the fact was recorded.
+  RealWorldAsset Rwa = 7;
+
+  TokenEventKind Kind = 8;
+  string Subject = 9;
+
+  // Emitter is the contract or program that emitted the event; EmitterRole what it is to Token:
+  // "token", "admin", "beacon", "pause_manager", "compliance", "sanctions_list", "manager",
+  // "factory".
+  string Emitter = 10;
+  string EmitterRole = 11;
+
+  // Account is the address the fact is about: the frozen account, the role's grantee, the delegate.
+  string Account = 12;
+  // OldValue and NewValue are the values before and after, as the network writes an address, or the
+  // text; empty when the event does not say.
+  string OldValue = 13;
+  string NewValue = 14;
+  // OldMultiplier and NewMultiplier are units of the underlying per token, for the Multiplier
+  // kinds; 0 when the event does not say.
+  double OldMultiplier = 15;
+  double NewMultiplier = 16;
+  // EffectiveAt is the unix second a scheduled change applies from; 0 otherwise. OldEffectiveAt is
+  // the second the replaced schedule would have applied from, for MultiplierScheduleReplaced.
+  uint64 EffectiveAt = 17;
+  uint64 OldEffectiveAt = 20;
+  // Actor is who acted, as the event names it (a sender or caller argument); empty when it does not.
+  string Actor = 18;
+  // Signature is the event's signature, "MultiplierUpdated(uint256)", or the instruction's name.
+  string Signature = 19;
+}
+
+// TokenEventsMessage is one source block's token facts and the registry rows they changed, as the
+// trading node publishes them on <prefix>.token_events.
+message TokenEventsMessage {
+  repeated TokenEvent Events = 1;
+  repeated TokenMetaUpdate TokenMetaUpdates = 2;
+  repeated CurrencyMetaUpdate CurrencyMetaUpdates = 3;
+}

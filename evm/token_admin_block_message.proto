@@ -1,0 +1,78 @@
+syntax = "proto3";
+package evm_messages;
+
+import "evm/block_message.proto";
+
+// TokenAdminBlockMessage is one block's token administration events: the logs, of any contract,
+// whose topic0 is in the processor's catalog of control, upgrade, pause, freeze, multiplier and
+// metadata events, decoded. Only logs of frames that succeeded are included. It says nothing of
+// whose token a contract is; the trading node decides that from its registry.
+// Guide: streaming_processor_evm _docs/token-admin-events.md.
+message TokenAdminBlockMessage {
+  Chain Chain = 1;
+  BlockHeader Header = 2;
+  optional BlockHeader L1Header = 3;
+  repeated TokenAdminEvent Events = 4;
+}
+
+// TokenAdminKind is marketdata_messages.TokenEventKind, value for value: the processor names the
+// kind, the trading node converts it, and a test holds the two enums equal by name and number.
+enum TokenAdminKind {
+  UnknownTokenAdmin = 0;
+  ControlChanged = 1;
+  RoleGranted = 2;
+  RoleRevoked = 3;
+  Upgraded = 4;
+  Paused = 5;
+  Unpaused = 6;
+  Frozen = 7;
+  Unfrozen = 8;
+  Enabled = 9;
+  Disabled = 10;
+  MultiplierChanged = 11;
+  MultiplierScheduled = 12;
+  MultiplierScheduleReplaced = 13;
+  MetadataChanged = 14;
+  Announced = 15;
+  AnnouncementEnded = 16;
+  Registered = 17;
+}
+
+// TokenAdminEvent is one fact of one log. A log that names several accounts gives one event per
+// account, numbered by SubIndex.
+message TokenAdminEvent {
+  TransactionHeader TransactionHeader = 1;
+  uint64 LogIndex = 2;
+  uint32 SubIndex = 3;
+  // Emitter is the log's address. CodeAddress is the code that ran when the frame was delegated (a
+  // proxy's implementation), empty otherwise.
+  bytes Emitter = 4;
+  bytes CodeAddress = 5;
+
+  TokenAdminKind Kind = 6;
+  // Subject is as marketdata_messages.TokenEvent.Subject.
+  string Subject = 7;
+
+  // Token is the token the log names when the emitter acts for another contract (a pause manager's
+  // TokenPaused, a blocklist's token); empty when the emitter is the token or acts for all of its
+  // tokens.
+  bytes Token = 8;
+  // Account is the address the fact is about: the frozen account, the role's grantee, the delegate.
+  bytes Account = 9;
+  // The values before and after, in the slot their type takes; each is empty when the log does not
+  // carry it. A number is the 32-byte word as the log carries it: its scale is the trading node's.
+  bytes OldAddress = 10;
+  bytes NewAddress = 11;
+  string OldText = 12;
+  string NewText = 13;
+  bytes OldNumber = 14;
+  bytes NewNumber = 15;
+  // EffectiveAt is the unix second a scheduled change applies from; 0 otherwise. OldEffectiveAt is
+  // the second the replaced schedule would have applied from.
+  uint64 EffectiveAt = 16;
+  uint64 OldEffectiveAt = 19;
+  // Actor is who acted, as the log names it (a sender or caller argument); empty when it does not.
+  bytes Actor = 17;
+  // Signature is the event's signature, "MultiplierUpdated(uint256)".
+  string Signature = 18;
+}
