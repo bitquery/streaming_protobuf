@@ -1,0 +1,121 @@
+syntax = "proto3";
+package evm_messages;
+
+import "evm/block_message.proto";
+import "evm/token_block_message.proto";
+
+// TokenEventBlockMessage is one block's facts about the tokens of the processor's registry: the logs of
+// a registry token, of a contract that controls one (its admin, beacon, pause manager, compliance,
+// sanctions list) and of an issuer's factory or manager. Only logs that stood are read: the
+// transaction succeeded and no frame on the log's path reverted. Facts are in the block's order, by
+// log index, then SubIndex; a block with none publishes nothing.
+// Guide: streaming_processor_trading _docs/topics/rwa-metadata/README.md.
+message TokenEventBlockMessage {
+  Chain Chain = 1;
+  BlockHeader Header = 2;
+  optional BlockHeader L1Header = 3;
+  repeated TokenEvent Events = 4;
+}
+
+// TokenEventKind is what a token event says happened; TokenEvent.Subject says to what. A value is
+// never renumbered or reused.
+enum TokenEventKind {
+  // UnknownTokenEvent is never published: a zero is a field nobody set.
+  UnknownTokenEvent = 0;
+  // ControlChanged: an address that holds a power over the token changed. Subject is the power:
+  // "admin", "owner", "minter", "burner", "pauser", "multiplier_updater", "sanctions_list",
+  // "compliance", "pause_manager", or "role_admin:<role>". OldAddress and NewAddress are the
+  // addresses; for role_admin, OldText and NewText are the roles.
+  ControlChanged = 1;
+  // RoleGranted, RoleRevoked: Account got or lost the role named by Subject ("DEFAULT_ADMIN_ROLE",
+  // "redeem_pauser", or the role's 0x hex when its name is not known).
+  RoleGranted = 2;
+  RoleRevoked = 3;
+  // Upgraded: the code behind the token changed. Subject is "implementation" or "beacon", NewAddress
+  // the new address.
+  Upgraded = 4;
+  // Paused, Unpaused: Subject is what: "token", "all_tokens" (every token of a pause manager),
+  // "redemption", "oracle".
+  Paused = 5;
+  Unpaused = 6;
+  // Frozen, Unfrozen: Account may no longer, or may again, move the token. Subject is the list:
+  // "blocklist", "sanctions".
+  Frozen = 7;
+  Unfrozen = 8;
+  // Enabled, Disabled: a switch of the token. Subject is "mint", "burn", "delegate_mode", or
+  // "delegate", with Account the delegate.
+  Enabled = 9;
+  Disabled = 10;
+  // MultiplierChanged: the multiplier in force as of this block. A family may report a change late:
+  // xStocks emit it with the first transaction after a scheduled change took effect, so the time it
+  // took effect is the EffectiveAt of its MultiplierScheduled. MultiplierScheduled: it will apply
+  // from EffectiveAt. MultiplierScheduleReplaced: a scheduled change was replaced by NewMultiplier
+  // from EffectiveAt.
+  MultiplierChanged = 11;
+  MultiplierScheduled = 12;
+  MultiplierScheduleReplaced = 13;
+  // MetadataChanged: Subject is the field: "name", "symbol", "isin", "terms", "contract_uri",
+  // "extra:<key>"; OldText and NewText the texts, as the contract wrote them.
+  MetadataChanged = 14;
+  // Announced, AnnouncementEnded: a corporate action the issuer published on chain. Subject is its
+  // id, NewText its description ("Cash Dividend"), Uri where its details are. The facts of the same
+  // transaction between the two belong to it.
+  Announced = 15;
+  AnnouncementEnded = 16;
+  // Registered: the token entered the registry by this log - an issuer's factory or manager announced
+  // it, or its creation set its control address to the issuer's. Currency carries the token as
+  // registered, its Rwa whole. Deregistered: a manager of the issuer withdrew it.
+  Registered = 17;
+  Deregistered = 18;
+  // Unrecognized: a log of a registry token or of a contract that controls one, whose event the
+  // processor cannot name. It is published as the chain wrote it, in Log, and counted, so an event an
+  // issuer adds is seen rather than lost. Transfers and approvals are not facts and are not published.
+  Unrecognized = 19;
+}
+
+// TokenEvent is one fact of one log about one registry token. A log that names several accounts gives
+// one fact per account, and a log of a contract that controls several registry tokens one fact per
+// token; SubIndex numbers the facts of one log in a fixed order. The key of a fact is
+// (TransactionHeader.Hash, Log.LogHeader.Index, SubIndex): a replay of the block gives the same facts.
+message TokenEvent {
+  TransactionHeader TransactionHeader = 1;
+  // Log is the log as the chain wrote it: its index in the block, its emitter, its topics and data.
+  Log Log = 2;
+  uint32 SubIndex = 3;
+  // Currency is the registry token the fact is about, with its Rwa as the registry holds it once this
+  // log is applied.
+  TokenInfo Currency = 4;
+
+  TokenEventKind Kind = 5;
+  string Subject = 6;
+
+  // EmitterRole is what the log's emitter is to Currency: "token", "admin", "beacon",
+  // "pause_manager", "compliance", "sanctions_list", "manager", "factory". CodeAddress is the code
+  // that ran when the frame was delegated (a proxy's implementation); empty otherwise.
+  string EmitterRole = 7;
+  bytes CodeAddress = 8;
+
+  // Account is the address the fact is about: the frozen account, the role's grantee, the delegate.
+  bytes Account = 9;
+  // The values before and after, in the field their type takes; empty when the log does not carry
+  // them.
+  bytes OldAddress = 10;
+  bytes NewAddress = 11;
+  string OldText = 12;
+  string NewText = 13;
+  // OldMultiplier and NewMultiplier are units of the underlying per token, for the Multiplier kinds;
+  // 0 when the log does not say.
+  double OldMultiplier = 14;
+  double NewMultiplier = 15;
+  // EffectiveAt is the unix second a scheduled change applies from; 0 otherwise. OldEffectiveAt is
+  // the second the replaced schedule would have applied from, for MultiplierScheduleReplaced.
+  uint64 EffectiveAt = 16;
+  uint64 OldEffectiveAt = 17;
+  // Actor is who acted, as the log names it (a sender or caller argument); empty when it does not.
+  bytes Actor = 18;
+  // Signature is the event's signature, "MultiplierUpdated(uint256)"; empty for Unrecognized.
+  string Signature = 19;
+  // Uri is where the details the event points to are (an announcement's), as the issuer wrote it;
+  // it is never fetched. Empty when the event names none.
+  string Uri = 20;
+}

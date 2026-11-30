@@ -33,7 +33,7 @@ generate_evm:
 	--go_opt="Mevm/parsed_abi_block_message.proto=evm/messages;evm_messages" \
 	--go_opt="Mevm/token_block_message.proto=evm/messages;evm_messages" \
 	--go_opt="Mevm/prediction_market_block_message.proto=evm/messages;evm_messages" \
-	--go_opt="Mevm/watched_logs_block_message.proto=evm/messages;evm_messages" \
+	--go_opt="Mevm/token_event_block_message.proto=evm/messages;evm_messages" \
 	$(shell find ./evm -type f -name '*.proto')
 	protoc \
     	-I=. \
@@ -51,7 +51,6 @@ generate_market:
 	--go_opt="Mmarket/trader.proto=market/messages;marketdata_messages" \
 	--go_opt="Mmarket/pool.proto=market/messages;marketdata_messages" \
 	--go_opt="Mmarket/transaction.proto=market/messages;marketdata_messages" \
-	--go_opt="Mmarket/token_events.proto=market/messages;marketdata_messages" \
 	$(shell find ./market -type f -name '*.proto')
 	protoc \
     	-I=. \
