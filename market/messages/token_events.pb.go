@@ -52,7 +52,9 @@ const (
 	// "delegate", with Account the delegate.
 	TokenEventKind_Enabled  TokenEventKind = 9
 	TokenEventKind_Disabled TokenEventKind = 10
-	// MultiplierChanged: the multiplier applies from this block. MultiplierScheduled: it will apply
+	// MultiplierChanged: the multiplier in force as of this block. A family may report a change late:
+	// xStocks emit it with the first transaction after a scheduled change took effect, so the time it
+	// took effect is the EffectiveAt of its MultiplierScheduled. MultiplierScheduled: it will apply
 	// from EffectiveAt. MultiplierScheduleReplaced: a scheduled change was replaced by NewMultiplier
 	// from EffectiveAt.
 	TokenEventKind_MultiplierChanged          TokenEventKind = 11
@@ -61,12 +63,15 @@ const (
 	// MetadataChanged: Subject is the field: "name", "symbol", "isin", "terms", "contract_uri",
 	// "extra:<key>"; OldValue and NewValue the texts, as the contract wrote them.
 	TokenEventKind_MetadataChanged TokenEventKind = 14
-	// Announced, AnnouncementEnded: a corporate action the issuer published on chain; NewValue is its
-	// text.
+	// Announced, AnnouncementEnded: a corporate action the issuer published on chain. Subject is its
+	// id, NewValue its description ("Cash Dividend"), Uri where its details are. The facts of the same
+	// transaction between the two belong to it.
 	TokenEventKind_Announced         TokenEventKind = 15
 	TokenEventKind_AnnouncementEnded TokenEventKind = 16
-	// Registered: a factory or a manager of the issuer announced the token.
-	TokenEventKind_Registered TokenEventKind = 17
+	// Registered: a factory or a manager of the issuer announced the token. Deregistered: a manager
+	// of the issuer withdrew it.
+	TokenEventKind_Registered   TokenEventKind = 17
+	TokenEventKind_Deregistered TokenEventKind = 18
 )
 
 // Enum value maps for TokenEventKind.
@@ -90,6 +95,7 @@ var (
 		15: "Announced",
 		16: "AnnouncementEnded",
 		17: "Registered",
+		18: "Deregistered",
 	}
 	TokenEventKind_value = map[string]int32{
 		"UnknownTokenEvent":          0,
@@ -110,6 +116,7 @@ var (
 		"Announced":                  15,
 		"AnnouncementEnded":          16,
 		"Registered":                 17,
+		"Deregistered":               18,
 	}
 )
 
@@ -181,7 +188,10 @@ type TokenEvent struct {
 	// Actor is who acted, as the event names it (a sender or caller argument); empty when it does not.
 	Actor string `protobuf:"bytes,18,opt,name=Actor,proto3" json:"Actor,omitempty"`
 	// Signature is the event's signature, "MultiplierUpdated(uint256)", or the instruction's name.
-	Signature     string `protobuf:"bytes,19,opt,name=Signature,proto3" json:"Signature,omitempty"`
+	Signature string `protobuf:"bytes,19,opt,name=Signature,proto3" json:"Signature,omitempty"`
+	// Uri is where the details the event points to are (an announcement's), as the issuer wrote it;
+	// it is never fetched. Empty when the event names none.
+	Uri           string `protobuf:"bytes,21,opt,name=Uri,proto3" json:"Uri,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -356,6 +366,13 @@ func (x *TokenEvent) GetSignature() string {
 	return ""
 }
 
+func (x *TokenEvent) GetUri() string {
+	if x != nil {
+		return x.Uri
+	}
+	return ""
+}
+
 // TokenEventsMessage is one source block's token facts and the registry rows they changed, as the
 // trading node publishes them on <prefix>.token_events.
 type TokenEventsMessage struct {
@@ -422,7 +439,7 @@ var File_market_token_events_proto protoreflect.FileDescriptor
 
 const file_market_token_events_proto_rawDesc = "" +
 	"\n" +
-	"\x19market/token_events.proto\x12\x13marketdata_messages\x1a\x17market/marketdata.proto\x1a\x18market/price_index.proto\x1a\x18market/transaction.proto\"\x9f\x06\n" +
+	"\x19market/token_events.proto\x12\x13marketdata_messages\x1a\x17market/marketdata.proto\x1a\x18market/price_index.proto\x1a\x18market/transaction.proto\"\xb1\x06\n" +
 	"\n" +
 	"TokenEvent\x120\n" +
 	"\x05Block\x18\x01 \x01(\v2\x1a.marketdata_messages.BlockR\x05Block\x12T\n" +
@@ -447,11 +464,12 @@ const file_market_token_events_proto_rawDesc = "" +
 	"\vEffectiveAt\x18\x11 \x01(\x04R\vEffectiveAt\x12&\n" +
 	"\x0eOldEffectiveAt\x18\x14 \x01(\x04R\x0eOldEffectiveAt\x12\x14\n" +
 	"\x05Actor\x18\x12 \x01(\tR\x05Actor\x12\x1c\n" +
-	"\tSignature\x18\x13 \x01(\tR\tSignature\"\xfa\x01\n" +
+	"\tSignature\x18\x13 \x01(\tR\tSignature\x12\x10\n" +
+	"\x03Uri\x18\x15 \x01(\tR\x03Uri\"\xfa\x01\n" +
 	"\x12TokenEventsMessage\x127\n" +
 	"\x06Events\x18\x01 \x03(\v2\x1f.marketdata_messages.TokenEventR\x06Events\x12P\n" +
 	"\x10TokenMetaUpdates\x18\x02 \x03(\v2$.marketdata_messages.TokenMetaUpdateR\x10TokenMetaUpdates\x12Y\n" +
-	"\x13CurrencyMetaUpdates\x18\x03 \x03(\v2'.marketdata_messages.CurrencyMetaUpdateR\x13CurrencyMetaUpdates*\xd5\x02\n" +
+	"\x13CurrencyMetaUpdates\x18\x03 \x03(\v2'.marketdata_messages.CurrencyMetaUpdateR\x13CurrencyMetaUpdates*\xe7\x02\n" +
 	"\x0eTokenEventKind\x12\x15\n" +
 	"\x11UnknownTokenEvent\x10\x00\x12\x12\n" +
 	"\x0eControlChanged\x10\x01\x12\x0f\n" +
@@ -474,7 +492,8 @@ const file_market_token_events_proto_rawDesc = "" +
 	"\tAnnounced\x10\x0f\x12\x15\n" +
 	"\x11AnnouncementEnded\x10\x10\x12\x0e\n" +
 	"\n" +
-	"Registered\x10\x11b\x06proto3"
+	"Registered\x10\x11\x12\x10\n" +
+	"\fDeregistered\x10\x12b\x06proto3"
 
 var (
 	file_market_token_events_proto_rawDescOnce sync.Once

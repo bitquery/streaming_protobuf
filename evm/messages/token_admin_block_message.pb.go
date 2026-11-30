@@ -44,6 +44,7 @@ const (
 	TokenAdminKind_Announced                  TokenAdminKind = 15
 	TokenAdminKind_AnnouncementEnded          TokenAdminKind = 16
 	TokenAdminKind_Registered                 TokenAdminKind = 17
+	TokenAdminKind_Deregistered               TokenAdminKind = 18
 )
 
 // Enum value maps for TokenAdminKind.
@@ -67,6 +68,7 @@ var (
 		15: "Announced",
 		16: "AnnouncementEnded",
 		17: "Registered",
+		18: "Deregistered",
 	}
 	TokenAdminKind_value = map[string]int32{
 		"UnknownTokenAdmin":          0,
@@ -87,6 +89,7 @@ var (
 		"Announced":                  15,
 		"AnnouncementEnded":          16,
 		"Registered":                 17,
+		"Deregistered":               18,
 	}
 )
 
@@ -225,7 +228,9 @@ type TokenAdminEvent struct {
 	// Actor is who acted, as the log names it (a sender or caller argument); empty when it does not.
 	Actor []byte `protobuf:"bytes,17,opt,name=Actor,proto3" json:"Actor,omitempty"`
 	// Signature is the event's signature, "MultiplierUpdated(uint256)".
-	Signature     string `protobuf:"bytes,18,opt,name=Signature,proto3" json:"Signature,omitempty"`
+	Signature string `protobuf:"bytes,18,opt,name=Signature,proto3" json:"Signature,omitempty"`
+	// Uri is as marketdata_messages.TokenEvent.Uri.
+	Uri           string `protobuf:"bytes,20,opt,name=Uri,proto3" json:"Uri,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -393,6 +398,13 @@ func (x *TokenAdminEvent) GetSignature() string {
 	return ""
 }
 
+func (x *TokenAdminEvent) GetUri() string {
+	if x != nil {
+		return x.Uri
+	}
+	return ""
+}
+
 var File_evm_token_admin_block_message_proto protoreflect.FileDescriptor
 
 const file_evm_token_admin_block_message_proto_rawDesc = "" +
@@ -403,7 +415,7 @@ const file_evm_token_admin_block_message_proto_rawDesc = "" +
 	"\x06Header\x18\x02 \x01(\v2\x19.evm_messages.BlockHeaderR\x06Header\x12:\n" +
 	"\bL1Header\x18\x03 \x01(\v2\x19.evm_messages.BlockHeaderH\x00R\bL1Header\x88\x01\x01\x125\n" +
 	"\x06Events\x18\x04 \x03(\v2\x1d.evm_messages.TokenAdminEventR\x06EventsB\v\n" +
-	"\t_L1Header\"\xfe\x04\n" +
+	"\t_L1Header\"\x90\x05\n" +
 	"\x0fTokenAdminEvent\x12M\n" +
 	"\x11TransactionHeader\x18\x01 \x01(\v2\x1f.evm_messages.TransactionHeaderR\x11TransactionHeader\x12\x1a\n" +
 	"\bLogIndex\x18\x02 \x01(\x04R\bLogIndex\x12\x1a\n" +
@@ -428,7 +440,8 @@ const file_evm_token_admin_block_message_proto_rawDesc = "" +
 	"\vEffectiveAt\x18\x10 \x01(\x04R\vEffectiveAt\x12&\n" +
 	"\x0eOldEffectiveAt\x18\x13 \x01(\x04R\x0eOldEffectiveAt\x12\x14\n" +
 	"\x05Actor\x18\x11 \x01(\fR\x05Actor\x12\x1c\n" +
-	"\tSignature\x18\x12 \x01(\tR\tSignature*\xd5\x02\n" +
+	"\tSignature\x18\x12 \x01(\tR\tSignature\x12\x10\n" +
+	"\x03Uri\x18\x14 \x01(\tR\x03Uri*\xe7\x02\n" +
 	"\x0eTokenAdminKind\x12\x15\n" +
 	"\x11UnknownTokenAdmin\x10\x00\x12\x12\n" +
 	"\x0eControlChanged\x10\x01\x12\x0f\n" +
@@ -451,7 +464,8 @@ const file_evm_token_admin_block_message_proto_rawDesc = "" +
 	"\tAnnounced\x10\x0f\x12\x15\n" +
 	"\x11AnnouncementEnded\x10\x10\x12\x0e\n" +
 	"\n" +
-	"Registered\x10\x11b\x06proto3"
+	"Registered\x10\x11\x12\x10\n" +
+	"\fDeregistered\x10\x12b\x06proto3"
 
 var (
 	file_evm_token_admin_block_message_proto_rawDescOnce sync.Once

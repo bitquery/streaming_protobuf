@@ -36,6 +36,7 @@ enum TokenAdminKind {
   Announced = 15;
   AnnouncementEnded = 16;
   Registered = 17;
+  Deregistered = 18;
 }
 
 // TokenAdminEvent is one fact of one log. A log that names several accounts gives one event per
@@ -75,4 +76,6 @@ message TokenAdminEvent {
   bytes Actor = 17;
   // Signature is the event's signature, "MultiplierUpdated(uint256)".
   string Signature = 18;
+  // Uri is as marketdata_messages.TokenEvent.Uri.
+  string Uri = 20;
 }

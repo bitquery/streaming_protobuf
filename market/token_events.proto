@@ -34,7 +34,9 @@ enum TokenEventKind {
   // "delegate", with Account the delegate.
   Enabled = 9;
   Disabled = 10;
-  // MultiplierChanged: the multiplier applies from this block. MultiplierScheduled: it will apply
+  // MultiplierChanged: the multiplier in force as of this block. A family may report a change late:
+  // xStocks emit it with the first transaction after a scheduled change took effect, so the time it
+  // took effect is the EffectiveAt of its MultiplierScheduled. MultiplierScheduled: it will apply
   // from EffectiveAt. MultiplierScheduleReplaced: a scheduled change was replaced by NewMultiplier
   // from EffectiveAt.
   MultiplierChanged = 11;
@@ -43,12 +45,15 @@ enum TokenEventKind {
   // MetadataChanged: Subject is the field: "name", "symbol", "isin", "terms", "contract_uri",
   // "extra:<key>"; OldValue and NewValue the texts, as the contract wrote them.
   MetadataChanged = 14;
-  // Announced, AnnouncementEnded: a corporate action the issuer published on chain; NewValue is its
-  // text.
+  // Announced, AnnouncementEnded: a corporate action the issuer published on chain. Subject is its
+  // id, NewValue its description ("Cash Dividend"), Uri where its details are. The facts of the same
+  // transaction between the two belong to it.
   Announced = 15;
   AnnouncementEnded = 16;
-  // Registered: a factory or a manager of the issuer announced the token.
+  // Registered: a factory or a manager of the issuer announced the token. Deregistered: a manager
+  // of the issuer withdrew it.
   Registered = 17;
+  Deregistered = 18;
 }
 
 // TokenEvent is one fact about a token from its issuer's contracts. Only tokens of the registry
@@ -96,6 +101,9 @@ message TokenEvent {
   string Actor = 18;
   // Signature is the event's signature, "MultiplierUpdated(uint256)", or the instruction's name.
   string Signature = 19;
+  // Uri is where the details the event points to are (an announcement's), as the issuer wrote it;
+  // it is never fetched. Empty when the event names none.
+  string Uri = 21;
 }
 
 // TokenEventsMessage is one source block's token facts and the registry rows they changed, as the
