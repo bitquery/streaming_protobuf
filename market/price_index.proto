@@ -250,29 +250,42 @@ message Supply {
   uint32 UpdatedAt = 4;
 }
 
-// RealWorldAsset says that a token is an issuer's tokenized real-world asset (a tokenized
-// stock) and whose. The trading node decides it from the token's on-chain control
-// addresses, never from its name or symbol.
+// RealWorldAsset says that a token is an issuer's tokenized real-world asset and which asset it
+// stands for. The issuer is decided from the token's on-chain control address, never from its
+// name or symbol; what the asset is comes from the registry and from the token's own contract.
+// Guide: streaming_processor_trading _docs/topics/rwa-metadata/README.md.
 message RealWorldAsset {
-  // IssuerName is the issuer as the matching rule names it ("xStocks", "Ondo", "Backpack").
+  // IssuerName is the issuer as the registry names it ("xStocks", "Ondo", "Backpack").
   string IssuerName = 1;
-  // IssuerAddress is the control address the rule matched: an EIP-1967 beacon or
-  // ProxyAdmin on EVM chains, the mint or freeze authority on Solana, the role admin of
-  // Coinbase's tokens on Base. It is shared by all of the issuer's tokens on the chain.
+  // IssuerAddress is the control address that proves the issuer: an EIP-1967 admin or beacon on
+  // EVM chains, the mint or freeze authority on Solana, the role admin of Coinbase's tokens. One
+  // address serves all of an issuer's tokens of one family on one network.
   string IssuerAddress = 2;
-  // IssuerRule is the id of the rule that matched, as the node's config names it.
-  string IssuerRule = 3;
-  // TickerSymbol and TickerName are the underlying asset's ("AAPL", "Apple Inc."); empty
-  // when not known.
-  string TickerSymbol = 4;
-  string TickerName = 5;
-  // TickerSource is where the ticker came from: "registry" (the node's reference file),
-  // "symbol" (the token's symbol less the issuer's suffix), or "" when there is none.
-  string TickerSource = 6;
-  // Multiplier is how many units of the underlying one token stands for, as the token
-  // reports it (a Solana Token-2022 scaled UI amount); 0 when it is not known, as on
-  // EVM chains for now.
-  double Multiplier = 7;
+  // TickerSymbol and TickerName are the underlying asset's ("AAPL", "Apple Inc."); empty when not
+  // known. TickerSource is where they came from: "registry" (the reference file), "symbol" (the
+  // token's symbol less the issuer's suffix), or "" when there is none.
+  string TickerSymbol = 3;
+  string TickerName = 4;
+  string TickerSource = 5;
+  // Isin is the underlying security's ISIN, twelve characters with a valid check digit; empty when
+  // not known. IsinSource is "contract" (the token's identifier()), "issuer_list", or "".
+  string Isin = 6;
+  string IsinSource = 7;
+  // IssuerAssetId is the issuer's own id of the asset (Robinhood's uid()), 0x hex of 32 bytes;
+  // empty when the contract names none.
+  string IssuerAssetId = 8;
+  // TermsUrl is the https address of the issuer's legal terms as the contract names it. It is
+  // reported as written and never fetched.
+  string TermsUrl = 9;
+  // Form is what the token is to its original: "" for the original itself, "wrapper" for a vault
+  // over it on the same network, "bridged" for a bridge's copy on another network.
+  // OriginalNetwork ("bid:hyperevm") and OriginalAddress name the original; empty when Form is.
+  string Form = 10;
+  string OriginalNetwork = 11;
+  string OriginalAddress = 12;
+  // Multiplier is how many units of the underlying one token stands for, as the token last set it
+  // (a Token-2022 scaled UI amount, an EVM multiplier event); 0 when not known.
+  double Multiplier = 13;
 }
 
 // TokenMetaUpdate is what is known about a token apart from its price. It is sent the
