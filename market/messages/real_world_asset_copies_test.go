@@ -100,19 +100,21 @@ func valuesOf(message proto.Message) map[protoreflect.Name]any {
 // no field left unknown, so a network's label is the trading node's on the wire.
 func TestRealWorldAssetCrossesPackages(t *testing.T) {
 	label := &evm_messages.RealWorldAsset{
-		IssuerName:      "xStocks",
-		IssuerAddress:   "0x696c685a02a1fc6e2aacbe26cd6695f4f4a6a085",
-		TickerSymbol:    "AAPL",
-		TickerName:      "Apple Inc.",
-		TickerSource:    "registry",
-		Isin:            "US0378331005",
-		IsinSource:      "contract",
-		IssuerAssetId:   "0x" + string(bytes.Repeat([]byte("ab"), 32)),
-		TermsUrl:        "https://example.com/terms",
-		Form:            "bridged",
-		OriginalNetwork: "bid:eth",
-		OriginalAddress: "0x0000000000000000000000000000000000000001",
-		Multiplier:      1.0083,
+		IssuerName:       "xStocks",
+		IssuerAddress:    "0x696c685a02a1fc6e2aacbe26cd6695f4f4a6a085",
+		TickerSymbol:     "AAPL",
+		TickerName:       "Apple Inc.",
+		TickerSource:     "registry",
+		Isin:             "US0378331005",
+		IsinSource:       "contract",
+		IssuerAssetId:    "0x" + string(bytes.Repeat([]byte("ab"), 32)),
+		TermsUrl:         "https://example.com/terms",
+		Form:             "bridged",
+		OriginalNetwork:  "bid:eth",
+		OriginalAddress:  "0x0000000000000000000000000000000000000001",
+		Multiplier:       1.0083,
+		ControlLeftBlock: 23_000_001,
+		ControlHolder:    "0x0000000000000000000000000000000000000002",
 	}
 	want := valuesOf(label)
 	require.Len(t, want, label.ProtoReflect().Descriptor().Fields().Len(), "every field of the label is set")

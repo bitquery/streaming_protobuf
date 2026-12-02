@@ -45,4 +45,13 @@ message RealWorldAsset {
   // Multiplier is how many units of the underlying one token stands for, in force at the block of
   // the message (the token's multiplier events, a Token-2022 scaled UI amount); 0 when not known.
   double Multiplier = 13;
+  // ControlLeftBlock says, as of the block of the message, since which block the token's control - the
+  // address its issuer was proved by, an EIP-1967 admin or beacon on EVM networks - has been held by
+  // an address that none of the issuer's rules of the network names; 0 while the issuer holds it, as
+  // it did when the token was registered. A token whose control left its issuer stays the issuer's
+  // token, marked, and is never unlabelled. ControlHolder is the address that holds the control then,
+  // as its network writes an address; empty while the issuer holds it, and when no address does (the
+  // control was set to zero).
+  uint64 ControlLeftBlock = 14;
+  string ControlHolder = 15;
 }
