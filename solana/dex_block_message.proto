@@ -71,11 +71,40 @@ message PoolLiquidityChangeEvent {
 }
 
 message PoolSide {
-  int64    ChangeAmount = 2;
+  // Field 1 was Currency, removed in 2024; its number is never reused.
+  reserved 1;
+
+  // Superseded by ChangeAmountExact. A vault balance is a uint64, so its change needs 65 bits
+  // with the sign; this int64 wraps around when the change is 2^63 or more in absolute value.
+  int64    ChangeAmount = 2 [deprecated = true];
   uint64   PostAmount = 3;
 
   float ChangeAmountInUSD = 4;
   float PostAmountInUSD = 5;
+
+  // ChangeAmountExact is the change of the pool vault's balance made by this row's own
+  // instruction: positive when tokens came into the pool, negative when they left it. It is
+  // the value ChangeAmount holds, without the overflow: exact from -(2^64 - 1) to 2^64 - 1.
+  //
+  // Encoding: a signed 128-bit integer in two's complement, big-endian (the most significant
+  // byte first), always exactly 16 bytes, zero included: the leading 0x00 or 0xFF bytes are
+  // kept. Empty means the producer did not fill the field (a build before it): read
+  // ChangeAmount then.
+  //
+  // Decoding: check the length first. Any length but 16 (an empty field included) means the
+  // value is not here: read ChangeAmount. The recipes below assume exactly 16 bytes; an empty
+  // input makes Go panic, Java throw, and Python and ClickHouse return a silent 0.
+  //   Python:     int.from_bytes(b, "big", signed=True)
+  //   Java:       new java.math.BigInteger(b)
+  //   Go:         v := new(big.Int).SetBytes(b); if b[0] >= 0x80 { v.Sub(v, new(big.Int).Lsh(big.NewInt(1), 128)) }
+  //   ClickHouse: reinterpretAsInt128(reverse(b)), b a String of the 16 bytes
+  //
+  // Examples:
+  //   +9605285387249585647  00 00 00 00 00 00 00 00 85 4c d4 2b 31 43 0d ef
+  //   -9605285387249585647  ff ff ff ff ff ff ff ff 7a b3 2b d4 ce bc f2 11
+  //   -1                    ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff
+  //   0                     00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00
+  bytes ChangeAmountExact = 6;
 }
 
 enum DexOrderEventType {

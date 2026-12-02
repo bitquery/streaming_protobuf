@@ -547,11 +547,38 @@ func (x *PoolLiquidityChangeEvent) GetPrice() *PoolPrice {
 }
 
 type PoolSide struct {
-	state             protoimpl.MessageState `protogen:"open.v1"`
-	ChangeAmount      int64                  `protobuf:"varint,2,opt,name=ChangeAmount,proto3" json:"ChangeAmount,omitempty"`
-	PostAmount        uint64                 `protobuf:"varint,3,opt,name=PostAmount,proto3" json:"PostAmount,omitempty"`
-	ChangeAmountInUSD float32                `protobuf:"fixed32,4,opt,name=ChangeAmountInUSD,proto3" json:"ChangeAmountInUSD,omitempty"`
-	PostAmountInUSD   float32                `protobuf:"fixed32,5,opt,name=PostAmountInUSD,proto3" json:"PostAmountInUSD,omitempty"`
+	state protoimpl.MessageState `protogen:"open.v1"`
+	// Superseded by ChangeAmountExact. A vault balance is a uint64, so its change needs 65 bits
+	// with the sign; this int64 wraps around when the change is 2^63 or more in absolute value.
+	//
+	// Deprecated: Marked as deprecated in solana/dex_block_message.proto.
+	ChangeAmount      int64   `protobuf:"varint,2,opt,name=ChangeAmount,proto3" json:"ChangeAmount,omitempty"`
+	PostAmount        uint64  `protobuf:"varint,3,opt,name=PostAmount,proto3" json:"PostAmount,omitempty"`
+	ChangeAmountInUSD float32 `protobuf:"fixed32,4,opt,name=ChangeAmountInUSD,proto3" json:"ChangeAmountInUSD,omitempty"`
+	PostAmountInUSD   float32 `protobuf:"fixed32,5,opt,name=PostAmountInUSD,proto3" json:"PostAmountInUSD,omitempty"`
+	// ChangeAmountExact is the change of the pool vault's balance made by this row's own
+	// instruction: positive when tokens came into the pool, negative when they left it. It is
+	// the value ChangeAmount holds, without the overflow: exact from -(2^64 - 1) to 2^64 - 1.
+	//
+	// Encoding: a signed 128-bit integer in two's complement, big-endian (the most significant
+	// byte first), always exactly 16 bytes, zero included: the leading 0x00 or 0xFF bytes are
+	// kept. Empty means the producer did not fill the field (a build before it): read
+	// ChangeAmount then.
+	//
+	// Decoding: check the length first. Any length but 16 (an empty field included) means the
+	// value is not here: read ChangeAmount. The recipes below assume exactly 16 bytes; an empty
+	// input makes Go panic, Java throw, and Python and ClickHouse return a silent 0.
+	//   Python:     int.from_bytes(b, "big", signed=True)
+	//   Java:       new java.math.BigInteger(b)
+	//   Go:         v := new(big.Int).SetBytes(b); if b[0] >= 0x80 { v.Sub(v, new(big.Int).Lsh(big.NewInt(1), 128)) }
+	//   ClickHouse: reinterpretAsInt128(reverse(b)), b a String of the 16 bytes
+	//
+	// Examples:
+	//   +9605285387249585647  00 00 00 00 00 00 00 00 85 4c d4 2b 31 43 0d ef
+	//   -9605285387249585647  ff ff ff ff ff ff ff ff 7a b3 2b d4 ce bc f2 11
+	//   -1                    ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff
+	//   0                     00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00
+	ChangeAmountExact []byte `protobuf:"bytes,6,opt,name=ChangeAmountExact,proto3" json:"ChangeAmountExact,omitempty"`
 	unknownFields     protoimpl.UnknownFields
 	sizeCache         protoimpl.SizeCache
 }
@@ -586,6 +613,7 @@ func (*PoolSide) Descriptor() ([]byte, []int) {
 	return file_solana_dex_block_message_proto_rawDescGZIP(), []int{6}
 }
 
+// Deprecated: Marked as deprecated in solana/dex_block_message.proto.
 func (x *PoolSide) GetChangeAmount() int64 {
 	if x != nil {
 		return x.ChangeAmount
@@ -612,6 +640,13 @@ func (x *PoolSide) GetPostAmountInUSD() float32 {
 		return x.PostAmountInUSD
 	}
 	return 0
+}
+
+func (x *PoolSide) GetChangeAmountExact() []byte {
+	if x != nil {
+		return x.ChangeAmountExact
+	}
+	return nil
 }
 
 type DexOrderEvent struct {
@@ -1088,14 +1123,15 @@ const file_solana_dex_block_message_proto_rawDesc = "" +
 	"\fBaseCurrency\x18\x04 \x01(\v2\x19.solana_messages.PoolSideR\fBaseCurrency\x12?\n" +
 	"\rQuoteCurrency\x18\x05 \x01(\v2\x19.solana_messages.PoolSideR\rQuoteCurrency\x12G\n" +
 	"\vInstruction\x18\x06 \x01(\v2%.solana_messages.ParsedIdlInstructionR\vInstruction\x120\n" +
-	"\x05Price\x18\a \x01(\v2\x1a.solana_messages.PoolPriceR\x05Price\"\xa6\x01\n" +
-	"\bPoolSide\x12\"\n" +
-	"\fChangeAmount\x18\x02 \x01(\x03R\fChangeAmount\x12\x1e\n" +
+	"\x05Price\x18\a \x01(\v2\x1a.solana_messages.PoolPriceR\x05Price\"\xde\x01\n" +
+	"\bPoolSide\x12&\n" +
+	"\fChangeAmount\x18\x02 \x01(\x03B\x02\x18\x01R\fChangeAmount\x12\x1e\n" +
 	"\n" +
 	"PostAmount\x18\x03 \x01(\x04R\n" +
 	"PostAmount\x12,\n" +
 	"\x11ChangeAmountInUSD\x18\x04 \x01(\x02R\x11ChangeAmountInUSD\x12(\n" +
-	"\x0fPostAmountInUSD\x18\x05 \x01(\x02R\x0fPostAmountInUSD\"\xcd\x02\n" +
+	"\x0fPostAmountInUSD\x18\x05 \x01(\x02R\x0fPostAmountInUSD\x12,\n" +
+	"\x11ChangeAmountExact\x18\x06 \x01(\fR\x11ChangeAmountExactJ\x04\b\x01\x10\x02\"\xcd\x02\n" +
 	"\rDexOrderEvent\x12*\n" +
 	"\x10InstructionIndex\x18\x01 \x01(\rR\x10InstructionIndex\x126\n" +
 	"\x04Type\x18\x02 \x01(\x0e2\".solana_messages.DexOrderEventTypeR\x04Type\x12*\n" +
