@@ -264,6 +264,16 @@ message TokenMetaUpdate {
   Supply Supply = 4;
   // Rwa is absent when the token is no issuer's.
   RealWorldAsset Rwa = 5;
+  // TokenStandard is the standard the token's contract or mint follows: erc20, erc721, erc1155 and
+  // the other ERCs, spl or token2022 on Solana. Empty when it is not known.
+  string TokenStandard = 6;
+  // MetadataUri is the link the token itself gives to its metadata (a JSON with the image, the
+  // description and the links), as its creator wrote it: it is not checked and not read. Empty when
+  // the token gives none.
+  string MetadataUri = 7;
+  // AssetType is what kind of asset the token is, where the node's references say so: native,
+  // wrapped_native, stablecoin or rwa. Empty when they say nothing of it, which is most tokens.
+  string AssetType = 8;
 }
 
 // CurrencyMetaUpdate is what is known about a currency apart from its price, sent on the
