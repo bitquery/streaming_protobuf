@@ -3,6 +3,7 @@ package marketdata_messages;
 
 import "market/marketdata.proto";
 import "market/pool.proto";
+import "market/real_world_asset.proto";
 
 message Currency {
   string Id = 1;
@@ -176,6 +177,11 @@ message TokenUpdate {
   Liquidity Liquidity = 6;
   RankingDetail RankingDetail = 7;
   LeadingPool LeadingPool = 8;
+  // Rwa is the token's real-world asset (a tokenized stock: issuer and ticker) as the network's
+  // processor labelled the token in the trades this update was made from; absent when the token is no
+  // issuer's. TokenMetaUpdate carries the same and is the record; this copy rides on every update for
+  // the stream's readers.
+  RealWorldAsset Rwa = 9;
 }
 
 message Ranking {
@@ -226,6 +232,96 @@ message PairUpdate {
   RankingDetail RankingDetail = 12;
   PoolPriceUpdate PoolPriceUpdate = 13;
   PoolPriceUpdate PoolPriceUpdateInQuoteTokens = 14;
+  // TokenRwa and QuoteTokenRwa are Token's and QuoteToken's real-world asset, as TokenUpdate.Rwa: absent
+  // when the token is no issuer's. A Trade carries them through its Pair.
+  RealWorldAsset TokenRwa = 15;
+  RealWorldAsset QuoteTokenRwa = 16;
+}
+
+// Supply is a token's or a currency's supply as last known, with the second it was
+// taken. It carries no price, unlike MarketCapUpdate: a meta update is sent when the
+// supply changes, not when the price does, so a market cap on it would go stale.
+message Supply {
+  // TotalSupply is the on-chain total; for a Solana Token-2022 mint with a scaled UI
+  // amount it is the raw total times the multiplier, as on TokenUpdate.MarketCapUpdate.
+  double TotalSupply = 1;
+  optional double CirculatingSupply = 2;
+  optional double MaxSupply = 3;
+  // UpdatedAt is the unix second the figure was taken: the block of the trade it was
+  // read with, or the reference source's update for a currency.
+  uint32 UpdatedAt = 4;
+}
+
+// TokenMetaUpdate is what is known about a token apart from its price. It is sent the
+// first time a process sees the token, when one of its fields changes, and when its
+// supply changed and the node's minimum interval passed. Each update carries the whole
+// current state, so the latest one is the answer.
+message TokenMetaUpdate {
+  Currency Currency = 1;
+  Token Token = 2;
+  // Decimals is the token's own, as the chain reports it.
+  uint32 Decimals = 3;
+  Supply Supply = 4;
+  // Rwa is absent when the token is no issuer's.
+  RealWorldAsset Rwa = 5;
+  // TokenStandard is the standard the token's contract or mint follows: erc20, erc721, erc1155 and
+  // the other ERCs, spl or token2022 on Solana. Empty when it is not known.
+  string TokenStandard = 6;
+  // MetadataUri is the link the token itself gives to its metadata (a JSON with the image, the
+  // description and the links), as its creator wrote it: it is not checked and not read. Empty when
+  // the token gives none.
+  string MetadataUri = 7;
+  // AssetType is what kind of asset the token is, where the node's references say so: native,
+  // wrapped_native, stablecoin or rwa. Empty when they say nothing of it, which is most tokens.
+  string AssetType = 8;
+  // IsProxy says the token's contract runs the code of another contract: an upgradeable proxy or a
+  // minimal clone, which the field does not tell apart. Only EVM networks set it.
+  bool IsProxy = 9;
+  // PeggedCurrency is the ISO 4217 code of the currency a stablecoin follows, such as USD. Empty on
+  // any other token.
+  string PeggedCurrency = 10;
+  // Launchpad is absent when the node has not seen the token on a launchpad.
+  Launchpad Launchpad = 11;
+  // RwaReference is absent when the token is no issuer's.
+  RwaReference RwaReference = 12;
+}
+
+// Launchpad is the launchpad a token started on, as the node's trades show it.
+message Launchpad {
+  // Name is the node's name for the launchpad, such as pump.fun.
+  string Name = 1;
+  // Address is the launchpad's program or contract. Empty for a launchpad that deploys a contract
+  // for each token.
+  string Address = 2;
+  // State is bonding while the token trades on its curve and graduated once it trades on the pool
+  // the launchpad moved it to. Empty when the node cannot tell the two apart for this launchpad.
+  string State = 3;
+  // GraduatedAt is the unix second from which the node saw the token on that pool, not the time of
+  // the graduation transaction. 0 unless State is graduated.
+  uint32 GraduatedAt = 4;
+  // GraduatedPool is that pool's address. Empty unless State is graduated.
+  string GraduatedPool = 5;
+}
+
+// RwaReference is what a tokenized asset's issuer says of itself in its public documents. None of it
+// is read from the chain, and a field the documents do not answer is empty.
+message RwaReference {
+  // LegalEntity is the company that issues the token, as the issuer's own terms name it.
+  string LegalEntity = 1;
+  // Jurisdiction is the ISO 3166-1 code of the country or territory LegalEntity is registered in.
+  string Jurisdiction = 2;
+  // Custodian is who holds the underlying, as the issuer's own terms name it.
+  string Custodian = 3;
+}
+
+// CurrencyMetaUpdate is what is known about a currency apart from its price, sent on the
+// same terms as TokenMetaUpdate, for the currencies of the node's reference file and
+// for a currency that is one real-world-asset token.
+message CurrencyMetaUpdate {
+  Currency Currency = 1;
+  Supply Supply = 2;
+  // Rwa is the RealWorldAsset of the token the currency is; absent otherwise.
+  RealWorldAsset Rwa = 3;
 }
 
 message PriceIndexMessage {
@@ -233,4 +329,8 @@ message PriceIndexMessage {
   repeated CurrencyUpdate CurrencyUpdates = 2;
   repeated TokenUpdate TokenUpdates = 3;
   repeated PairUpdate PairUpdates = 4;
+  // TokenMetaUpdates and CurrencyMetaUpdates are the meta updates due in this batch;
+  // most batches carry none.
+  repeated TokenMetaUpdate TokenMetaUpdates = 5;
+  repeated CurrencyMetaUpdate CurrencyMetaUpdates = 6;
 }

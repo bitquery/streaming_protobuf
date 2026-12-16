@@ -35,8 +35,12 @@ type TokenInfo struct {
 	AssetId          string                 `protobuf:"bytes,10,opt,name=AssetId,proto3" json:"AssetId,omitempty"`
 	BalanceSlotIndex int32                  `protobuf:"varint,11,opt,name=BalanceSlotIndex,proto3" json:"BalanceSlotIndex,omitempty"`
 	TotalSupply      []byte                 `protobuf:"bytes,12,opt,name=TotalSupply,proto3" json:"TotalSupply,omitempty"`
-	unknownFields    protoimpl.UnknownFields
-	sizeCache        protoimpl.SizeCache
+	// Rwa is the token's real-world asset as the processor's registry holds it at the message's block;
+	// absent when the token is no issuer's. It rides wherever the token does - a trade, a transfer, a
+	// balance - so a reader needs no registry of its own.
+	Rwa           *RealWorldAsset `protobuf:"bytes,13,opt,name=Rwa,proto3" json:"Rwa,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
 }
 
 func (x *TokenInfo) Reset() {
@@ -149,6 +153,13 @@ func (x *TokenInfo) GetBalanceSlotIndex() int32 {
 func (x *TokenInfo) GetTotalSupply() []byte {
 	if x != nil {
 		return x.TotalSupply
+	}
+	return nil
+}
+
+func (x *TokenInfo) GetRwa() *RealWorldAsset {
+	if x != nil {
+		return x.Rwa
 	}
 	return nil
 }
@@ -573,7 +584,7 @@ var File_evm_token_block_message_proto protoreflect.FileDescriptor
 
 const file_evm_token_block_message_proto_rawDesc = "" +
 	"\n" +
-	"\x1devm/token_block_message.proto\x12\fevm_messages\x1a\x17evm/block_message.proto\"\xf9\x02\n" +
+	"\x1devm/token_block_message.proto\x12\fevm_messages\x1a\x17evm/block_message.proto\x1a\x1aevm/real_world_asset.proto\"\xa9\x03\n" +
 	"\tTokenInfo\x12$\n" +
 	"\rSmartContract\x18\x01 \x01(\fR\rSmartContract\x12\x1c\n" +
 	"\tDelegated\x18\x02 \x01(\bR\tDelegated\x12 \n" +
@@ -587,7 +598,8 @@ const file_evm_token_block_message_proto_rawDesc = "" +
 	"\aAssetId\x18\n" +
 	" \x01(\tR\aAssetId\x12*\n" +
 	"\x10BalanceSlotIndex\x18\v \x01(\x05R\x10BalanceSlotIndex\x12 \n" +
-	"\vTotalSupply\x18\f \x01(\fR\vTotalSupply\"\x9a\x04\n" +
+	"\vTotalSupply\x18\f \x01(\fR\vTotalSupply\x12.\n" +
+	"\x03Rwa\x18\r \x01(\v2\x1c.evm_messages.RealWorldAssetR\x03Rwa\"\x9a\x04\n" +
 	"\rTokenTransfer\x12*\n" +
 	"\x10TransactionIndex\x18\x01 \x01(\x04R\x10TransactionIndex\x12\x1c\n" +
 	"\tCallIndex\x18\x02 \x01(\x04R\tCallIndex\x12\x1a\n" +
@@ -652,31 +664,33 @@ var file_evm_token_block_message_proto_goTypes = []any{
 	(*TransactionBalances)(nil), // 2: evm_messages.TransactionBalances
 	(*TokenBalance)(nil),        // 3: evm_messages.TokenBalance
 	(*TokenBlockMessage)(nil),   // 4: evm_messages.TokenBlockMessage
-	(*TransactionHeader)(nil),   // 5: evm_messages.TransactionHeader
-	(*Signature)(nil),           // 6: evm_messages.Signature
-	(*TokenOwnership)(nil),      // 7: evm_messages.TokenOwnership
-	(*Chain)(nil),               // 8: evm_messages.Chain
-	(*BlockHeader)(nil),         // 9: evm_messages.BlockHeader
+	(*RealWorldAsset)(nil),      // 5: evm_messages.RealWorldAsset
+	(*TransactionHeader)(nil),   // 6: evm_messages.TransactionHeader
+	(*Signature)(nil),           // 7: evm_messages.Signature
+	(*TokenOwnership)(nil),      // 8: evm_messages.TokenOwnership
+	(*Chain)(nil),               // 9: evm_messages.Chain
+	(*BlockHeader)(nil),         // 10: evm_messages.BlockHeader
 }
 var file_evm_token_block_message_proto_depIdxs = []int32{
-	0,  // 0: evm_messages.TokenTransfer.Currency:type_name -> evm_messages.TokenInfo
-	5,  // 1: evm_messages.TokenTransfer.TransactionHeader:type_name -> evm_messages.TransactionHeader
-	6,  // 2: evm_messages.TokenTransfer.TransactionSignature:type_name -> evm_messages.Signature
-	5,  // 3: evm_messages.TransactionBalances.TransactionHeader:type_name -> evm_messages.TransactionHeader
-	6,  // 4: evm_messages.TransactionBalances.TransactionSignature:type_name -> evm_messages.Signature
-	3,  // 5: evm_messages.TransactionBalances.TokenBalances:type_name -> evm_messages.TokenBalance
-	0,  // 6: evm_messages.TokenBalance.Currency:type_name -> evm_messages.TokenInfo
-	7,  // 7: evm_messages.TokenBalance.TokenOwnership:type_name -> evm_messages.TokenOwnership
-	8,  // 8: evm_messages.TokenBlockMessage.Chain:type_name -> evm_messages.Chain
-	9,  // 9: evm_messages.TokenBlockMessage.Header:type_name -> evm_messages.BlockHeader
-	1,  // 10: evm_messages.TokenBlockMessage.Transfers:type_name -> evm_messages.TokenTransfer
-	9,  // 11: evm_messages.TokenBlockMessage.L1Header:type_name -> evm_messages.BlockHeader
-	2,  // 12: evm_messages.TokenBlockMessage.TransactionBalances:type_name -> evm_messages.TransactionBalances
-	13, // [13:13] is the sub-list for method output_type
-	13, // [13:13] is the sub-list for method input_type
-	13, // [13:13] is the sub-list for extension type_name
-	13, // [13:13] is the sub-list for extension extendee
-	0,  // [0:13] is the sub-list for field type_name
+	5,  // 0: evm_messages.TokenInfo.Rwa:type_name -> evm_messages.RealWorldAsset
+	0,  // 1: evm_messages.TokenTransfer.Currency:type_name -> evm_messages.TokenInfo
+	6,  // 2: evm_messages.TokenTransfer.TransactionHeader:type_name -> evm_messages.TransactionHeader
+	7,  // 3: evm_messages.TokenTransfer.TransactionSignature:type_name -> evm_messages.Signature
+	6,  // 4: evm_messages.TransactionBalances.TransactionHeader:type_name -> evm_messages.TransactionHeader
+	7,  // 5: evm_messages.TransactionBalances.TransactionSignature:type_name -> evm_messages.Signature
+	3,  // 6: evm_messages.TransactionBalances.TokenBalances:type_name -> evm_messages.TokenBalance
+	0,  // 7: evm_messages.TokenBalance.Currency:type_name -> evm_messages.TokenInfo
+	8,  // 8: evm_messages.TokenBalance.TokenOwnership:type_name -> evm_messages.TokenOwnership
+	9,  // 9: evm_messages.TokenBlockMessage.Chain:type_name -> evm_messages.Chain
+	10, // 10: evm_messages.TokenBlockMessage.Header:type_name -> evm_messages.BlockHeader
+	1,  // 11: evm_messages.TokenBlockMessage.Transfers:type_name -> evm_messages.TokenTransfer
+	10, // 12: evm_messages.TokenBlockMessage.L1Header:type_name -> evm_messages.BlockHeader
+	2,  // 13: evm_messages.TokenBlockMessage.TransactionBalances:type_name -> evm_messages.TransactionBalances
+	14, // [14:14] is the sub-list for method output_type
+	14, // [14:14] is the sub-list for method input_type
+	14, // [14:14] is the sub-list for extension type_name
+	14, // [14:14] is the sub-list for extension extendee
+	0,  // [0:14] is the sub-list for field type_name
 }
 
 func init() { file_evm_token_block_message_proto_init() }
@@ -685,6 +699,7 @@ func file_evm_token_block_message_proto_init() {
 		return
 	}
 	file_evm_block_message_proto_init()
+	file_evm_real_world_asset_proto_init()
 	file_evm_token_block_message_proto_msgTypes[3].OneofWrappers = []any{}
 	file_evm_token_block_message_proto_msgTypes[4].OneofWrappers = []any{}
 	type x struct{}

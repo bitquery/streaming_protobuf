@@ -2,6 +2,7 @@ syntax = "proto3";
 package evm_messages;
 
 import "evm/block_message.proto";
+import "evm/real_world_asset.proto";
 
 message TokenInfo {
   bytes SmartContract = 1;
@@ -16,6 +17,10 @@ message TokenInfo {
   string  AssetId = 10;
   int32   BalanceSlotIndex = 11;
   bytes   TotalSupply = 12;
+  // Rwa is the token's real-world asset as the processor's registry holds it at the message's block;
+  // absent when the token is no issuer's. It rides wherever the token does - a trade, a transfer, a
+  // balance - so a reader needs no registry of its own.
+  RealWorldAsset Rwa = 13;
 }
 
 message TokenTransfer {
