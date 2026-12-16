@@ -446,8 +446,12 @@ type PriceByTimeInterval struct {
 	WeightedSimpleMovingAverage float32                `protobuf:"fixed32,5,opt,name=WeightedSimpleMovingAverage,proto3" json:"WeightedSimpleMovingAverage,omitempty"`
 	ExponentialMovingAverage    float32                `protobuf:"fixed32,6,opt,name=ExponentialMovingAverage,proto3" json:"ExponentialMovingAverage,omitempty"`
 	Ohlc                        *Ohlc                  `protobuf:"bytes,7,opt,name=Ohlc,proto3" json:"Ohlc,omitempty"`
-	unknownFields               protoimpl.UnknownFields
-	sizeCache                   protoimpl.SizeCache
+	// "" when a priced entry inside the interval set its close; "carried" when no entry inside it
+	// carried a price and the candle stays at the previous close. A string so a value can be added
+	// without a new field; LowCardinality string in clickhouse.
+	Stale         string `protobuf:"bytes,8,opt,name=Stale,proto3" json:"Stale,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
 }
 
 func (x *PriceByTimeInterval) Reset() {
@@ -527,6 +531,13 @@ func (x *PriceByTimeInterval) GetOhlc() *Ohlc {
 		return x.Ohlc
 	}
 	return nil
+}
+
+func (x *PriceByTimeInterval) GetStale() string {
+	if x != nil {
+		return x.Stale
+	}
+	return ""
 }
 
 type PriceByVolume struct {
@@ -2099,7 +2110,7 @@ const file_market_price_index_proto_rawDesc = "" +
 	"\x05Close\x18\x02 \x01(\x02R\x05Close\x12\x12\n" +
 	"\x04High\x18\x03 \x01(\x02R\x04High\x12\x10\n" +
 	"\x03Low\x18\x04 \x01(\x02R\x03Low\x12\x16\n" +
-	"\x06Volume\x18\x05 \x01(\x02R\x06Volume\"\x91\x03\n" +
+	"\x06Volume\x18\x05 \x01(\x02R\x06Volume\"\xa7\x03\n" +
 	"\x13PriceByTimeInterval\x12E\n" +
 	"\fTimeInterval\x18\x01 \x01(\v2!.marketdata_messages.TimeIntervalR\fTimeInterval\x126\n" +
 	"\aAmounts\x18\x02 \x01(\v2\x1c.marketdata_messages.AmountsR\aAmounts\x12\x1c\n" +
@@ -2107,7 +2118,8 @@ const file_market_price_index_proto_rawDesc = "" +
 	"\x13SimpleMovingAverage\x18\x04 \x01(\x02R\x13SimpleMovingAverage\x12@\n" +
 	"\x1bWeightedSimpleMovingAverage\x18\x05 \x01(\x02R\x1bWeightedSimpleMovingAverage\x12:\n" +
 	"\x18ExponentialMovingAverage\x18\x06 \x01(\x02R\x18ExponentialMovingAverage\x12-\n" +
-	"\x04Ohlc\x18\a \x01(\v2\x19.marketdata_messages.OhlcR\x04Ohlc\"\xd0\x01\n" +
+	"\x04Ohlc\x18\a \x01(\v2\x19.marketdata_messages.OhlcR\x04Ohlc\x12\x14\n" +
+	"\x05Stale\x18\b \x01(\tR\x05Stale\"\xd0\x01\n" +
 	"\rPriceByVolume\x12\"\n" +
 	"\fTargetVolume\x18\x01 \x01(\x02R\fTargetVolume\x12E\n" +
 	"\fTimeInterval\x18\x02 \x01(\v2!.marketdata_messages.TimeIntervalR\fTimeInterval\x126\n" +
