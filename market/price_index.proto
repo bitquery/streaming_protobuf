@@ -303,19 +303,15 @@ message Launchpad {
   string GraduatedPool = 5;
 }
 
-// RwaReference is what public references say of a tokenized asset's underlying and of its issuer.
-// None of it is read from the chain, and a field no reference answers is empty.
+// RwaReference is what a tokenized asset's issuer says of itself in its public documents. None of it
+// is read from the chain, and a field the documents do not answer is empty.
 message RwaReference {
-  // AssetClass of the underlying: stock, etf or private_company.
-  string AssetClass = 1;
-  // Exchange is the ISO 10383 code of the exchange the underlying is listed on, such as XNAS.
-  string Exchange = 2;
   // LegalEntity is the company that issues the token, as the issuer's own terms name it.
-  string LegalEntity = 3;
+  string LegalEntity = 1;
   // Jurisdiction is the ISO 3166-1 code of the country or territory LegalEntity is registered in.
-  string Jurisdiction = 4;
+  string Jurisdiction = 2;
   // Custodian is who holds the underlying, as the issuer's own terms name it.
-  string Custodian = 5;
+  string Custodian = 3;
 }
 
 // CurrencyMetaUpdate is what is known about a currency apart from its price, sent on the

@@ -1847,20 +1847,16 @@ func (x *Launchpad) GetGraduatedPool() string {
 	return ""
 }
 
-// RwaReference is what public references say of a tokenized asset's underlying and of its issuer.
-// None of it is read from the chain, and a field no reference answers is empty.
+// RwaReference is what a tokenized asset's issuer says of itself in its public documents. None of it
+// is read from the chain, and a field the documents do not answer is empty.
 type RwaReference struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
-	// AssetClass of the underlying: stock, etf or private_company.
-	AssetClass string `protobuf:"bytes,1,opt,name=AssetClass,proto3" json:"AssetClass,omitempty"`
-	// Exchange is the ISO 10383 code of the exchange the underlying is listed on, such as XNAS.
-	Exchange string `protobuf:"bytes,2,opt,name=Exchange,proto3" json:"Exchange,omitempty"`
 	// LegalEntity is the company that issues the token, as the issuer's own terms name it.
-	LegalEntity string `protobuf:"bytes,3,opt,name=LegalEntity,proto3" json:"LegalEntity,omitempty"`
+	LegalEntity string `protobuf:"bytes,1,opt,name=LegalEntity,proto3" json:"LegalEntity,omitempty"`
 	// Jurisdiction is the ISO 3166-1 code of the country or territory LegalEntity is registered in.
-	Jurisdiction string `protobuf:"bytes,4,opt,name=Jurisdiction,proto3" json:"Jurisdiction,omitempty"`
+	Jurisdiction string `protobuf:"bytes,2,opt,name=Jurisdiction,proto3" json:"Jurisdiction,omitempty"`
 	// Custodian is who holds the underlying, as the issuer's own terms name it.
-	Custodian     string `protobuf:"bytes,5,opt,name=Custodian,proto3" json:"Custodian,omitempty"`
+	Custodian     string `protobuf:"bytes,3,opt,name=Custodian,proto3" json:"Custodian,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -1893,20 +1889,6 @@ func (x *RwaReference) ProtoReflect() protoreflect.Message {
 // Deprecated: Use RwaReference.ProtoReflect.Descriptor instead.
 func (*RwaReference) Descriptor() ([]byte, []int) {
 	return file_market_price_index_proto_rawDescGZIP(), []int{22}
-}
-
-func (x *RwaReference) GetAssetClass() string {
-	if x != nil {
-		return x.AssetClass
-	}
-	return ""
-}
-
-func (x *RwaReference) GetExchange() string {
-	if x != nil {
-		return x.Exchange
-	}
-	return ""
 }
 
 func (x *RwaReference) GetLegalEntity() string {
@@ -2238,15 +2220,11 @@ const file_market_price_index_proto_rawDesc = "" +
 	"\aAddress\x18\x02 \x01(\tR\aAddress\x12\x14\n" +
 	"\x05State\x18\x03 \x01(\tR\x05State\x12 \n" +
 	"\vGraduatedAt\x18\x04 \x01(\rR\vGraduatedAt\x12$\n" +
-	"\rGraduatedPool\x18\x05 \x01(\tR\rGraduatedPool\"\xae\x01\n" +
-	"\fRwaReference\x12\x1e\n" +
-	"\n" +
-	"AssetClass\x18\x01 \x01(\tR\n" +
-	"AssetClass\x12\x1a\n" +
-	"\bExchange\x18\x02 \x01(\tR\bExchange\x12 \n" +
-	"\vLegalEntity\x18\x03 \x01(\tR\vLegalEntity\x12\"\n" +
-	"\fJurisdiction\x18\x04 \x01(\tR\fJurisdiction\x12\x1c\n" +
-	"\tCustodian\x18\x05 \x01(\tR\tCustodian\"\xbb\x01\n" +
+	"\rGraduatedPool\x18\x05 \x01(\tR\rGraduatedPool\"r\n" +
+	"\fRwaReference\x12 \n" +
+	"\vLegalEntity\x18\x01 \x01(\tR\vLegalEntity\x12\"\n" +
+	"\fJurisdiction\x18\x02 \x01(\tR\fJurisdiction\x12\x1c\n" +
+	"\tCustodian\x18\x03 \x01(\tR\tCustodian\"\xbb\x01\n" +
 	"\x12CurrencyMetaUpdate\x129\n" +
 	"\bCurrency\x18\x01 \x01(\v2\x1d.marketdata_messages.CurrencyR\bCurrency\x123\n" +
 	"\x06Supply\x18\x02 \x01(\v2\x1b.marketdata_messages.SupplyR\x06Supply\x125\n" +
