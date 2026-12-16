@@ -274,6 +274,48 @@ message TokenMetaUpdate {
   // AssetType is what kind of asset the token is, where the node's references say so: native,
   // wrapped_native, stablecoin or rwa. Empty when they say nothing of it, which is most tokens.
   string AssetType = 8;
+  // IsProxy says the token's contract runs the code of another contract: an upgradeable proxy or a
+  // minimal clone, which the field does not tell apart. Only EVM networks set it.
+  bool IsProxy = 9;
+  // PeggedCurrency is the ISO 4217 code of the currency a stablecoin follows, such as USD. Empty on
+  // any other token.
+  string PeggedCurrency = 10;
+  // Launchpad is absent when the node has not seen the token on a launchpad.
+  Launchpad Launchpad = 11;
+  // RwaReference is absent when the token is no issuer's.
+  RwaReference RwaReference = 12;
+}
+
+// Launchpad is the launchpad a token started on, as the node's trades show it.
+message Launchpad {
+  // Name is the node's name for the launchpad, such as pump.fun.
+  string Name = 1;
+  // Address is the launchpad's program or contract. Empty for a launchpad that deploys a contract
+  // for each token.
+  string Address = 2;
+  // State is bonding while the token trades on its curve and graduated once it trades on the pool
+  // the launchpad moved it to. Empty when the node cannot tell the two apart for this launchpad.
+  string State = 3;
+  // GraduatedAt is the unix second from which the node saw the token on that pool, not the time of
+  // the graduation transaction. 0 unless State is graduated.
+  uint32 GraduatedAt = 4;
+  // GraduatedPool is that pool's address. Empty unless State is graduated.
+  string GraduatedPool = 5;
+}
+
+// RwaReference is what public references say of a tokenized asset's underlying and of its issuer.
+// None of it is read from the chain, and a field no reference answers is empty.
+message RwaReference {
+  // AssetClass of the underlying: stock, etf or private_company.
+  string AssetClass = 1;
+  // Exchange is the ISO 10383 code of the exchange the underlying is listed on, such as XNAS.
+  string Exchange = 2;
+  // LegalEntity is the company that issues the token, as the issuer's own terms name it.
+  string LegalEntity = 3;
+  // Jurisdiction is the ISO 3166-1 code of the country or territory LegalEntity is registered in.
+  string Jurisdiction = 4;
+  // Custodian is who holds the underlying, as the issuer's own terms name it.
+  string Custodian = 5;
 }
 
 // CurrencyMetaUpdate is what is known about a currency apart from its price, sent on the
