@@ -26,10 +26,10 @@ message RealWorldAsset {
   string TickerSymbol = 3;
   string TickerName = 4;
   string TickerSource = 5;
-  // Isin is the underlying security's ISIN, twelve characters with a valid check digit; empty when
-  // not known. IsinSource is "contract" (the token's identifier()), "issuer_list", or "".
-  string Isin = 6;
-  string IsinSource = 7;
+  // 6 and 7 are kept for the underlying security's ISIN and its source, should a label carry them:
+  // no other field takes these numbers or names.
+  reserved 6, 7;
+  reserved "Isin", "IsinSource";
   // IssuerAssetId is the issuer's own id of the asset (Robinhood's uid()), 0x hex of 32 bytes;
   // empty when the contract names none.
   string IssuerAssetId = 8;

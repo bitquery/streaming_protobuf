@@ -105,8 +105,6 @@ func TestRealWorldAssetCrossesPackages(t *testing.T) {
 		TickerSymbol:     "AAPL",
 		TickerName:       "Apple Inc.",
 		TickerSource:     "registry",
-		Isin:             "US0378331005",
-		IsinSource:       "contract",
 		IssuerAssetId:    "0x" + string(bytes.Repeat([]byte("ab"), 32)),
 		TermsUrl:         "https://example.com/terms",
 		Form:             "bridged",
@@ -126,5 +124,19 @@ func TestRealWorldAssetCrossesPackages(t *testing.T) {
 		require.NoError(t, proto.Unmarshal(raw, read), dir)
 		assert.Equal(t, want, valuesOf(read), dir)
 		assert.Empty(t, read.ProtoReflect().GetUnknown(), dir)
+	}
+}
+
+// TestRealWorldAssetKeepsTheIsinNumbers: every copy keeps 6 and 7, and the names Isin and IsinSource,
+// reserved, so no other field takes them and the ISIN can come back under them.
+func TestRealWorldAssetKeepsTheIsinNumbers(t *testing.T) {
+	for dir, message := range realWorldAssetCopies() {
+		descriptor := message.ProtoReflect().Descriptor()
+		for _, number := range []protoreflect.FieldNumber{6, 7} {
+			assert.True(t, descriptor.ReservedRanges().Has(number), "%s: %d is reserved", dir, number)
+		}
+		for _, name := range []protoreflect.Name{"Isin", "IsinSource"} {
+			assert.True(t, descriptor.ReservedNames().Has(name), "%s: %s is reserved", dir, name)
+		}
 	}
 }

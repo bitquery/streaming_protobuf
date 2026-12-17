@@ -47,10 +47,6 @@ type RealWorldAsset struct {
 	TickerSymbol string `protobuf:"bytes,3,opt,name=TickerSymbol,proto3" json:"TickerSymbol,omitempty"`
 	TickerName   string `protobuf:"bytes,4,opt,name=TickerName,proto3" json:"TickerName,omitempty"`
 	TickerSource string `protobuf:"bytes,5,opt,name=TickerSource,proto3" json:"TickerSource,omitempty"`
-	// Isin is the underlying security's ISIN, twelve characters with a valid check digit; empty when
-	// not known. IsinSource is "contract" (the token's identifier()), "issuer_list", or "".
-	Isin       string `protobuf:"bytes,6,opt,name=Isin,proto3" json:"Isin,omitempty"`
-	IsinSource string `protobuf:"bytes,7,opt,name=IsinSource,proto3" json:"IsinSource,omitempty"`
 	// IssuerAssetId is the issuer's own id of the asset (Robinhood's uid()), 0x hex of 32 bytes;
 	// empty when the contract names none.
 	IssuerAssetId string `protobuf:"bytes,8,opt,name=IssuerAssetId,proto3" json:"IssuerAssetId,omitempty"`
@@ -144,20 +140,6 @@ func (x *RealWorldAsset) GetTickerSource() string {
 	return ""
 }
 
-func (x *RealWorldAsset) GetIsin() string {
-	if x != nil {
-		return x.Isin
-	}
-	return ""
-}
-
-func (x *RealWorldAsset) GetIsinSource() string {
-	if x != nil {
-		return x.IsinSource
-	}
-	return ""
-}
-
 func (x *RealWorldAsset) GetIssuerAssetId() string {
 	if x != nil {
 		return x.IssuerAssetId
@@ -218,7 +200,7 @@ var File_market_real_world_asset_proto protoreflect.FileDescriptor
 
 const file_market_real_world_asset_proto_rawDesc = "" +
 	"\n" +
-	"\x1dmarket/real_world_asset.proto\x12\x13marketdata_messages\"\x8e\x04\n" +
+	"\x1dmarket/real_world_asset.proto\x12\x13marketdata_messages\"\xf8\x03\n" +
 	"\x0eRealWorldAsset\x12\x1e\n" +
 	"\n" +
 	"IssuerName\x18\x01 \x01(\tR\n" +
@@ -228,11 +210,7 @@ const file_market_real_world_asset_proto_rawDesc = "" +
 	"\n" +
 	"TickerName\x18\x04 \x01(\tR\n" +
 	"TickerName\x12\"\n" +
-	"\fTickerSource\x18\x05 \x01(\tR\fTickerSource\x12\x12\n" +
-	"\x04Isin\x18\x06 \x01(\tR\x04Isin\x12\x1e\n" +
-	"\n" +
-	"IsinSource\x18\a \x01(\tR\n" +
-	"IsinSource\x12$\n" +
+	"\fTickerSource\x18\x05 \x01(\tR\fTickerSource\x12$\n" +
 	"\rIssuerAssetId\x18\b \x01(\tR\rIssuerAssetId\x12\x1a\n" +
 	"\bTermsUrl\x18\t \x01(\tR\bTermsUrl\x12\x12\n" +
 	"\x04Form\x18\n" +
@@ -243,7 +221,8 @@ const file_market_real_world_asset_proto_rawDesc = "" +
 	"Multiplier\x18\r \x01(\x01R\n" +
 	"Multiplier\x12*\n" +
 	"\x10ControlLeftBlock\x18\x0e \x01(\x04R\x10ControlLeftBlock\x12$\n" +
-	"\rControlHolder\x18\x0f \x01(\tR\rControlHolderb\x06proto3"
+	"\rControlHolder\x18\x0f \x01(\tR\rControlHolderJ\x04\b\x06\x10\aJ\x04\b\a\x10\bR\x04IsinR\n" +
+	"IsinSourceb\x06proto3"
 
 var (
 	file_market_real_world_asset_proto_rawDescOnce sync.Once
