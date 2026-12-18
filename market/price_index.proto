@@ -62,6 +62,10 @@ message PriceByTimeInterval {
 
   Ohlc Ohlc = 7;
 
+  // "" when a priced entry inside the interval set its close; "carried" when no entry inside it
+  // carried a price and the candle stays at the previous close. A string so a value can be added
+  // without a new field; LowCardinality string in clickhouse.
+  string Stale = 8;
 }
 
 message PriceByVolume {
