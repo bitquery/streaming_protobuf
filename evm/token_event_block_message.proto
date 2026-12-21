@@ -69,8 +69,14 @@ enum TokenEventKind {
   Deregistered = 18;
   // Unrecognized: a log of a registry token or of a contract that controls one, whose event the
   // processor cannot name. It is published as the chain wrote it, in Log, and counted, so an event an
-  // issuer adds is seen rather than lost. Transfers and approvals are not facts and are not published.
+  // issuer adds is seen rather than lost. Approvals and transfers between two accounts are not facts
+  // and are not published.
   Unrecognized = 19;
+  // Minted, Burned: the token's supply grew or shrank by Amount, a Transfer log of the token from
+  // (Minted) or to (Burned) the zero address. Account is who received or gave up the tokens; Subject
+  // and Actor are empty, since the log names neither.
+  Minted = 20;
+  Burned = 21;
 }
 
 // TokenEvent is one fact of one log about one registry token. A log that names several accounts gives
@@ -118,4 +124,7 @@ message TokenEvent {
   // Uri is where the details the event points to are (an announcement's), as the issuer wrote it;
   // it is never fetched. Empty when the event names none.
   string Uri = 20;
+  // Amount is the token amount of a Minted or Burned fact in the token's smallest unit, big-endian and
+  // unsigned, as TokenTransfer.Amount; empty for the other kinds.
+  bytes Amount = 21;
 }
