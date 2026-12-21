@@ -53,6 +53,7 @@ generate_market:
 	--go_opt="Mmarket/pool.proto=market/messages;marketdata_messages" \
 	--go_opt="Mmarket/transaction.proto=market/messages;marketdata_messages" \
 	--go_opt="Mmarket/real_world_asset.proto=market/messages;marketdata_messages" \
+	--go_opt="Mmarket/token_events.proto=market/messages;marketdata_messages" \
 	$(shell find ./market -type f -name '*.proto')
 	protoc \
     	-I=. \

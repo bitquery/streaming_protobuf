@@ -1,0 +1,66 @@
+syntax = "proto3";
+package marketdata_messages;
+
+import "market/marketdata.proto";
+import "market/real_world_asset.proto";
+import "market/transaction.proto";
+
+// TokenEventsMessage is what issuers' contracts said about their tokens in one block of one network:
+// the network processor's token events as the trading node publishes them, each naming its token as
+// the price index names it, so that a query and a subscription join it to the token's metadata by
+// Token.Id. Chain names the network (Name as Token.Network, Id the chain id); Block is the block of
+// the events (Height, Timestamp in unix seconds, Hash).
+// Guide: streaming_processor_trading _docs/topics/rwa-metadata/events.md.
+message TokenEventsMessage {
+  Chain Chain = 1;
+  Block Block = 2;
+  repeated TokenEvent Events = 3;
+}
+
+// TokenEvent is one fact a log states about one token, as the network's processor decoded it; a
+// field the fact does not carry is empty. (TransactionHeader.Hash, LogIndex, SubIndex) is its key.
+// Addresses are written as their network writes them.
+message TokenEvent {
+  Token Token = 1;
+  // Rwa is the token's label at the block; absent when the token is no issuer's.
+  RealWorldAsset Rwa = 2;
+  // Decimals is the token's own, as the chain reports it.
+  uint32 Decimals = 3;
+  TransactionHeader TransactionHeader = 4;
+  uint64 LogIndex = 5;
+  // SubIndex numbers the facts of one log from 0.
+  uint32 SubIndex = 6;
+  // Emitter is the contract that emitted the log. EmitterRole is what it is to the token: "token",
+  // the name of the control slot it holds, or "factory".
+  string Emitter = 7;
+  string EmitterRole = 8;
+  // CodeAddress is the code a delegated frame ran, when the processor knows it.
+  string CodeAddress = 9;
+  // Kind is the name of the network's event kind: Paused, Frozen, MultiplierChanged, Minted,
+  // Burned, Unrecognized and the others of evm TokenEventKind.
+  string Kind = 10;
+  // Subject is what the fact is about: the power, switch, list or text that changed.
+  string Subject = 11;
+  string Account = 12;
+  string OldAddress = 13;
+  string NewAddress = 14;
+  string Actor = 15;
+  string OldText = 16;
+  string NewText = 17;
+  // OldMultiplier and NewMultiplier are units of the underlying per token; 0 when the fact has none.
+  double OldMultiplier = 18;
+  double NewMultiplier = 19;
+  // EffectiveAt and OldEffectiveAt are unix seconds; 0 when the fact has none.
+  uint64 EffectiveAt = 20;
+  uint64 OldEffectiveAt = 21;
+  // Signature is the event's signature, "MultiplierUpdated(uint256)"; empty for Unrecognized, whose
+  // Topic0 names the event.
+  string Signature = 22;
+  string Topic0 = 23;
+  // Uri is where the details of an announcement are, as the issuer wrote it; never fetched.
+  string Uri = 24;
+  // Amount is a Minted or Burned amount in the token's units, the raw amount over 10^Decimals, and
+  // AmountRaw that raw amount in decimal digits; 0 and empty for the other kinds.
+  double Amount = 25;
+  string AmountRaw = 26;
+}
