@@ -1,0 +1,117 @@
+syntax = "proto3";
+package evm_messages;
+
+// TokenAdmin is who may change a token and which privileged functions its code has, as the
+// processor established them at one block from the block itself and, where the block does not say,
+// from calls to the node at that block. What it could not establish is unknown, never none: the
+// states and ProxyKind have an Unknown value, and Code is absent when the code was not read.
+message TokenAdmin {
+  // Owner is the token's owner: the new owner of the token's last OwnershipTransferred (Zora's
+  // OwnerUpdated) in the creating transaction, or else what its owner() returns.
+  AdminAddress Owner = 1;
+  // Authority is the access manager of an OpenZeppelin AccessManaged token, as its authority()
+  // returns it: a separate contract that decides who may call the token's restricted functions.
+  AdminAddress Authority = 2;
+  // Roles are the roles the creating transaction granted, by RoleGranted, in log order; roles
+  // granted or revoked later are Changes. Empty when it granted none: whether the code has roles at
+  // all is in Code.
+  repeated RoleMember Roles = 3;
+  ProxyKind ProxyKind = 4;
+  // Implementation is the contract whose code the token runs: a clone's target, the address in a
+  // proxy's implementation slot, or a beacon's implementation. Empty when ProxyKind is ProxyNone or
+  // ProxyUnknown.
+  bytes Implementation = 5;
+  // ProxyAdmin is the address in the proxy's admin slot, which may upgrade a transparent proxy.
+  AdminAddress ProxyAdmin = 6;
+  // Beacon is a beacon proxy's beacon, whose owner may upgrade it; empty for any other ProxyKind.
+  bytes Beacon = 7;
+  // Code is the code that holds the token's functions: the implementation's for a proxy or a clone,
+  // the token's own otherwise. Absent when the processor did not read it.
+  TokenCode Code = 8;
+}
+
+// AdminAddress is an address that holds a power over a token, with what the processor knows of it.
+message AdminAddress {
+  AdminState State = 1;
+  // Address is set when State is AdminSet, and empty otherwise.
+  bytes Address = 2;
+}
+
+// AdminState says what an AdminAddress holds. A value is never renumbered or reused.
+enum AdminState {
+  // AdminUnknown: the processor could not tell, because it did not read the code or the node did
+  // not answer.
+  AdminUnknown = 0;
+  // AdminSet: Address holds the power.
+  AdminSet = 1;
+  // AdminRenounced: the code has the power and its address is the zero address: nobody holds it.
+  AdminRenounced = 2;
+  // AdminNone: the code has no such power.
+  AdminNone = 3;
+}
+
+// ProxyKind is how a token's contract runs code other than its own. A value is never renumbered or
+// reused.
+enum ProxyKind {
+  // ProxyUnknown: the processor could not tell.
+  ProxyUnknown = 0;
+  // ProxyNone: the token runs its own code.
+  ProxyNone = 1;
+  // ProxyClone: an ERC-1167 minimal clone. Its target is fixed in its code: it cannot be upgraded.
+  ProxyClone = 2;
+  // ProxyErc1967: an EIP-1967 proxy. It can be upgraded, by ProxyAdmin when it has one
+  // (transparent), else by the upgrade function of the implementation's code (UUPS).
+  ProxyErc1967 = 3;
+  // ProxyBeacon: an EIP-1967 beacon proxy; its Beacon names the implementation.
+  ProxyBeacon = 4;
+  // ProxyZeppelinOs: a proxy on the older ZeppelinOS implementation slot, such as USDC's.
+  ProxyZeppelinOs = 5;
+}
+
+// RoleMember is one account granted one role.
+message RoleMember {
+  // Role is the role's name where it is known (DEFAULT_ADMIN_ROLE, MINTER_ROLE), else its 0x hex,
+  // as TokenEvent.Subject names it.
+  string Role = 1;
+  bytes Account = 2;
+}
+
+// TokenCode is the code the processor read for a token's functions.
+message TokenCode {
+  // Address is the contract whose code was read.
+  bytes Address = 1;
+  // Hash is the keccak-256 of that code.
+  bytes Hash = 2;
+  // Functions are the privileged functions the code's dispatcher has, by Power, then Signature. A
+  // function in the code is not a power someone holds: who may call it is in Owner, Authority and
+  // Roles or in the token's own state, and a cap or a switch in the code may disable it.
+  repeated PrivilegedFunction Functions = 3;
+}
+
+// PrivilegedFunction is one function of a token's code that changes the token or who controls it.
+message PrivilegedFunction {
+  Power Power = 1;
+  // Signature is the function as text, such as mint(address,uint256).
+  string Signature = 2;
+}
+
+// Power is what a privileged function does. A value is never renumbered or reused.
+enum Power {
+  // PowerUnknown is never published: a zero is a field nobody set.
+  PowerUnknown = 0;
+  // PowerMint creates new tokens.
+  PowerMint = 1;
+  // PowerPause stops and restarts the token's transfers.
+  PowerPause = 2;
+  // PowerBlacklist stops an account from moving the token.
+  PowerBlacklist = 3;
+  // PowerOwner reads or moves the token's owner (owner, transferOwnership, renounceOwnership).
+  PowerOwner = 4;
+  // PowerRoles grants, revokes or checks roles (grantRole, revokeRole, hasRole).
+  PowerRoles = 5;
+  // PowerUpgrade replaces the code behind the token (upgradeTo, upgradeToAndCall).
+  PowerUpgrade = 6;
+  // PowerAuthority reads or moves an AccessManaged token's access manager (authority,
+  // setAuthority).
+  PowerAuthority = 7;
+}

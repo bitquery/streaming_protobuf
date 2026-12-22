@@ -26,14 +26,20 @@ const (
 // Transfer from the zero address or had a balance moved. Only frames that stood are read: the
 // transaction succeeded and no frame on the creating frame's path reverted. A token created without
 // minting is not here; it is first seen with its first transfer. Creations are in the block's order,
-// by transaction index, then CallIndex; a block with none publishes nothing.
+// by transaction index, then CallIndex; a block with no creation and no change publishes nothing.
 // Guide: streaming_processor_trading _docs/topics/rwa-metadata/README.md.
 type TokenCreationBlockMessage struct {
-	state         protoimpl.MessageState `protogen:"open.v1"`
-	Chain         *Chain                 `protobuf:"bytes,1,opt,name=Chain,proto3" json:"Chain,omitempty"`
-	Header        *BlockHeader           `protobuf:"bytes,2,opt,name=Header,proto3" json:"Header,omitempty"`
-	L1Header      *BlockHeader           `protobuf:"bytes,3,opt,name=L1Header,proto3,oneof" json:"L1Header,omitempty"`
-	Creations     []*TokenCreation       `protobuf:"bytes,4,rep,name=Creations,proto3" json:"Creations,omitempty"`
+	state     protoimpl.MessageState `protogen:"open.v1"`
+	Chain     *Chain                 `protobuf:"bytes,1,opt,name=Chain,proto3" json:"Chain,omitempty"`
+	Header    *BlockHeader           `protobuf:"bytes,2,opt,name=Header,proto3" json:"Header,omitempty"`
+	L1Header  *BlockHeader           `protobuf:"bytes,3,opt,name=L1Header,proto3,oneof" json:"L1Header,omitempty"`
+	Creations []*TokenCreation       `protobuf:"bytes,4,rep,name=Creations,proto3" json:"Creations,omitempty"`
+	// Changes are the facts of this block's logs that change who may change a token the processor
+	// knows: the kinds ControlChanged (Subject "owner", "admin" or "authority"), RoleGranted,
+	// RoleRevoked, Upgraded, Paused and Unpaused, in the shape, the order and with the keys of
+	// TokenEventBlockMessage, for any token, not only the registry's. An Upgraded fact carries the
+	// token's TokenAdmin as its new code shows it.
+	Changes       []*TokenEvent `protobuf:"bytes,5,rep,name=Changes,proto3" json:"Changes,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -96,6 +102,13 @@ func (x *TokenCreationBlockMessage) GetCreations() []*TokenCreation {
 	return nil
 }
 
+func (x *TokenCreationBlockMessage) GetChanges() []*TokenEvent {
+	if x != nil {
+		return x.Changes
+	}
+	return nil
+}
+
 // TokenCreation is one new token. It is keyed by (TransactionHeader.Hash, CallIndex).
 type TokenCreation struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
@@ -108,7 +121,9 @@ type TokenCreation struct {
 	Factory []byte `protobuf:"bytes,3,opt,name=Factory,proto3" json:"Factory,omitempty"`
 	// Currency is the token as the processor read it at this block: its address, name, symbol,
 	// decimals, total supply, standard, and Rwa when it is an issuer's.
-	Currency      *TokenInfo `protobuf:"bytes,4,opt,name=Currency,proto3" json:"Currency,omitempty"`
+	Currency *TokenInfo `protobuf:"bytes,4,opt,name=Currency,proto3" json:"Currency,omitempty"`
+	// Admin is who may change the token and which privileged functions its code has, at this block.
+	Admin         *TokenAdmin `protobuf:"bytes,5,opt,name=Admin,proto3" json:"Admin,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -171,22 +186,31 @@ func (x *TokenCreation) GetCurrency() *TokenInfo {
 	return nil
 }
 
+func (x *TokenCreation) GetAdmin() *TokenAdmin {
+	if x != nil {
+		return x.Admin
+	}
+	return nil
+}
+
 var File_evm_token_creation_block_message_proto protoreflect.FileDescriptor
 
 const file_evm_token_creation_block_message_proto_rawDesc = "" +
 	"\n" +
-	"&evm/token_creation_block_message.proto\x12\fevm_messages\x1a\x17evm/block_message.proto\x1a\x1devm/token_block_message.proto\"\xfd\x01\n" +
+	"&evm/token_creation_block_message.proto\x12\fevm_messages\x1a\x17evm/block_message.proto\x1a\x1devm/token_block_message.proto\x1a\x15evm/token_admin.proto\x1a#evm/token_event_block_message.proto\"\xb1\x02\n" +
 	"\x19TokenCreationBlockMessage\x12)\n" +
 	"\x05Chain\x18\x01 \x01(\v2\x13.evm_messages.ChainR\x05Chain\x121\n" +
 	"\x06Header\x18\x02 \x01(\v2\x19.evm_messages.BlockHeaderR\x06Header\x12:\n" +
 	"\bL1Header\x18\x03 \x01(\v2\x19.evm_messages.BlockHeaderH\x00R\bL1Header\x88\x01\x01\x129\n" +
-	"\tCreations\x18\x04 \x03(\v2\x1b.evm_messages.TokenCreationR\tCreationsB\v\n" +
-	"\t_L1Header\"\xcb\x01\n" +
+	"\tCreations\x18\x04 \x03(\v2\x1b.evm_messages.TokenCreationR\tCreations\x122\n" +
+	"\aChanges\x18\x05 \x03(\v2\x18.evm_messages.TokenEventR\aChangesB\v\n" +
+	"\t_L1Header\"\xfb\x01\n" +
 	"\rTokenCreation\x12M\n" +
 	"\x11TransactionHeader\x18\x01 \x01(\v2\x1f.evm_messages.TransactionHeaderR\x11TransactionHeader\x12\x1c\n" +
 	"\tCallIndex\x18\x02 \x01(\rR\tCallIndex\x12\x18\n" +
 	"\aFactory\x18\x03 \x01(\fR\aFactory\x123\n" +
-	"\bCurrency\x18\x04 \x01(\v2\x17.evm_messages.TokenInfoR\bCurrencyb\x06proto3"
+	"\bCurrency\x18\x04 \x01(\v2\x17.evm_messages.TokenInfoR\bCurrency\x12.\n" +
+	"\x05Admin\x18\x05 \x01(\v2\x18.evm_messages.TokenAdminR\x05Adminb\x06proto3"
 
 var (
 	file_evm_token_creation_block_message_proto_rawDescOnce sync.Once
@@ -206,21 +230,25 @@ var file_evm_token_creation_block_message_proto_goTypes = []any{
 	(*TokenCreation)(nil),             // 1: evm_messages.TokenCreation
 	(*Chain)(nil),                     // 2: evm_messages.Chain
 	(*BlockHeader)(nil),               // 3: evm_messages.BlockHeader
-	(*TransactionHeader)(nil),         // 4: evm_messages.TransactionHeader
-	(*TokenInfo)(nil),                 // 5: evm_messages.TokenInfo
+	(*TokenEvent)(nil),                // 4: evm_messages.TokenEvent
+	(*TransactionHeader)(nil),         // 5: evm_messages.TransactionHeader
+	(*TokenInfo)(nil),                 // 6: evm_messages.TokenInfo
+	(*TokenAdmin)(nil),                // 7: evm_messages.TokenAdmin
 }
 var file_evm_token_creation_block_message_proto_depIdxs = []int32{
 	2, // 0: evm_messages.TokenCreationBlockMessage.Chain:type_name -> evm_messages.Chain
 	3, // 1: evm_messages.TokenCreationBlockMessage.Header:type_name -> evm_messages.BlockHeader
 	3, // 2: evm_messages.TokenCreationBlockMessage.L1Header:type_name -> evm_messages.BlockHeader
 	1, // 3: evm_messages.TokenCreationBlockMessage.Creations:type_name -> evm_messages.TokenCreation
-	4, // 4: evm_messages.TokenCreation.TransactionHeader:type_name -> evm_messages.TransactionHeader
-	5, // 5: evm_messages.TokenCreation.Currency:type_name -> evm_messages.TokenInfo
-	6, // [6:6] is the sub-list for method output_type
-	6, // [6:6] is the sub-list for method input_type
-	6, // [6:6] is the sub-list for extension type_name
-	6, // [6:6] is the sub-list for extension extendee
-	0, // [0:6] is the sub-list for field type_name
+	4, // 4: evm_messages.TokenCreationBlockMessage.Changes:type_name -> evm_messages.TokenEvent
+	5, // 5: evm_messages.TokenCreation.TransactionHeader:type_name -> evm_messages.TransactionHeader
+	6, // 6: evm_messages.TokenCreation.Currency:type_name -> evm_messages.TokenInfo
+	7, // 7: evm_messages.TokenCreation.Admin:type_name -> evm_messages.TokenAdmin
+	8, // [8:8] is the sub-list for method output_type
+	8, // [8:8] is the sub-list for method input_type
+	8, // [8:8] is the sub-list for extension type_name
+	8, // [8:8] is the sub-list for extension extendee
+	0, // [0:8] is the sub-list for field type_name
 }
 
 func init() { file_evm_token_creation_block_message_proto_init() }
@@ -230,6 +258,8 @@ func file_evm_token_creation_block_message_proto_init() {
 	}
 	file_evm_block_message_proto_init()
 	file_evm_token_block_message_proto_init()
+	file_evm_token_admin_proto_init()
+	file_evm_token_event_block_message_proto_init()
 	file_evm_token_creation_block_message_proto_msgTypes[0].OneofWrappers = []any{}
 	type x struct{}
 	out := protoimpl.TypeBuilder{

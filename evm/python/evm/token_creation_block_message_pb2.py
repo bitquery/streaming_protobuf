@@ -24,17 +24,19 @@ _sym_db = _symbol_database.Default()
 
 from evm import block_message_pb2 as evm_dot_block__message__pb2
 from evm import token_block_message_pb2 as evm_dot_token__block__message__pb2
+from evm import token_admin_pb2 as evm_dot_token__admin__pb2
+from evm import token_event_block_message_pb2 as evm_dot_token__event__block__message__pb2
 
 
-DESCRIPTOR = _descriptor_pool.Default().AddSerializedFile(b'\n&evm/token_creation_block_message.proto\x12\x0c\x65vm_messages\x1a\x17\x65vm/block_message.proto\x1a\x1d\x65vm/token_block_message.proto\"\xd9\x01\n\x19TokenCreationBlockMessage\x12\"\n\x05\x43hain\x18\x01 \x01(\x0b\x32\x13.evm_messages.Chain\x12)\n\x06Header\x18\x02 \x01(\x0b\x32\x19.evm_messages.BlockHeader\x12\x30\n\x08L1Header\x18\x03 \x01(\x0b\x32\x19.evm_messages.BlockHeaderH\x00\x88\x01\x01\x12.\n\tCreations\x18\x04 \x03(\x0b\x32\x1b.evm_messages.TokenCreationB\x0b\n\t_L1Header\"\x9a\x01\n\rTokenCreation\x12:\n\x11TransactionHeader\x18\x01 \x01(\x0b\x32\x1f.evm_messages.TransactionHeader\x12\x11\n\tCallIndex\x18\x02 \x01(\r\x12\x0f\n\x07\x46\x61\x63tory\x18\x03 \x01(\x0c\x12)\n\x08\x43urrency\x18\x04 \x01(\x0b\x32\x17.evm_messages.TokenInfob\x06proto3')
+DESCRIPTOR = _descriptor_pool.Default().AddSerializedFile(b'\n&evm/token_creation_block_message.proto\x12\x0c\x65vm_messages\x1a\x17\x65vm/block_message.proto\x1a\x1d\x65vm/token_block_message.proto\x1a\x15\x65vm/token_admin.proto\x1a#evm/token_event_block_message.proto\"\x84\x02\n\x19TokenCreationBlockMessage\x12\"\n\x05\x43hain\x18\x01 \x01(\x0b\x32\x13.evm_messages.Chain\x12)\n\x06Header\x18\x02 \x01(\x0b\x32\x19.evm_messages.BlockHeader\x12\x30\n\x08L1Header\x18\x03 \x01(\x0b\x32\x19.evm_messages.BlockHeaderH\x00\x88\x01\x01\x12.\n\tCreations\x18\x04 \x03(\x0b\x32\x1b.evm_messages.TokenCreation\x12)\n\x07\x43hanges\x18\x05 \x03(\x0b\x32\x18.evm_messages.TokenEventB\x0b\n\t_L1Header\"\xc3\x01\n\rTokenCreation\x12:\n\x11TransactionHeader\x18\x01 \x01(\x0b\x32\x1f.evm_messages.TransactionHeader\x12\x11\n\tCallIndex\x18\x02 \x01(\r\x12\x0f\n\x07\x46\x61\x63tory\x18\x03 \x01(\x0c\x12)\n\x08\x43urrency\x18\x04 \x01(\x0b\x32\x17.evm_messages.TokenInfo\x12\'\n\x05\x41\x64min\x18\x05 \x01(\x0b\x32\x18.evm_messages.TokenAdminb\x06proto3')
 
 _globals = globals()
 _builder.BuildMessageAndEnumDescriptors(DESCRIPTOR, _globals)
 _builder.BuildTopDescriptorsAndMessages(DESCRIPTOR, 'evm.token_creation_block_message_pb2', _globals)
 if not _descriptor._USE_C_DESCRIPTORS:
   DESCRIPTOR._loaded_options = None
-  _globals['_TOKENCREATIONBLOCKMESSAGE']._serialized_start=113
-  _globals['_TOKENCREATIONBLOCKMESSAGE']._serialized_end=330
-  _globals['_TOKENCREATION']._serialized_start=333
-  _globals['_TOKENCREATION']._serialized_end=487
+  _globals['_TOKENCREATIONBLOCKMESSAGE']._serialized_start=173
+  _globals['_TOKENCREATIONBLOCKMESSAGE']._serialized_end=433
+  _globals['_TOKENCREATION']._serialized_start=436
+  _globals['_TOKENCREATION']._serialized_end=631
 # @@protoc_insertion_point(module_scope)

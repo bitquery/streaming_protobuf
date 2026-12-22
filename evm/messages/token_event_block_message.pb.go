@@ -29,9 +29,9 @@ const (
 	// UnknownTokenEvent is never published: a zero is a field nobody set.
 	TokenEventKind_UnknownTokenEvent TokenEventKind = 0
 	// ControlChanged: an address that holds a power over the token changed. Subject is the power:
-	// "admin", "owner", "minter", "burner", "pauser", "multiplier_updater", "sanctions_list",
-	// "compliance", "pause_manager", or "role_admin:<role>". OldAddress and NewAddress are the
-	// addresses; for role_admin, OldText and NewText are the roles.
+	// "admin", "owner", "authority", "minter", "burner", "pauser", "multiplier_updater",
+	// "sanctions_list", "compliance", "pause_manager", or "role_admin:<role>". OldAddress and
+	// NewAddress are the addresses; for role_admin, OldText and NewText are the roles.
 	TokenEventKind_ControlChanged TokenEventKind = 1
 	// RoleGranted, RoleRevoked: Account got or lost the role named by Subject ("DEFAULT_ADMIN_ROLE",
 	// "redeem_pauser", or the role's 0x hex when its name is not known).
@@ -283,7 +283,10 @@ type TokenEvent struct {
 	Uri string `protobuf:"bytes,20,opt,name=Uri,proto3" json:"Uri,omitempty"`
 	// Amount is the token amount of a Minted or Burned fact in the token's smallest unit, big-endian and
 	// unsigned, as TokenTransfer.Amount; empty for the other kinds.
-	Amount        []byte `protobuf:"bytes,21,opt,name=Amount,proto3" json:"Amount,omitempty"`
+	Amount []byte `protobuf:"bytes,21,opt,name=Amount,proto3" json:"Amount,omitempty"`
+	// Admin is the token's TokenAdmin as its new code shows it, on an Upgraded fact of
+	// TokenCreationBlockMessage.Changes. Absent on every other fact, and on TokenEventBlockMessage.
+	Admin         *TokenAdmin `protobuf:"bytes,22,opt,name=Admin,proto3" json:"Admin,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -465,17 +468,24 @@ func (x *TokenEvent) GetAmount() []byte {
 	return nil
 }
 
+func (x *TokenEvent) GetAdmin() *TokenAdmin {
+	if x != nil {
+		return x.Admin
+	}
+	return nil
+}
+
 var File_evm_token_event_block_message_proto protoreflect.FileDescriptor
 
 const file_evm_token_event_block_message_proto_rawDesc = "" +
 	"\n" +
-	"#evm/token_event_block_message.proto\x12\fevm_messages\x1a\x17evm/block_message.proto\x1a\x1devm/token_block_message.proto\"\xf1\x01\n" +
+	"#evm/token_event_block_message.proto\x12\fevm_messages\x1a\x17evm/block_message.proto\x1a\x15evm/token_admin.proto\x1a\x1devm/token_block_message.proto\"\xf1\x01\n" +
 	"\x16TokenEventBlockMessage\x12)\n" +
 	"\x05Chain\x18\x01 \x01(\v2\x13.evm_messages.ChainR\x05Chain\x121\n" +
 	"\x06Header\x18\x02 \x01(\v2\x19.evm_messages.BlockHeaderR\x06Header\x12:\n" +
 	"\bL1Header\x18\x03 \x01(\v2\x19.evm_messages.BlockHeaderH\x00R\bL1Header\x88\x01\x01\x120\n" +
 	"\x06Events\x18\x04 \x03(\v2\x18.evm_messages.TokenEventR\x06EventsB\v\n" +
-	"\t_L1Header\"\xe3\x05\n" +
+	"\t_L1Header\"\x93\x06\n" +
 	"\n" +
 	"TokenEvent\x12M\n" +
 	"\x11TransactionHeader\x18\x01 \x01(\v2\x1f.evm_messages.TransactionHeaderR\x11TransactionHeader\x12#\n" +
@@ -503,7 +513,8 @@ const file_evm_token_event_block_message_proto_rawDesc = "" +
 	"\x05Actor\x18\x12 \x01(\fR\x05Actor\x12\x1c\n" +
 	"\tSignature\x18\x13 \x01(\tR\tSignature\x12\x10\n" +
 	"\x03Uri\x18\x14 \x01(\tR\x03Uri\x12\x16\n" +
-	"\x06Amount\x18\x15 \x01(\fR\x06Amount*\x91\x03\n" +
+	"\x06Amount\x18\x15 \x01(\fR\x06Amount\x12.\n" +
+	"\x05Admin\x18\x16 \x01(\v2\x18.evm_messages.TokenAdminR\x05Admin*\x91\x03\n" +
 	"\x0eTokenEventKind\x12\x15\n" +
 	"\x11UnknownTokenEvent\x10\x00\x12\x12\n" +
 	"\x0eControlChanged\x10\x01\x12\x0f\n" +
@@ -557,6 +568,7 @@ var file_evm_token_event_block_message_proto_goTypes = []any{
 	(*TransactionHeader)(nil),      // 5: evm_messages.TransactionHeader
 	(*Log)(nil),                    // 6: evm_messages.Log
 	(*TokenInfo)(nil),              // 7: evm_messages.TokenInfo
+	(*TokenAdmin)(nil),             // 8: evm_messages.TokenAdmin
 }
 var file_evm_token_event_block_message_proto_depIdxs = []int32{
 	3, // 0: evm_messages.TokenEventBlockMessage.Chain:type_name -> evm_messages.Chain
@@ -567,11 +579,12 @@ var file_evm_token_event_block_message_proto_depIdxs = []int32{
 	6, // 5: evm_messages.TokenEvent.Log:type_name -> evm_messages.Log
 	7, // 6: evm_messages.TokenEvent.Currency:type_name -> evm_messages.TokenInfo
 	0, // 7: evm_messages.TokenEvent.Kind:type_name -> evm_messages.TokenEventKind
-	8, // [8:8] is the sub-list for method output_type
-	8, // [8:8] is the sub-list for method input_type
-	8, // [8:8] is the sub-list for extension type_name
-	8, // [8:8] is the sub-list for extension extendee
-	0, // [0:8] is the sub-list for field type_name
+	8, // 8: evm_messages.TokenEvent.Admin:type_name -> evm_messages.TokenAdmin
+	9, // [9:9] is the sub-list for method output_type
+	9, // [9:9] is the sub-list for method input_type
+	9, // [9:9] is the sub-list for extension type_name
+	9, // [9:9] is the sub-list for extension extendee
+	0, // [0:9] is the sub-list for field type_name
 }
 
 func init() { file_evm_token_event_block_message_proto_init() }
@@ -580,6 +593,7 @@ func file_evm_token_event_block_message_proto_init() {
 		return
 	}
 	file_evm_block_message_proto_init()
+	file_evm_token_admin_proto_init()
 	file_evm_token_block_message_proto_init()
 	file_evm_token_event_block_message_proto_msgTypes[0].OneofWrappers = []any{}
 	type x struct{}

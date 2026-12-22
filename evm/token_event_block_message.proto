@@ -2,6 +2,7 @@ syntax = "proto3";
 package evm_messages;
 
 import "evm/block_message.proto";
+import "evm/token_admin.proto";
 import "evm/token_block_message.proto";
 
 // TokenEventBlockMessage is one block's facts about the tokens of the processor's registry: the logs of
@@ -23,9 +24,9 @@ enum TokenEventKind {
   // UnknownTokenEvent is never published: a zero is a field nobody set.
   UnknownTokenEvent = 0;
   // ControlChanged: an address that holds a power over the token changed. Subject is the power:
-  // "admin", "owner", "minter", "burner", "pauser", "multiplier_updater", "sanctions_list",
-  // "compliance", "pause_manager", or "role_admin:<role>". OldAddress and NewAddress are the
-  // addresses; for role_admin, OldText and NewText are the roles.
+  // "admin", "owner", "authority", "minter", "burner", "pauser", "multiplier_updater",
+  // "sanctions_list", "compliance", "pause_manager", or "role_admin:<role>". OldAddress and
+  // NewAddress are the addresses; for role_admin, OldText and NewText are the roles.
   ControlChanged = 1;
   // RoleGranted, RoleRevoked: Account got or lost the role named by Subject ("DEFAULT_ADMIN_ROLE",
   // "redeem_pauser", or the role's 0x hex when its name is not known).
@@ -127,4 +128,7 @@ message TokenEvent {
   // Amount is the token amount of a Minted or Burned fact in the token's smallest unit, big-endian and
   // unsigned, as TokenTransfer.Amount; empty for the other kinds.
   bytes Amount = 21;
+  // Admin is the token's TokenAdmin as its new code shows it, on an Upgraded fact of
+  // TokenCreationBlockMessage.Changes. Absent on every other fact, and on TokenEventBlockMessage.
+  TokenAdmin Admin = 22;
 }
