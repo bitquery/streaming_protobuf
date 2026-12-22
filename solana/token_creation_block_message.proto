@@ -1,0 +1,89 @@
+syntax = "proto3";
+package solana_messages;
+
+import "solana/block_message.proto";
+import "solana/token_block_message.proto";
+
+// TokenCreationBlockMessage is a slot's token facts as the processor reads them from the slot's
+// transactions: every mint initialized (InitializeMint, InitializeMint2) and every mint whose
+// authorities or metadata an instruction changed. Only successful transactions are read; a failed
+// one gives nothing. Each fact holds what the instructions of its own transaction say, never a
+// value the processor kept from an earlier one, so a later change cannot have made it stale.
+// A slot can come in several messages, each with the header and the facts of some of the slot's
+// transactions; every message is published, with no fact when its transactions gave none, as the
+// slot's other parsed streams are. Facts are in the slot's order, by TransactionIndex.
+// Guide: streaming_processor_solana _docs/TOKEN_CREATIONS.md.
+message TokenCreationBlockMessage {
+  BlockHeader Header = 1;
+  repeated TokenCreation Creations = 2;
+  repeated TokenChange Changes = 3;
+}
+
+// TokenCreation is one new mint. It is keyed by (Signature, Currency.MintAddress).
+message TokenCreation {
+  uint32 TransactionIndex = 1;
+  bytes Signature = 2;
+  // FeePayer is the account that paid for the creating transaction, its deployer.
+  bytes FeePayer = 3;
+  // InstructionIndex is the index of the InitializeMint or InitializeMint2 instruction among all
+  // the transaction's instructions, inner ones included, as ParsedIdlInstruction.Index.
+  uint32 InstructionIndex = 4;
+  // Factory is the top-level program whose instruction initialized the mint by CPI: a launchpad
+  // such as pump.fun, a pool program minting a position, Metaplex, or a program that calls one of
+  // them. Empty when the transaction called the token program itself.
+  bytes Factory = 5;
+  // Currency is the mint as its creating transaction left it, every instruction of the
+  // transaction applied in order: a SetAuthority or a metadata update in the same transaction is
+  // in it. MintAddress, ProgramAddress (Token or Token-2022), Decimals, MintAuthority and
+  // FreezeAuthority, each empty when there is none; TotalSupply, the raw supply minted less the
+  // supply burnt in the transaction. Name, Symbol, Uri, UpdateAuthority, MetadataAddress and
+  // IsMutable come from the metadata the transaction created: Metaplex (CreateMetadataAccountV3,
+  // Create), whose account is MetadataAddress, or the Token-2022 metadata extension, in the mint
+  // itself (MetadataAddress empty) or in the account its metadata pointer names. All empty when
+  // the transaction created no metadata; then a later TokenChange brings it. TokenStandard is set
+  // when Metaplex's Create names it.
+  Currency Currency = 6;
+  // Caller is the program that called InitializeMint itself. It differs from Factory when the
+  // top-level program reached the token program through another, such as a bot calling pump.fun
+  // or a launchpad migrating into a pool program. Empty when the transaction called the token
+  // program itself.
+  bytes Caller = 7;
+}
+
+// TokenChange is a mint that a transaction changed without creating it. It is keyed by
+// (Signature, Currency.MintAddress).
+message TokenChange {
+  uint32 TransactionIndex = 1;
+  bytes Signature = 2;
+  bytes FeePayer = 3;
+  // InstructionIndex is the first instruction of the transaction that changed the mint, as
+  // ParsedIdlInstruction.Index.
+  uint32 InstructionIndex = 4;
+  // Currency holds the mint's address and the fields Changed names, as the transaction left them.
+  // ProgramAddress and Decimals are set when the transaction shows them (a token balance of the
+  // mint, an instruction of its token program); every other field is empty and says nothing: the
+  // transaction did not touch it.
+  Currency Currency = 5;
+  // Changed is the fields the transaction set, in TokenField order, whether or not the value
+  // differs from the one before.
+  repeated TokenField Changed = 6;
+}
+
+// TokenField is a field of Currency that a TokenChange sets. The sources: SetAuthority of the
+// mint (MintAuthority, FreezeAuthority); Metaplex UpdateMetadataAccountV2 and Update (Name,
+// Symbol, Uri together, UpdateAuthority, IsMutable), and a Metaplex metadata account created
+// after the mint (all six metadata fields, MetadataAddress included); the Token-2022 metadata
+// pointer's initialize and update (MetadataAddress), the metadata extension's initialize (all
+// six), field update (Name, Symbol or Uri) and authority update (UpdateAuthority, IsMutable).
+// Token-2022 metadata is mutable while it has an update authority.
+enum TokenField {
+  TokenFieldUnknown = 0;
+  TokenFieldName = 1;
+  TokenFieldSymbol = 2;
+  TokenFieldUri = 3;
+  TokenFieldMintAuthority = 4;
+  TokenFieldFreezeAuthority = 5;
+  TokenFieldUpdateAuthority = 6;
+  TokenFieldMetadataAddress = 7;
+  TokenFieldIsMutable = 8;
+}
