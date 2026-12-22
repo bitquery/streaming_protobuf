@@ -288,6 +288,45 @@ message TokenMetaUpdate {
   Launchpad Launchpad = 11;
   // RwaReference is absent when the token is no issuer's.
   RwaReference RwaReference = 12;
+  // Creation is the token's creation, absent when the node did not see it: a token first met in a
+  // trade or a transfer has none.
+  Creation Creation = 13;
+  // Authorities is who may change the token, as its chain states them. Absent where the node read
+  // none; only Solana sets it.
+  Authorities Authorities = 14;
+  // RawTotalSupply is the on-chain total supply in the token's smallest unit, as decimal digits, with
+  // no multiplier applied. Empty when it is not known.
+  string RawTotalSupply = 15;
+}
+
+// Creation is where and when a token was created.
+message Creation {
+  // Time is the unix second of the creating block.
+  uint32 Time = 1;
+  // Block is the creating block's number, the slot on Solana.
+  uint64 Block = 2;
+  // Transaction is the creating transaction: its hash, its signature on Solana.
+  string Transaction = 3;
+  // Deployer is the account that sent the creating transaction: its sender, the fee payer on Solana.
+  string Deployer = 4;
+  // Factory is the contract or program that created the token on the deployer's behalf: an EVM
+  // factory, a Solana launchpad. Empty when the deployer created it directly.
+  string Factory = 5;
+}
+
+// Authorities is who may change a token, each empty when there is none.
+message Authorities {
+  // MintAuthority may mint new tokens.
+  string MintAuthority = 1;
+  // FreezeAuthority may freeze an account's balance.
+  string FreezeAuthority = 2;
+  // UpdateAuthority may change the token's name, symbol and metadata link.
+  string UpdateAuthority = 3;
+  // MetadataAccount is the separate account that holds the token's metadata, such as Metaplex's.
+  // Empty when the token holds its metadata itself.
+  string MetadataAccount = 4;
+  // IsMutable says the metadata can still be changed.
+  bool IsMutable = 5;
 }
 
 // Launchpad is the launchpad a token started on, as the node's trades show it.
