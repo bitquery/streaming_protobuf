@@ -12,8 +12,9 @@ message TokenAdmin {
   // Authority is the access manager of an OpenZeppelin AccessManaged token, as its authority()
   // returns it: a separate contract that decides who may call the token's restricted functions.
   AdminAddress Authority = 2;
-  // Roles are the roles the creating transaction granted, by RoleGranted, in log order; roles
-  // granted or revoked later are Changes. Empty when it granted none: whether the code has roles at
+  // Roles are the roles in force when the creating transaction ends: its RoleGranted and RoleRevoked
+  // applied in log order, each role and account once, in the order of the grant that stands; roles
+  // granted or revoked later are Changes. Empty when none is in force: whether the code has roles at
   // all is in Code.
   repeated RoleMember Roles = 3;
   ProxyKind ProxyKind = 4;

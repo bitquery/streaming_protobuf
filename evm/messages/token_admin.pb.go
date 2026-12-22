@@ -232,8 +232,9 @@ type TokenAdmin struct {
 	// Authority is the access manager of an OpenZeppelin AccessManaged token, as its authority()
 	// returns it: a separate contract that decides who may call the token's restricted functions.
 	Authority *AdminAddress `protobuf:"bytes,2,opt,name=Authority,proto3" json:"Authority,omitempty"`
-	// Roles are the roles the creating transaction granted, by RoleGranted, in log order; roles
-	// granted or revoked later are Changes. Empty when it granted none: whether the code has roles at
+	// Roles are the roles in force when the creating transaction ends: its RoleGranted and RoleRevoked
+	// applied in log order, each role and account once, in the order of the grant that stands; roles
+	// granted or revoked later are Changes. Empty when none is in force: whether the code has roles at
 	// all is in Code.
 	Roles     []*RoleMember `protobuf:"bytes,3,rep,name=Roles,proto3" json:"Roles,omitempty"`
 	ProxyKind ProxyKind     `protobuf:"varint,4,opt,name=ProxyKind,proto3,enum=evm_messages.ProxyKind" json:"ProxyKind,omitempty"`
