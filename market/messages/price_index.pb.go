@@ -1929,8 +1929,9 @@ type Authorities struct {
 	CodeAddress string `protobuf:"bytes,17,opt,name=CodeAddress,proto3" json:"CodeAddress,omitempty"`
 	CodeHash    string `protobuf:"bytes,18,opt,name=CodeHash,proto3" json:"CodeHash,omitempty"`
 	// The lists below are text, as every field of a token_meta row is a column of one value.
-	// Roles is the token's role grants in force, each "<role>:<account>", sorted, joined by ","; a role
-	// is named where its name is known (DEFAULT_ADMIN_ROLE, MINTER_ROLE), else given as its 0x hex.
+	// Roles is the token's role grants in force, each "<role>:<account>", sorted, joined by ",", "none"
+	// when there is none, and empty when they are not known; a role is named where its name is known
+	// (DEFAULT_ADMIN_ROLE, MINTER_ROLE), else given as its 0x hex.
 	Roles string `protobuf:"bytes,21,opt,name=Roles,proto3" json:"Roles,omitempty"`
 	// Powers is the kinds of privileged function the code has, sorted, each once, joined by ",": mint,
 	// pause, blacklist, owner, roles, upgrade, authority. Functions is their signatures, such as
