@@ -1659,7 +1659,7 @@ type TokenMetaUpdate struct {
 	// trade or a transfer has none.
 	Creation *Creation `protobuf:"bytes,13,opt,name=Creation,proto3" json:"Creation,omitempty"`
 	// Authorities is who may change the token, as its chain states them. Absent where the node read
-	// none; only Solana sets it.
+	// none; Solana and the EVM networks set it.
 	Authorities *Authorities `protobuf:"bytes,14,opt,name=Authorities,proto3" json:"Authorities,omitempty"`
 	// RawTotalSupply is the on-chain total supply in the token's smallest unit, as decimal digits, with
 	// no multiplier applied. Empty when it is not known.
@@ -1886,7 +1886,10 @@ func (x *Creation) GetFactory() string {
 	return ""
 }
 
-// Authorities is who may change a token, each empty when there is none.
+// Authorities is who may change a token. The first five fields are Solana's, each empty when there
+// is none; the others are the EVM networks', each empty when it is not known, as the EVM processor's
+// TokenAdmin (evm/token_admin.proto) gives them, addresses as 0x hex. Each network leaves the
+// other's empty.
 type Authorities struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
 	// MintAuthority may mint new tokens.
@@ -1899,7 +1902,43 @@ type Authorities struct {
 	// Empty when the token holds its metadata itself.
 	MetadataAccount string `protobuf:"bytes,4,opt,name=MetadataAccount,proto3" json:"MetadataAccount,omitempty"`
 	// IsMutable says the metadata can still be changed.
-	IsMutable     bool `protobuf:"varint,5,opt,name=IsMutable,proto3" json:"IsMutable,omitempty"`
+	IsMutable bool `protobuf:"varint,5,opt,name=IsMutable,proto3" json:"IsMutable,omitempty"`
+	// Owner is the token's owner. OwnerState says what the node knows of it: set (Owner holds it),
+	// renounced (the code has an owner and it is the zero address), none (the code has no owner), or
+	// empty when the node could not tell.
+	Owner      string `protobuf:"bytes,6,opt,name=Owner,proto3" json:"Owner,omitempty"`
+	OwnerState string `protobuf:"bytes,7,opt,name=OwnerState,proto3" json:"OwnerState,omitempty"`
+	// Authority is the access manager of an OpenZeppelin AccessManaged token, a separate contract
+	// that decides who may call its restricted functions. AuthorityState as OwnerState.
+	Authority      string `protobuf:"bytes,8,opt,name=Authority,proto3" json:"Authority,omitempty"`
+	AuthorityState string `protobuf:"bytes,9,opt,name=AuthorityState,proto3" json:"AuthorityState,omitempty"`
+	// Roles and RoleAccounts are the token's role grants in force: Roles[i] is held by
+	// RoleAccounts[i]. A role is named where its name is known (DEFAULT_ADMIN_ROLE, MINTER_ROLE), else
+	// given as its 0x hex.
+	Roles        []string `protobuf:"bytes,10,rep,name=Roles,proto3" json:"Roles,omitempty"`
+	RoleAccounts []string `protobuf:"bytes,11,rep,name=RoleAccounts,proto3" json:"RoleAccounts,omitempty"`
+	// ProxyKind is how the token runs code other than its own: none, clone (ERC-1167, cannot be
+	// upgraded), erc1967, beacon or zeppelinos; empty when the node could not tell.
+	ProxyKind string `protobuf:"bytes,12,opt,name=ProxyKind,proto3" json:"ProxyKind,omitempty"`
+	// Implementation is the contract whose code the token runs; empty unless ProxyKind is a proxy or
+	// clone.
+	Implementation string `protobuf:"bytes,13,opt,name=Implementation,proto3" json:"Implementation,omitempty"`
+	// ProxyAdmin is the address that may upgrade a transparent proxy. ProxyAdminState as OwnerState.
+	ProxyAdmin      string `protobuf:"bytes,14,opt,name=ProxyAdmin,proto3" json:"ProxyAdmin,omitempty"`
+	ProxyAdminState string `protobuf:"bytes,15,opt,name=ProxyAdminState,proto3" json:"ProxyAdminState,omitempty"`
+	// Beacon is a beacon proxy's beacon; empty for any other ProxyKind.
+	Beacon string `protobuf:"bytes,16,opt,name=Beacon,proto3" json:"Beacon,omitempty"`
+	// CodeAddress and CodeHash are the code the node read for the token's functions, the
+	// implementation's for a proxy or a clone. Empty when it read none: then Powers and Functions say
+	// nothing.
+	CodeAddress string `protobuf:"bytes,17,opt,name=CodeAddress,proto3" json:"CodeAddress,omitempty"`
+	CodeHash    string `protobuf:"bytes,18,opt,name=CodeHash,proto3" json:"CodeHash,omitempty"`
+	// Powers are the kinds of privileged function the code has, sorted, each once: mint, pause,
+	// blacklist, owner, roles, upgrade, authority. Functions are their signatures, such as
+	// mint(address,uint256). A function in the code is not a power someone holds: who may call it is
+	// Owner, Authority, the roles or the token's own state.
+	Powers        []string `protobuf:"bytes,19,rep,name=Powers,proto3" json:"Powers,omitempty"`
+	Functions     []string `protobuf:"bytes,20,rep,name=Functions,proto3" json:"Functions,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -1967,6 +2006,111 @@ func (x *Authorities) GetIsMutable() bool {
 		return x.IsMutable
 	}
 	return false
+}
+
+func (x *Authorities) GetOwner() string {
+	if x != nil {
+		return x.Owner
+	}
+	return ""
+}
+
+func (x *Authorities) GetOwnerState() string {
+	if x != nil {
+		return x.OwnerState
+	}
+	return ""
+}
+
+func (x *Authorities) GetAuthority() string {
+	if x != nil {
+		return x.Authority
+	}
+	return ""
+}
+
+func (x *Authorities) GetAuthorityState() string {
+	if x != nil {
+		return x.AuthorityState
+	}
+	return ""
+}
+
+func (x *Authorities) GetRoles() []string {
+	if x != nil {
+		return x.Roles
+	}
+	return nil
+}
+
+func (x *Authorities) GetRoleAccounts() []string {
+	if x != nil {
+		return x.RoleAccounts
+	}
+	return nil
+}
+
+func (x *Authorities) GetProxyKind() string {
+	if x != nil {
+		return x.ProxyKind
+	}
+	return ""
+}
+
+func (x *Authorities) GetImplementation() string {
+	if x != nil {
+		return x.Implementation
+	}
+	return ""
+}
+
+func (x *Authorities) GetProxyAdmin() string {
+	if x != nil {
+		return x.ProxyAdmin
+	}
+	return ""
+}
+
+func (x *Authorities) GetProxyAdminState() string {
+	if x != nil {
+		return x.ProxyAdminState
+	}
+	return ""
+}
+
+func (x *Authorities) GetBeacon() string {
+	if x != nil {
+		return x.Beacon
+	}
+	return ""
+}
+
+func (x *Authorities) GetCodeAddress() string {
+	if x != nil {
+		return x.CodeAddress
+	}
+	return ""
+}
+
+func (x *Authorities) GetCodeHash() string {
+	if x != nil {
+		return x.CodeHash
+	}
+	return ""
+}
+
+func (x *Authorities) GetPowers() []string {
+	if x != nil {
+		return x.Powers
+	}
+	return nil
+}
+
+func (x *Authorities) GetFunctions() []string {
+	if x != nil {
+		return x.Functions
+	}
+	return nil
 }
 
 // Launchpad is the launchpad a token started on, as the node's trades show it.
@@ -2431,13 +2575,33 @@ const file_market_price_index_proto_rawDesc = "" +
 	"\x05Block\x18\x02 \x01(\x04R\x05Block\x12 \n" +
 	"\vTransaction\x18\x03 \x01(\tR\vTransaction\x12\x1a\n" +
 	"\bDeployer\x18\x04 \x01(\tR\bDeployer\x12\x18\n" +
-	"\aFactory\x18\x05 \x01(\tR\aFactory\"\xcf\x01\n" +
+	"\aFactory\x18\x05 \x01(\tR\aFactory\"\xa1\x05\n" +
 	"\vAuthorities\x12$\n" +
 	"\rMintAuthority\x18\x01 \x01(\tR\rMintAuthority\x12(\n" +
 	"\x0fFreezeAuthority\x18\x02 \x01(\tR\x0fFreezeAuthority\x12(\n" +
 	"\x0fUpdateAuthority\x18\x03 \x01(\tR\x0fUpdateAuthority\x12(\n" +
 	"\x0fMetadataAccount\x18\x04 \x01(\tR\x0fMetadataAccount\x12\x1c\n" +
-	"\tIsMutable\x18\x05 \x01(\bR\tIsMutable\"\x97\x01\n" +
+	"\tIsMutable\x18\x05 \x01(\bR\tIsMutable\x12\x14\n" +
+	"\x05Owner\x18\x06 \x01(\tR\x05Owner\x12\x1e\n" +
+	"\n" +
+	"OwnerState\x18\a \x01(\tR\n" +
+	"OwnerState\x12\x1c\n" +
+	"\tAuthority\x18\b \x01(\tR\tAuthority\x12&\n" +
+	"\x0eAuthorityState\x18\t \x01(\tR\x0eAuthorityState\x12\x14\n" +
+	"\x05Roles\x18\n" +
+	" \x03(\tR\x05Roles\x12\"\n" +
+	"\fRoleAccounts\x18\v \x03(\tR\fRoleAccounts\x12\x1c\n" +
+	"\tProxyKind\x18\f \x01(\tR\tProxyKind\x12&\n" +
+	"\x0eImplementation\x18\r \x01(\tR\x0eImplementation\x12\x1e\n" +
+	"\n" +
+	"ProxyAdmin\x18\x0e \x01(\tR\n" +
+	"ProxyAdmin\x12(\n" +
+	"\x0fProxyAdminState\x18\x0f \x01(\tR\x0fProxyAdminState\x12\x16\n" +
+	"\x06Beacon\x18\x10 \x01(\tR\x06Beacon\x12 \n" +
+	"\vCodeAddress\x18\x11 \x01(\tR\vCodeAddress\x12\x1a\n" +
+	"\bCodeHash\x18\x12 \x01(\tR\bCodeHash\x12\x16\n" +
+	"\x06Powers\x18\x13 \x03(\tR\x06Powers\x12\x1c\n" +
+	"\tFunctions\x18\x14 \x03(\tR\tFunctions\"\x97\x01\n" +
 	"\tLaunchpad\x12\x12\n" +
 	"\x04Name\x18\x01 \x01(\tR\x04Name\x12\x18\n" +
 	"\aAddress\x18\x02 \x01(\tR\aAddress\x12\x14\n" +

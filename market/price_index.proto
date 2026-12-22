@@ -292,7 +292,7 @@ message TokenMetaUpdate {
   // trade or a transfer has none.
   Creation Creation = 13;
   // Authorities is who may change the token, as its chain states them. Absent where the node read
-  // none; only Solana sets it.
+  // none; Solana and the EVM networks set it.
   Authorities Authorities = 14;
   // RawTotalSupply is the on-chain total supply in the token's smallest unit, as decimal digits, with
   // no multiplier applied. Empty when it is not known.
@@ -314,7 +314,10 @@ message Creation {
   string Factory = 5;
 }
 
-// Authorities is who may change a token, each empty when there is none.
+// Authorities is who may change a token. The first five fields are Solana's, each empty when there
+// is none; the others are the EVM networks', each empty when it is not known, as the EVM processor's
+// TokenAdmin (evm/token_admin.proto) gives them, addresses as 0x hex. Each network leaves the
+// other's empty.
 message Authorities {
   // MintAuthority may mint new tokens.
   string MintAuthority = 1;
@@ -327,6 +330,42 @@ message Authorities {
   string MetadataAccount = 4;
   // IsMutable says the metadata can still be changed.
   bool IsMutable = 5;
+  // Owner is the token's owner. OwnerState says what the node knows of it: set (Owner holds it),
+  // renounced (the code has an owner and it is the zero address), none (the code has no owner), or
+  // empty when the node could not tell.
+  string Owner = 6;
+  string OwnerState = 7;
+  // Authority is the access manager of an OpenZeppelin AccessManaged token, a separate contract
+  // that decides who may call its restricted functions. AuthorityState as OwnerState.
+  string Authority = 8;
+  string AuthorityState = 9;
+  // Roles and RoleAccounts are the token's role grants in force: Roles[i] is held by
+  // RoleAccounts[i]. A role is named where its name is known (DEFAULT_ADMIN_ROLE, MINTER_ROLE), else
+  // given as its 0x hex.
+  repeated string Roles = 10;
+  repeated string RoleAccounts = 11;
+  // ProxyKind is how the token runs code other than its own: none, clone (ERC-1167, cannot be
+  // upgraded), erc1967, beacon or zeppelinos; empty when the node could not tell.
+  string ProxyKind = 12;
+  // Implementation is the contract whose code the token runs; empty unless ProxyKind is a proxy or
+  // clone.
+  string Implementation = 13;
+  // ProxyAdmin is the address that may upgrade a transparent proxy. ProxyAdminState as OwnerState.
+  string ProxyAdmin = 14;
+  string ProxyAdminState = 15;
+  // Beacon is a beacon proxy's beacon; empty for any other ProxyKind.
+  string Beacon = 16;
+  // CodeAddress and CodeHash are the code the node read for the token's functions, the
+  // implementation's for a proxy or a clone. Empty when it read none: then Powers and Functions say
+  // nothing.
+  string CodeAddress = 17;
+  string CodeHash = 18;
+  // Powers are the kinds of privileged function the code has, sorted, each once: mint, pause,
+  // blacklist, owner, roles, upgrade, authority. Functions are their signatures, such as
+  // mint(address,uint256). A function in the code is not a power someone holds: who may call it is
+  // Owner, Authority, the roles or the token's own state.
+  repeated string Powers = 19;
+  repeated string Functions = 20;
 }
 
 // Launchpad is the launchpad a token started on, as the node's trades show it.
