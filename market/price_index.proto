@@ -339,11 +339,6 @@ message Authorities {
   // that decides who may call its restricted functions. AuthorityState as OwnerState.
   string Authority = 8;
   string AuthorityState = 9;
-  // Roles and RoleAccounts are the token's role grants in force: Roles[i] is held by
-  // RoleAccounts[i]. A role is named where its name is known (DEFAULT_ADMIN_ROLE, MINTER_ROLE), else
-  // given as its 0x hex.
-  repeated string Roles = 10;
-  repeated string RoleAccounts = 11;
   // ProxyKind is how the token runs code other than its own: none, clone (ERC-1167, cannot be
   // upgraded), erc1967, beacon or zeppelinos; empty when the node could not tell.
   string ProxyKind = 12;
@@ -360,12 +355,18 @@ message Authorities {
   // nothing.
   string CodeAddress = 17;
   string CodeHash = 18;
-  // Powers are the kinds of privileged function the code has, sorted, each once: mint, pause,
-  // blacklist, owner, roles, upgrade, authority. Functions are their signatures, such as
-  // mint(address,uint256). A function in the code is not a power someone holds: who may call it is
-  // Owner, Authority, the roles or the token's own state.
-  repeated string Powers = 19;
-  repeated string Functions = 20;
+  // The lists below are text, as every field of a token_meta row is a column of one value.
+  // Roles is the token's role grants in force, each "<role>:<account>", sorted, joined by ","; a role
+  // is named where its name is known (DEFAULT_ADMIN_ROLE, MINTER_ROLE), else given as its 0x hex.
+  string Roles = 21;
+  // Powers is the kinds of privileged function the code has, sorted, each once, joined by ",": mint,
+  // pause, blacklist, owner, roles, upgrade, authority. Functions is their signatures, such as
+  // mint(address,uint256), joined by " ", none holding a space. A function in the code is not a power
+  // someone holds: who may call it is Owner, Authority, the roles or the token's own state.
+  string Powers = 22;
+  string Functions = 23;
+  // 10, 11, 19 and 20 were the same lists as repeated fields, which a token_meta column cannot hold.
+  reserved 10, 11, 19, 20;
 }
 
 // Launchpad is the launchpad a token started on, as the node's trades show it.

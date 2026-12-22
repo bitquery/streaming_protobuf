@@ -1912,11 +1912,6 @@ type Authorities struct {
 	// that decides who may call its restricted functions. AuthorityState as OwnerState.
 	Authority      string `protobuf:"bytes,8,opt,name=Authority,proto3" json:"Authority,omitempty"`
 	AuthorityState string `protobuf:"bytes,9,opt,name=AuthorityState,proto3" json:"AuthorityState,omitempty"`
-	// Roles and RoleAccounts are the token's role grants in force: Roles[i] is held by
-	// RoleAccounts[i]. A role is named where its name is known (DEFAULT_ADMIN_ROLE, MINTER_ROLE), else
-	// given as its 0x hex.
-	Roles        []string `protobuf:"bytes,10,rep,name=Roles,proto3" json:"Roles,omitempty"`
-	RoleAccounts []string `protobuf:"bytes,11,rep,name=RoleAccounts,proto3" json:"RoleAccounts,omitempty"`
 	// ProxyKind is how the token runs code other than its own: none, clone (ERC-1167, cannot be
 	// upgraded), erc1967, beacon or zeppelinos; empty when the node could not tell.
 	ProxyKind string `protobuf:"bytes,12,opt,name=ProxyKind,proto3" json:"ProxyKind,omitempty"`
@@ -1933,12 +1928,16 @@ type Authorities struct {
 	// nothing.
 	CodeAddress string `protobuf:"bytes,17,opt,name=CodeAddress,proto3" json:"CodeAddress,omitempty"`
 	CodeHash    string `protobuf:"bytes,18,opt,name=CodeHash,proto3" json:"CodeHash,omitempty"`
-	// Powers are the kinds of privileged function the code has, sorted, each once: mint, pause,
-	// blacklist, owner, roles, upgrade, authority. Functions are their signatures, such as
-	// mint(address,uint256). A function in the code is not a power someone holds: who may call it is
-	// Owner, Authority, the roles or the token's own state.
-	Powers        []string `protobuf:"bytes,19,rep,name=Powers,proto3" json:"Powers,omitempty"`
-	Functions     []string `protobuf:"bytes,20,rep,name=Functions,proto3" json:"Functions,omitempty"`
+	// The lists below are text, as every field of a token_meta row is a column of one value.
+	// Roles is the token's role grants in force, each "<role>:<account>", sorted, joined by ","; a role
+	// is named where its name is known (DEFAULT_ADMIN_ROLE, MINTER_ROLE), else given as its 0x hex.
+	Roles string `protobuf:"bytes,21,opt,name=Roles,proto3" json:"Roles,omitempty"`
+	// Powers is the kinds of privileged function the code has, sorted, each once, joined by ",": mint,
+	// pause, blacklist, owner, roles, upgrade, authority. Functions is their signatures, such as
+	// mint(address,uint256), joined by " ", none holding a space. A function in the code is not a power
+	// someone holds: who may call it is Owner, Authority, the roles or the token's own state.
+	Powers        string `protobuf:"bytes,22,opt,name=Powers,proto3" json:"Powers,omitempty"`
+	Functions     string `protobuf:"bytes,23,opt,name=Functions,proto3" json:"Functions,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -2036,20 +2035,6 @@ func (x *Authorities) GetAuthorityState() string {
 	return ""
 }
 
-func (x *Authorities) GetRoles() []string {
-	if x != nil {
-		return x.Roles
-	}
-	return nil
-}
-
-func (x *Authorities) GetRoleAccounts() []string {
-	if x != nil {
-		return x.RoleAccounts
-	}
-	return nil
-}
-
 func (x *Authorities) GetProxyKind() string {
 	if x != nil {
 		return x.ProxyKind
@@ -2099,18 +2084,25 @@ func (x *Authorities) GetCodeHash() string {
 	return ""
 }
 
-func (x *Authorities) GetPowers() []string {
+func (x *Authorities) GetRoles() string {
+	if x != nil {
+		return x.Roles
+	}
+	return ""
+}
+
+func (x *Authorities) GetPowers() string {
 	if x != nil {
 		return x.Powers
 	}
-	return nil
+	return ""
 }
 
-func (x *Authorities) GetFunctions() []string {
+func (x *Authorities) GetFunctions() string {
 	if x != nil {
 		return x.Functions
 	}
-	return nil
+	return ""
 }
 
 // Launchpad is the launchpad a token started on, as the node's trades show it.
@@ -2575,7 +2567,7 @@ const file_market_price_index_proto_rawDesc = "" +
 	"\x05Block\x18\x02 \x01(\x04R\x05Block\x12 \n" +
 	"\vTransaction\x18\x03 \x01(\tR\vTransaction\x12\x1a\n" +
 	"\bDeployer\x18\x04 \x01(\tR\bDeployer\x12\x18\n" +
-	"\aFactory\x18\x05 \x01(\tR\aFactory\"\xa1\x05\n" +
+	"\aFactory\x18\x05 \x01(\tR\aFactory\"\x95\x05\n" +
 	"\vAuthorities\x12$\n" +
 	"\rMintAuthority\x18\x01 \x01(\tR\rMintAuthority\x12(\n" +
 	"\x0fFreezeAuthority\x18\x02 \x01(\tR\x0fFreezeAuthority\x12(\n" +
@@ -2587,10 +2579,7 @@ const file_market_price_index_proto_rawDesc = "" +
 	"OwnerState\x18\a \x01(\tR\n" +
 	"OwnerState\x12\x1c\n" +
 	"\tAuthority\x18\b \x01(\tR\tAuthority\x12&\n" +
-	"\x0eAuthorityState\x18\t \x01(\tR\x0eAuthorityState\x12\x14\n" +
-	"\x05Roles\x18\n" +
-	" \x03(\tR\x05Roles\x12\"\n" +
-	"\fRoleAccounts\x18\v \x03(\tR\fRoleAccounts\x12\x1c\n" +
+	"\x0eAuthorityState\x18\t \x01(\tR\x0eAuthorityState\x12\x1c\n" +
 	"\tProxyKind\x18\f \x01(\tR\tProxyKind\x12&\n" +
 	"\x0eImplementation\x18\r \x01(\tR\x0eImplementation\x12\x1e\n" +
 	"\n" +
@@ -2599,9 +2588,11 @@ const file_market_price_index_proto_rawDesc = "" +
 	"\x0fProxyAdminState\x18\x0f \x01(\tR\x0fProxyAdminState\x12\x16\n" +
 	"\x06Beacon\x18\x10 \x01(\tR\x06Beacon\x12 \n" +
 	"\vCodeAddress\x18\x11 \x01(\tR\vCodeAddress\x12\x1a\n" +
-	"\bCodeHash\x18\x12 \x01(\tR\bCodeHash\x12\x16\n" +
-	"\x06Powers\x18\x13 \x03(\tR\x06Powers\x12\x1c\n" +
-	"\tFunctions\x18\x14 \x03(\tR\tFunctions\"\x97\x01\n" +
+	"\bCodeHash\x18\x12 \x01(\tR\bCodeHash\x12\x14\n" +
+	"\x05Roles\x18\x15 \x01(\tR\x05Roles\x12\x16\n" +
+	"\x06Powers\x18\x16 \x01(\tR\x06Powers\x12\x1c\n" +
+	"\tFunctions\x18\x17 \x01(\tR\tFunctionsJ\x04\b\n" +
+	"\x10\vJ\x04\b\v\x10\fJ\x04\b\x13\x10\x14J\x04\b\x14\x10\x15\"\x97\x01\n" +
 	"\tLaunchpad\x12\x12\n" +
 	"\x04Name\x18\x01 \x01(\tR\x04Name\x12\x18\n" +
 	"\aAddress\x18\x02 \x01(\tR\aAddress\x12\x14\n" +
