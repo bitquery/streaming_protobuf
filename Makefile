@@ -35,6 +35,7 @@ generate_evm:
 	--go_opt="Mevm/prediction_market_block_message.proto=evm/messages;evm_messages" \
 	--go_opt="Mevm/real_world_asset.proto=evm/messages;evm_messages" \
 	--go_opt="Mevm/token_event_block_message.proto=evm/messages;evm_messages" \
+	--go_opt="Mevm/token_creation_block_message.proto=evm/messages;evm_messages" \
 	$(shell find ./evm -type f -name '*.proto')
 	protoc \
     	-I=. \

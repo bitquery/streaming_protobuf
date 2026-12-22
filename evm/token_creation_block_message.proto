@@ -1,0 +1,33 @@
+syntax = "proto3";
+package evm_messages;
+
+import "evm/block_message.proto";
+import "evm/token_block_message.proto";
+
+// TokenCreationBlockMessage is one block's new fungible tokens: each contract that a frame created
+// (CREATE, CREATE2, or a transaction with no recipient) and that, in the same transaction, emitted a
+// Transfer from the zero address or had a balance moved. Only frames that stood are read: the
+// transaction succeeded and no frame on the creating frame's path reverted. A token created without
+// minting is not here; it is first seen with its first transfer. Creations are in the block's order,
+// by transaction index, then CallIndex; a block with none publishes nothing.
+// Guide: streaming_processor_trading _docs/topics/rwa-metadata/README.md.
+message TokenCreationBlockMessage {
+  Chain Chain = 1;
+  BlockHeader Header = 2;
+  optional BlockHeader L1Header = 3;
+  repeated TokenCreation Creations = 4;
+}
+
+// TokenCreation is one new token. It is keyed by (TransactionHeader.Hash, CallIndex).
+message TokenCreation {
+  // TransactionHeader is the creating transaction: its hash, its index and its sender (From).
+  TransactionHeader TransactionHeader = 1;
+  // CallIndex is the index of the frame that created the contract, as ParsedAbiCallHeader.Index.
+  uint32 CallIndex = 2;
+  // Factory is the contract whose frame ran CREATE or CREATE2; empty when the transaction itself
+  // deployed the token, its sender then being the deployer.
+  bytes Factory = 3;
+  // Currency is the token as the processor read it at this block: its address, name, symbol,
+  // decimals, total supply, standard, and Rwa when it is an issuer's.
+  TokenInfo Currency = 4;
+}
