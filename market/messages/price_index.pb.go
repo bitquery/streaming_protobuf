@@ -2106,24 +2106,32 @@ func (x *Authorities) GetFunctions() string {
 	return ""
 }
 
-// Launchpad is the launchpad a token started on, as the node's trades show it.
+// Launchpad is the launchpad a token started on, as the launchpad's own events show it where the
+// network's processor reads them, else as the node's trades show it.
 type Launchpad struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
 	// Name is the node's name for the launchpad, such as pump.fun.
 	Name string `protobuf:"bytes,1,opt,name=Name,proto3" json:"Name,omitempty"`
-	// Address is the launchpad's program or contract. Empty for a launchpad that deploys a contract
-	// for each token.
+	// Address is the launchpad's program or contract; for a launchpad that deploys a contract for each
+	// token, the contract that deploys them. Empty when the node does not know it.
 	Address string `protobuf:"bytes,2,opt,name=Address,proto3" json:"Address,omitempty"`
-	// State is bonding while the token trades on its curve and graduated once it trades on the pool
-	// the launchpad moved it to. Empty when the node cannot tell the two apart for this launchpad.
+	// State is bonding while the launchpad sells the token on its curve and graduated once it moved the
+	// token to a pool. Empty when the node cannot tell the two apart for this launchpad.
 	State string `protobuf:"bytes,3,opt,name=State,proto3" json:"State,omitempty"`
-	// GraduatedAt is the unix second from which the node saw the token on that pool, not the time of
-	// the graduation transaction. 0 unless State is graduated.
+	// GraduatedAt is the unix second of the graduation. Without a GraduatedTransaction it is the second
+	// from which the node saw the token on that pool. 0 unless State is graduated.
 	GraduatedAt uint32 `protobuf:"varint,4,opt,name=GraduatedAt,proto3" json:"GraduatedAt,omitempty"`
-	// GraduatedPool is that pool's address. Empty unless State is graduated.
+	// GraduatedPool is that pool: its address, or, when one contract holds every pool, as in Uniswap V4,
+	// the pool's id. Empty unless State is graduated.
 	GraduatedPool string `protobuf:"bytes,5,opt,name=GraduatedPool,proto3" json:"GraduatedPool,omitempty"`
-	unknownFields protoimpl.UnknownFields
-	sizeCache     protoimpl.SizeCache
+	// GraduatedTransaction is the hash of the transaction that moved the token to the pool. Empty when
+	// the node did not see it.
+	GraduatedTransaction string `protobuf:"bytes,6,opt,name=GraduatedTransaction,proto3" json:"GraduatedTransaction,omitempty"`
+	// GraduatedProtocol is that pool's DEX as the trades on it name it, Market.Protocol, such as
+	// uniswap_v2. Empty when it is not known.
+	GraduatedProtocol string `protobuf:"bytes,7,opt,name=GraduatedProtocol,proto3" json:"GraduatedProtocol,omitempty"`
+	unknownFields     protoimpl.UnknownFields
+	sizeCache         protoimpl.SizeCache
 }
 
 func (x *Launchpad) Reset() {
@@ -2187,6 +2195,20 @@ func (x *Launchpad) GetGraduatedAt() uint32 {
 func (x *Launchpad) GetGraduatedPool() string {
 	if x != nil {
 		return x.GraduatedPool
+	}
+	return ""
+}
+
+func (x *Launchpad) GetGraduatedTransaction() string {
+	if x != nil {
+		return x.GraduatedTransaction
+	}
+	return ""
+}
+
+func (x *Launchpad) GetGraduatedProtocol() string {
+	if x != nil {
+		return x.GraduatedProtocol
 	}
 	return ""
 }
@@ -2593,13 +2615,15 @@ const file_market_price_index_proto_rawDesc = "" +
 	"\x05Roles\x18\x15 \x01(\tR\x05Roles\x12\x16\n" +
 	"\x06Powers\x18\x16 \x01(\tR\x06Powers\x12\x1c\n" +
 	"\tFunctions\x18\x17 \x01(\tR\tFunctionsJ\x04\b\n" +
-	"\x10\vJ\x04\b\v\x10\fJ\x04\b\x13\x10\x14J\x04\b\x14\x10\x15\"\x97\x01\n" +
+	"\x10\vJ\x04\b\v\x10\fJ\x04\b\x13\x10\x14J\x04\b\x14\x10\x15\"\xf9\x01\n" +
 	"\tLaunchpad\x12\x12\n" +
 	"\x04Name\x18\x01 \x01(\tR\x04Name\x12\x18\n" +
 	"\aAddress\x18\x02 \x01(\tR\aAddress\x12\x14\n" +
 	"\x05State\x18\x03 \x01(\tR\x05State\x12 \n" +
 	"\vGraduatedAt\x18\x04 \x01(\rR\vGraduatedAt\x12$\n" +
-	"\rGraduatedPool\x18\x05 \x01(\tR\rGraduatedPool\"r\n" +
+	"\rGraduatedPool\x18\x05 \x01(\tR\rGraduatedPool\x122\n" +
+	"\x14GraduatedTransaction\x18\x06 \x01(\tR\x14GraduatedTransaction\x12,\n" +
+	"\x11GraduatedProtocol\x18\a \x01(\tR\x11GraduatedProtocol\"r\n" +
 	"\fRwaReference\x12 \n" +
 	"\vLegalEntity\x18\x01 \x01(\tR\vLegalEntity\x12\"\n" +
 	"\fJurisdiction\x18\x02 \x01(\tR\fJurisdiction\x12\x1c\n" +

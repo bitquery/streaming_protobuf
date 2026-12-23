@@ -11,7 +11,8 @@ import "evm/token_event_block_message.proto";
 // Transfer from the zero address or had a balance moved. Only frames that stood are read: the
 // transaction succeeded and no frame on the creating frame's path reverted. A token created without
 // minting is not here; it is first seen with its first transfer. Creations are in the block's order,
-// by transaction index, then CallIndex; a block with no creation and no change publishes nothing.
+// by transaction index, then CallIndex; a block with no creation, no change and no launch publishes
+// nothing.
 // Guide: streaming_processor_trading _docs/topics/rwa-metadata/README.md.
 message TokenCreationBlockMessage {
   Chain Chain = 1;
@@ -24,6 +25,9 @@ message TokenCreationBlockMessage {
   // TokenEventBlockMessage, for any token, not only the registry's. An Upgraded fact carries the
   // token's TokenAdmin as its new code shows it.
   repeated TokenEvent Changes = 5;
+  // Launches are what the launchpads the processor reads say in this block's logs of the tokens they
+  // sell: put on sale on a curve, or moved to a DEX pool. They are in the order of the block's logs.
+  repeated TokenLaunch Launches = 6;
 }
 
 // TokenCreation is one new token. It is keyed by (TransactionHeader.Hash, CallIndex).
@@ -40,4 +44,44 @@ message TokenCreation {
   TokenInfo Currency = 4;
   // Admin is who may change the token and which privileged functions its code has, at this block.
   TokenAdmin Admin = 5;
+}
+
+// LaunchKind is what a launchpad did with a token.
+enum LaunchKind {
+  LaunchUnknown = 0;
+  // LaunchStarted is the token put on sale on the launchpad's bonding curve.
+  LaunchStarted = 1;
+  // LaunchGraduated is the token moved off the curve, with the funds raised, to a DEX pool.
+  LaunchGraduated = 2;
+}
+
+// TokenLaunch is one step of a token's sale on a launchpad, as a log of the launchpad's own contract
+// states it. It is keyed by (TransactionHeader.Hash, LogIndex).
+message TokenLaunch {
+  // TransactionHeader is the log's transaction: its hash, its index and its sender (From).
+  TransactionHeader TransactionHeader = 1;
+  // LogIndex is the log's index in the block, as LogHeader.Index.
+  uint32 LogIndex = 2;
+  LaunchKind Kind = 3;
+  // Currency is the token the launchpad sells, as the processor read it at this block.
+  TokenInfo Currency = 4;
+  // ProtocolName is the launchpad as the trades on its curve name it, DexInfo.ProtocolName, such as
+  // flap_v5.
+  string ProtocolName = 5;
+  // Launchpad is the launchpad's contract, the log's emitter.
+  bytes Launchpad = 6;
+  // Pool is the pool the token graduated to. Absent unless Kind is LaunchGraduated, and absent then too
+  // when the transaction's logs name no pool of the token.
+  LaunchPool Pool = 7;
+}
+
+// LaunchPool is a DEX pool as the trades on it name it.
+message LaunchPool {
+  // SmartContract is the pool's contract, or the contract that holds every pool, as Uniswap V4's
+  // manager does.
+  bytes SmartContract = 1;
+  // PoolId is the pool's id in the contract that holds every pool, empty for a pool that is a contract.
+  bytes PoolId = 2;
+  // ProtocolName is the pool's DEX as DexInfo.ProtocolName gives it, such as uniswap_v2.
+  string ProtocolName = 3;
 }

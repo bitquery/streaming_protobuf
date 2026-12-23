@@ -370,21 +370,29 @@ message Authorities {
   reserved 10, 11, 19, 20;
 }
 
-// Launchpad is the launchpad a token started on, as the node's trades show it.
+// Launchpad is the launchpad a token started on, as the launchpad's own events show it where the
+// network's processor reads them, else as the node's trades show it.
 message Launchpad {
   // Name is the node's name for the launchpad, such as pump.fun.
   string Name = 1;
-  // Address is the launchpad's program or contract. Empty for a launchpad that deploys a contract
-  // for each token.
+  // Address is the launchpad's program or contract; for a launchpad that deploys a contract for each
+  // token, the contract that deploys them. Empty when the node does not know it.
   string Address = 2;
-  // State is bonding while the token trades on its curve and graduated once it trades on the pool
-  // the launchpad moved it to. Empty when the node cannot tell the two apart for this launchpad.
+  // State is bonding while the launchpad sells the token on its curve and graduated once it moved the
+  // token to a pool. Empty when the node cannot tell the two apart for this launchpad.
   string State = 3;
-  // GraduatedAt is the unix second from which the node saw the token on that pool, not the time of
-  // the graduation transaction. 0 unless State is graduated.
+  // GraduatedAt is the unix second of the graduation. Without a GraduatedTransaction it is the second
+  // from which the node saw the token on that pool. 0 unless State is graduated.
   uint32 GraduatedAt = 4;
-  // GraduatedPool is that pool's address. Empty unless State is graduated.
+  // GraduatedPool is that pool: its address, or, when one contract holds every pool, as in Uniswap V4,
+  // the pool's id. Empty unless State is graduated.
   string GraduatedPool = 5;
+  // GraduatedTransaction is the hash of the transaction that moved the token to the pool. Empty when
+  // the node did not see it.
+  string GraduatedTransaction = 6;
+  // GraduatedProtocol is that pool's DEX as the trades on it name it, Market.Protocol, such as
+  // uniswap_v2. Empty when it is not known.
+  string GraduatedProtocol = 7;
 }
 
 // RwaReference is what a tokenized asset's issuer says of itself in its public documents. None of it
