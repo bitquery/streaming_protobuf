@@ -2769,8 +2769,13 @@ type BlockMessage struct {
 	Transactions  []*Transaction         `protobuf:"bytes,5,rep,name=Transactions,proto3" json:"Transactions,omitempty"`
 	L1Header      *BlockHeader           `protobuf:"bytes,6,opt,name=L1Header,proto3,oneof" json:"L1Header,omitempty"`
 	L1MessageInfo *L1MessageInfo         `protobuf:"bytes,7,opt,name=L1MessageInfo,proto3,oneof" json:"L1MessageInfo,omitempty"`
-	unknownFields protoimpl.UnknownFields
-	sizeCache     protoimpl.SizeCache
+	// Balance changes made by the block itself, outside any transaction, in the
+	// order they were applied: validator withdrawals, block and uncle rewards,
+	// the DAO fork.
+	// Changes made by a transaction are in its Trace.
+	NativeBalanceUpdates []*NativeBalanceUpdate `protobuf:"bytes,8,rep,name=NativeBalanceUpdates,proto3" json:"NativeBalanceUpdates,omitempty"`
+	unknownFields        protoimpl.UnknownFields
+	sizeCache            protoimpl.SizeCache
 }
 
 func (x *BlockMessage) Reset() {
@@ -2848,6 +2853,13 @@ func (x *BlockMessage) GetL1Header() *BlockHeader {
 func (x *BlockMessage) GetL1MessageInfo() *L1MessageInfo {
 	if x != nil {
 		return x.L1MessageInfo
+	}
+	return nil
+}
+
+func (x *BlockMessage) GetNativeBalanceUpdates() []*NativeBalanceUpdate {
+	if x != nil {
+		return x.NativeBalanceUpdates
 	}
 	return nil
 }
@@ -3128,7 +3140,7 @@ const file_evm_block_message_proto_rawDesc = "" +
 	"\n" +
 	"_RequestIdB\f\n" +
 	"\n" +
-	"_L1BaseFee\"\xb4\x03\n" +
+	"_L1BaseFee\"\x8b\x04\n" +
 	"\fBlockMessage\x12)\n" +
 	"\x05Chain\x18\x01 \x01(\v2\x13.evm_messages.ChainR\x05Chain\x121\n" +
 	"\x06Header\x18\x02 \x01(\v2\x19.evm_messages.BlockHeaderR\x06Header\x121\n" +
@@ -3136,7 +3148,8 @@ const file_evm_block_message_proto_rawDesc = "" +
 	"\x06Uncles\x18\x04 \x03(\v2\x19.evm_messages.BlockHeaderR\x06Uncles\x12=\n" +
 	"\fTransactions\x18\x05 \x03(\v2\x19.evm_messages.TransactionR\fTransactions\x12:\n" +
 	"\bL1Header\x18\x06 \x01(\v2\x19.evm_messages.BlockHeaderH\x00R\bL1Header\x88\x01\x01\x12F\n" +
-	"\rL1MessageInfo\x18\a \x01(\v2\x1b.evm_messages.L1MessageInfoH\x01R\rL1MessageInfo\x88\x01\x01B\v\n" +
+	"\rL1MessageInfo\x18\a \x01(\v2\x1b.evm_messages.L1MessageInfoH\x01R\rL1MessageInfo\x88\x01\x01\x12U\n" +
+	"\x14NativeBalanceUpdates\x18\b \x03(\v2!.evm_messages.NativeBalanceUpdateR\x14NativeBalanceUpdatesB\v\n" +
 	"\t_L1HeaderB\x10\n" +
 	"\x0e_L1MessageInfoB \n" +
 	"\x12io.bitquery.protosB\n" +
@@ -3236,11 +3249,12 @@ var file_evm_block_message_proto_depIdxs = []int32{
 	30, // 41: evm_messages.BlockMessage.Transactions:type_name -> evm_messages.Transaction
 	1,  // 42: evm_messages.BlockMessage.L1Header:type_name -> evm_messages.BlockHeader
 	32, // 43: evm_messages.BlockMessage.L1MessageInfo:type_name -> evm_messages.L1MessageInfo
-	44, // [44:44] is the sub-list for method output_type
-	44, // [44:44] is the sub-list for method input_type
-	44, // [44:44] is the sub-list for extension type_name
-	44, // [44:44] is the sub-list for extension extendee
-	0,  // [0:44] is the sub-list for field type_name
+	29, // 44: evm_messages.BlockMessage.NativeBalanceUpdates:type_name -> evm_messages.NativeBalanceUpdate
+	45, // [45:45] is the sub-list for method output_type
+	45, // [45:45] is the sub-list for method input_type
+	45, // [45:45] is the sub-list for extension type_name
+	45, // [45:45] is the sub-list for extension extendee
+	0,  // [0:45] is the sub-list for field type_name
 }
 
 func init() { file_evm_block_message_proto_init() }

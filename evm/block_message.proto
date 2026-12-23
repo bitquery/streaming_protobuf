@@ -350,4 +350,10 @@ message BlockMessage {
   repeated Transaction Transactions = 5;
   optional BlockHeader L1Header = 6;
   optional L1MessageInfo L1MessageInfo = 7;
+
+  // Balance changes made by the block itself, outside any transaction, in the
+  // order they were applied: validator withdrawals, block and uncle rewards,
+  // the DAO fork.
+  // Changes made by a transaction are in its Trace.
+  repeated NativeBalanceUpdate NativeBalanceUpdates = 8;
 }
