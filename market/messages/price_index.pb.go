@@ -2115,17 +2115,18 @@ type Launchpad struct {
 	// Address is the launchpad's program or contract; for a launchpad that deploys a contract for each
 	// token, the contract that deploys them. Empty when the node does not know it.
 	Address string `protobuf:"bytes,2,opt,name=Address,proto3" json:"Address,omitempty"`
-	// State is bonding while the launchpad sells the token on its curve and graduated once it moved the
-	// token to a pool. Empty when the node cannot tell the two apart for this launchpad.
+	// State is bonding while the launchpad sells the token on its curve, graduated once it moved the
+	// token to a pool, and direct for a launchpad without a curve, which puts the token straight into a
+	// pool. Empty when the node cannot tell the two apart for this launchpad.
 	State string `protobuf:"bytes,3,opt,name=State,proto3" json:"State,omitempty"`
 	// GraduatedAt is the unix second of the graduation. Without a GraduatedTransaction it is the second
 	// from which the node saw the token on that pool. 0 unless State is graduated.
 	GraduatedAt uint32 `protobuf:"varint,4,opt,name=GraduatedAt,proto3" json:"GraduatedAt,omitempty"`
-	// GraduatedPool is that pool: its address, or, when one contract holds every pool, as in Uniswap V4,
-	// the pool's id. Empty unless State is graduated.
+	// GraduatedPool is that pool, or the one a direct launch put the token into: its address, or, when
+	// one contract holds every pool, as in Uniswap V4, the pool's id. Empty while State is bonding.
 	GraduatedPool string `protobuf:"bytes,5,opt,name=GraduatedPool,proto3" json:"GraduatedPool,omitempty"`
 	// GraduatedTransaction is the hash of the transaction that moved the token to the pool. Empty when
-	// the node did not see it.
+	// the node did not see it, and for a direct launch, which is no graduation.
 	GraduatedTransaction string `protobuf:"bytes,6,opt,name=GraduatedTransaction,proto3" json:"GraduatedTransaction,omitempty"`
 	// GraduatedProtocol is that pool's DEX as the trades on it name it, Market.Protocol, such as
 	// uniswap_v2. Empty when it is not known.

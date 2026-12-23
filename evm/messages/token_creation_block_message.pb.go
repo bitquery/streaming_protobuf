@@ -30,6 +30,9 @@ const (
 	LaunchKind_LaunchStarted LaunchKind = 1
 	// LaunchGraduated is the token moved off the curve, with the funds raised, to a DEX pool.
 	LaunchKind_LaunchGraduated LaunchKind = 2
+	// LaunchDirect is the token put straight into a DEX pool, by a launchpad that has no curve: it never
+	// graduates.
+	LaunchKind_LaunchDirect LaunchKind = 3
 )
 
 // Enum value maps for LaunchKind.
@@ -38,11 +41,13 @@ var (
 		0: "LaunchUnknown",
 		1: "LaunchStarted",
 		2: "LaunchGraduated",
+		3: "LaunchDirect",
 	}
 	LaunchKind_value = map[string]int32{
 		"LaunchUnknown":   0,
 		"LaunchStarted":   1,
 		"LaunchGraduated": 2,
+		"LaunchDirect":    3,
 	}
 )
 
@@ -94,7 +99,8 @@ type TokenCreationBlockMessage struct {
 	// token's TokenAdmin as its new code shows it.
 	Changes []*TokenEvent `protobuf:"bytes,5,rep,name=Changes,proto3" json:"Changes,omitempty"`
 	// Launches are what the launchpads the processor reads say in this block's logs of the tokens they
-	// sell: put on sale on a curve, or moved to a DEX pool. They are in the order of the block's logs.
+	// sell: put on sale on a curve, moved to a DEX pool, or put straight into one. They are in the order
+	// of the block's logs.
 	Launches      []*TokenLaunch `protobuf:"bytes,6,rep,name=Launches,proto3" json:"Launches,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
@@ -268,12 +274,12 @@ type TokenLaunch struct {
 	// Currency is the token the launchpad sells, as the processor read it at this block.
 	Currency *TokenInfo `protobuf:"bytes,4,opt,name=Currency,proto3" json:"Currency,omitempty"`
 	// ProtocolName is the launchpad as the trades on its curve name it, DexInfo.ProtocolName, such as
-	// flap_v5.
+	// flap_v5; for one without a curve, its own name, such as zora.
 	ProtocolName string `protobuf:"bytes,5,opt,name=ProtocolName,proto3" json:"ProtocolName,omitempty"`
 	// Launchpad is the launchpad's contract, the log's emitter.
 	Launchpad []byte `protobuf:"bytes,6,opt,name=Launchpad,proto3" json:"Launchpad,omitempty"`
-	// Pool is the pool the token graduated to. Absent unless Kind is LaunchGraduated, and absent then too
-	// when the transaction's logs name no pool of the token.
+	// Pool is the pool the token graduated to, or was put into. Absent for LaunchStarted, and for the
+	// others when the transaction's logs name no pool of the token.
 	Pool          *LaunchPool `protobuf:"bytes,7,opt,name=Pool,proto3" json:"Pool,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
@@ -454,12 +460,13 @@ const file_evm_token_creation_block_message_proto_rawDesc = "" +
 	"LaunchPool\x12$\n" +
 	"\rSmartContract\x18\x01 \x01(\fR\rSmartContract\x12\x16\n" +
 	"\x06PoolId\x18\x02 \x01(\fR\x06PoolId\x12\"\n" +
-	"\fProtocolName\x18\x03 \x01(\tR\fProtocolName*G\n" +
+	"\fProtocolName\x18\x03 \x01(\tR\fProtocolName*Y\n" +
 	"\n" +
 	"LaunchKind\x12\x11\n" +
 	"\rLaunchUnknown\x10\x00\x12\x11\n" +
 	"\rLaunchStarted\x10\x01\x12\x13\n" +
-	"\x0fLaunchGraduated\x10\x02b\x06proto3"
+	"\x0fLaunchGraduated\x10\x02\x12\x10\n" +
+	"\fLaunchDirect\x10\x03b\x06proto3"
 
 var (
 	file_evm_token_creation_block_message_proto_rawDescOnce sync.Once

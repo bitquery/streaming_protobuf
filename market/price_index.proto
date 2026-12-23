@@ -378,17 +378,18 @@ message Launchpad {
   // Address is the launchpad's program or contract; for a launchpad that deploys a contract for each
   // token, the contract that deploys them. Empty when the node does not know it.
   string Address = 2;
-  // State is bonding while the launchpad sells the token on its curve and graduated once it moved the
-  // token to a pool. Empty when the node cannot tell the two apart for this launchpad.
+  // State is bonding while the launchpad sells the token on its curve, graduated once it moved the
+  // token to a pool, and direct for a launchpad without a curve, which puts the token straight into a
+  // pool. Empty when the node cannot tell the two apart for this launchpad.
   string State = 3;
   // GraduatedAt is the unix second of the graduation. Without a GraduatedTransaction it is the second
   // from which the node saw the token on that pool. 0 unless State is graduated.
   uint32 GraduatedAt = 4;
-  // GraduatedPool is that pool: its address, or, when one contract holds every pool, as in Uniswap V4,
-  // the pool's id. Empty unless State is graduated.
+  // GraduatedPool is that pool, or the one a direct launch put the token into: its address, or, when
+  // one contract holds every pool, as in Uniswap V4, the pool's id. Empty while State is bonding.
   string GraduatedPool = 5;
   // GraduatedTransaction is the hash of the transaction that moved the token to the pool. Empty when
-  // the node did not see it.
+  // the node did not see it, and for a direct launch, which is no graduation.
   string GraduatedTransaction = 6;
   // GraduatedProtocol is that pool's DEX as the trades on it name it, Market.Protocol, such as
   // uniswap_v2. Empty when it is not known.

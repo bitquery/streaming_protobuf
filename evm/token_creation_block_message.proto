@@ -26,7 +26,8 @@ message TokenCreationBlockMessage {
   // token's TokenAdmin as its new code shows it.
   repeated TokenEvent Changes = 5;
   // Launches are what the launchpads the processor reads say in this block's logs of the tokens they
-  // sell: put on sale on a curve, or moved to a DEX pool. They are in the order of the block's logs.
+  // sell: put on sale on a curve, moved to a DEX pool, or put straight into one. They are in the order
+  // of the block's logs.
   repeated TokenLaunch Launches = 6;
 }
 
@@ -53,6 +54,9 @@ enum LaunchKind {
   LaunchStarted = 1;
   // LaunchGraduated is the token moved off the curve, with the funds raised, to a DEX pool.
   LaunchGraduated = 2;
+  // LaunchDirect is the token put straight into a DEX pool, by a launchpad that has no curve: it never
+  // graduates.
+  LaunchDirect = 3;
 }
 
 // TokenLaunch is one step of a token's sale on a launchpad, as a log of the launchpad's own contract
@@ -66,12 +70,12 @@ message TokenLaunch {
   // Currency is the token the launchpad sells, as the processor read it at this block.
   TokenInfo Currency = 4;
   // ProtocolName is the launchpad as the trades on its curve name it, DexInfo.ProtocolName, such as
-  // flap_v5.
+  // flap_v5; for one without a curve, its own name, such as zora.
   string ProtocolName = 5;
   // Launchpad is the launchpad's contract, the log's emitter.
   bytes Launchpad = 6;
-  // Pool is the pool the token graduated to. Absent unless Kind is LaunchGraduated, and absent then too
-  // when the transaction's logs name no pool of the token.
+  // Pool is the pool the token graduated to, or was put into. Absent for LaunchStarted, and for the
+  // others when the transaction's logs name no pool of the token.
   LaunchPool Pool = 7;
 }
 
