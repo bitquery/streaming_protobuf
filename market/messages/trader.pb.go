@@ -22,8 +22,12 @@ const (
 )
 
 type Trader struct {
-	state         protoimpl.MessageState `protogen:"open.v1"`
-	Address       string                 `protobuf:"bytes,1,opt,name=Address,proto3" json:"Address,omitempty"`
+	state   protoimpl.MessageState `protogen:"open.v1"`
+	Address string                 `protobuf:"bytes,1,opt,name=Address,proto3" json:"Address,omitempty"`
+	// The one address whose balances the whole transaction changed by exactly one asset in and one
+	// asset out. It can equal Address. Empty when no address or more than one qualifies, and on a
+	// chain that does not resolve it.
+	Beneficiary   string `protobuf:"bytes,2,opt,name=Beneficiary,proto3" json:"Beneficiary,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -65,13 +69,21 @@ func (x *Trader) GetAddress() string {
 	return ""
 }
 
+func (x *Trader) GetBeneficiary() string {
+	if x != nil {
+		return x.Beneficiary
+	}
+	return ""
+}
+
 var File_market_trader_proto protoreflect.FileDescriptor
 
 const file_market_trader_proto_rawDesc = "" +
 	"\n" +
-	"\x13market/trader.proto\x12\x13marketdata_messages\"\"\n" +
+	"\x13market/trader.proto\x12\x13marketdata_messages\"D\n" +
 	"\x06Trader\x12\x18\n" +
-	"\aAddress\x18\x01 \x01(\tR\aAddressb\x06proto3"
+	"\aAddress\x18\x01 \x01(\tR\aAddress\x12 \n" +
+	"\vBeneficiary\x18\x02 \x01(\tR\vBeneficiaryb\x06proto3"
 
 var (
 	file_market_trader_proto_rawDescOnce sync.Once

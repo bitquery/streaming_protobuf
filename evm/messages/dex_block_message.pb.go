@@ -399,8 +399,12 @@ type DexTrade struct {
 	PoolId               []byte                 `protobuf:"bytes,14,opt,name=PoolId,proto3" json:"PoolId,omitempty"`
 	TransactionFee       *TransactionFee        `protobuf:"bytes,15,opt,name=TransactionFee,proto3" json:"TransactionFee,omitempty"`
 	TransactionFeeInUSD  float32                `protobuf:"fixed32,16,opt,name=TransactionFeeInUSD,proto3" json:"TransactionFeeInUSD,omitempty"`
-	unknownFields        protoimpl.UnknownFields
-	sizeCache            protoimpl.SizeCache
+	// The one address whose balances the whole transaction changed by exactly one asset in and one
+	// asset out. Transaction-wide: every trade of the transaction carries the same value. Empty when
+	// no address or more than one qualifies; never the signer as a substitute.
+	Beneficiary   []byte `protobuf:"bytes,17,opt,name=Beneficiary,proto3" json:"Beneficiary,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
 }
 
 func (x *DexTrade) Reset() {
@@ -545,6 +549,13 @@ func (x *DexTrade) GetTransactionFeeInUSD() float32 {
 	return 0
 }
 
+func (x *DexTrade) GetBeneficiary() []byte {
+	if x != nil {
+		return x.Beneficiary
+	}
+	return nil
+}
+
 type DexBlockMessage struct {
 	state         protoimpl.MessageState `protogen:"open.v1"`
 	Chain         *Chain                 `protobuf:"bytes,1,opt,name=Chain,proto3" json:"Chain,omitempty"`
@@ -652,7 +663,7 @@ const file_evm_dex_block_message_proto_rawDesc = "" +
 	"\x02Id\x18\x03 \x01(\fR\x02Id\x12\x14\n" +
 	"\x05Payer\x18\x04 \x01(\fR\x05Payer\x12\x1c\n" +
 	"\tRecipient\x18\x05 \x01(\fR\tRecipient\x12 \n" +
-	"\vAmountInUSD\x18\x06 \x01(\x02R\vAmountInUSD\"\xa9\x05\n" +
+	"\vAmountInUSD\x18\x06 \x01(\x02R\vAmountInUSD\"\xcb\x05\n" +
 	"\bDexTrade\x12*\n" +
 	"\x10TransactionIndex\x18\x01 \x01(\x04R\x10TransactionIndex\x12\x1c\n" +
 	"\tCallIndex\x18\x02 \x01(\x04R\tCallIndex\x12\x1a\n" +
@@ -670,7 +681,8 @@ const file_evm_dex_block_message_proto_rawDesc = "" +
 	"\x14TransactionSignature\x18\r \x01(\v2\x17.evm_messages.SignatureR\x14TransactionSignature\x12\x16\n" +
 	"\x06PoolId\x18\x0e \x01(\fR\x06PoolId\x12D\n" +
 	"\x0eTransactionFee\x18\x0f \x01(\v2\x1c.evm_messages.TransactionFeeR\x0eTransactionFee\x120\n" +
-	"\x13TransactionFeeInUSD\x18\x10 \x01(\x02R\x13TransactionFeeInUSD\"\xe8\x01\n" +
+	"\x13TransactionFeeInUSD\x18\x10 \x01(\x02R\x13TransactionFeeInUSD\x12 \n" +
+	"\vBeneficiary\x18\x11 \x01(\fR\vBeneficiary\"\xe8\x01\n" +
 	"\x0fDexBlockMessage\x12)\n" +
 	"\x05Chain\x18\x01 \x01(\v2\x13.evm_messages.ChainR\x05Chain\x121\n" +
 	"\x06Header\x18\x02 \x01(\v2\x19.evm_messages.BlockHeaderR\x06Header\x12.\n" +

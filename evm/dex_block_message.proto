@@ -72,6 +72,11 @@ message DexTrade {
   TransactionFee TransactionFee = 15;
 
   float TransactionFeeInUSD = 16;
+
+  // The one address whose balances the whole transaction changed by exactly one asset in and one
+  // asset out. Transaction-wide: every trade of the transaction carries the same value. Empty when
+  // no address or more than one qualifies; never the signer as a substitute.
+  bytes Beneficiary = 17;
 }
 
 message DexBlockMessage {
