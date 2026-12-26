@@ -4,4 +4,9 @@ package marketdata_messages;
 
 message Trader {
   string Address = 1;
+
+  // The one address whose balances the whole transaction changed by exactly one asset in and one
+  // asset out. It can equal Address. Empty when no address or more than one qualifies, and on a
+  // chain that does not resolve it.
+  string Beneficiary = 2;
 }
