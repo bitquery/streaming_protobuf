@@ -314,10 +314,11 @@ message Creation {
   string Factory = 5;
 }
 
-// Authorities is who may change a token. The first five fields are Solana's, each empty when there
-// is none; the others are the EVM networks', each empty when it is not known, as the EVM processor's
-// TokenAdmin (evm/token_admin.proto) gives them, addresses as 0x hex. Each network leaves the
-// other's empty.
+// Authorities is who may change a token. The first five fields and the three Solana states are
+// Solana's: an authority is empty when there is none and when it is not known, and its state tells
+// the two apart. The others are the EVM networks', each empty when it is not known, as the EVM
+// processor's TokenAdmin (evm/token_admin.proto) gives them, addresses as 0x hex. Each network
+// leaves the other's empty.
 message Authorities {
   // MintAuthority may mint new tokens.
   string MintAuthority = 1;
@@ -366,6 +367,14 @@ message Authorities {
   // someone holds: who may call it is Owner, Authority, the roles or the token's own state.
   string Powers = 22;
   string Functions = 23;
+  // MintAuthorityState, FreezeAuthorityState and UpdateAuthorityState say what the node knows of each
+  // Solana authority: set (an account holds it), none (no account holds it: it was never given or
+  // was given up), or empty when the node does not know, as of a mint created before it saw the chain
+  // and, for the update authority, of a mint that has no metadata yet. MetadataAccount and IsMutable
+  // are known when UpdateAuthorityState is not empty.
+  string MintAuthorityState = 24;
+  string FreezeAuthorityState = 25;
+  string UpdateAuthorityState = 26;
   // 10, 11, 19 and 20 were the same lists as repeated fields, which a token_meta column cannot hold.
   reserved 10, 11, 19, 20;
 }

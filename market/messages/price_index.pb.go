@@ -1886,10 +1886,11 @@ func (x *Creation) GetFactory() string {
 	return ""
 }
 
-// Authorities is who may change a token. The first five fields are Solana's, each empty when there
-// is none; the others are the EVM networks', each empty when it is not known, as the EVM processor's
-// TokenAdmin (evm/token_admin.proto) gives them, addresses as 0x hex. Each network leaves the
-// other's empty.
+// Authorities is who may change a token. The first five fields and the three Solana states are
+// Solana's: an authority is empty when there is none and when it is not known, and its state tells
+// the two apart. The others are the EVM networks', each empty when it is not known, as the EVM
+// processor's TokenAdmin (evm/token_admin.proto) gives them, addresses as 0x hex. Each network
+// leaves the other's empty.
 type Authorities struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
 	// MintAuthority may mint new tokens.
@@ -1937,10 +1938,18 @@ type Authorities struct {
 	// pause, blacklist, owner, roles, upgrade, authority. Functions is their signatures, such as
 	// mint(address,uint256), joined by " ", none holding a space. A function in the code is not a power
 	// someone holds: who may call it is Owner, Authority, the roles or the token's own state.
-	Powers        string `protobuf:"bytes,22,opt,name=Powers,proto3" json:"Powers,omitempty"`
-	Functions     string `protobuf:"bytes,23,opt,name=Functions,proto3" json:"Functions,omitempty"`
-	unknownFields protoimpl.UnknownFields
-	sizeCache     protoimpl.SizeCache
+	Powers    string `protobuf:"bytes,22,opt,name=Powers,proto3" json:"Powers,omitempty"`
+	Functions string `protobuf:"bytes,23,opt,name=Functions,proto3" json:"Functions,omitempty"`
+	// MintAuthorityState, FreezeAuthorityState and UpdateAuthorityState say what the node knows of each
+	// Solana authority: set (an account holds it), none (no account holds it: it was never given or
+	// was given up), or empty when the node does not know, as of a mint created before it saw the chain
+	// and, for the update authority, of a mint that has no metadata yet. MetadataAccount and IsMutable
+	// are known when UpdateAuthorityState is not empty.
+	MintAuthorityState   string `protobuf:"bytes,24,opt,name=MintAuthorityState,proto3" json:"MintAuthorityState,omitempty"`
+	FreezeAuthorityState string `protobuf:"bytes,25,opt,name=FreezeAuthorityState,proto3" json:"FreezeAuthorityState,omitempty"`
+	UpdateAuthorityState string `protobuf:"bytes,26,opt,name=UpdateAuthorityState,proto3" json:"UpdateAuthorityState,omitempty"`
+	unknownFields        protoimpl.UnknownFields
+	sizeCache            protoimpl.SizeCache
 }
 
 func (x *Authorities) Reset() {
@@ -2102,6 +2111,27 @@ func (x *Authorities) GetPowers() string {
 func (x *Authorities) GetFunctions() string {
 	if x != nil {
 		return x.Functions
+	}
+	return ""
+}
+
+func (x *Authorities) GetMintAuthorityState() string {
+	if x != nil {
+		return x.MintAuthorityState
+	}
+	return ""
+}
+
+func (x *Authorities) GetFreezeAuthorityState() string {
+	if x != nil {
+		return x.FreezeAuthorityState
+	}
+	return ""
+}
+
+func (x *Authorities) GetUpdateAuthorityState() string {
+	if x != nil {
+		return x.UpdateAuthorityState
 	}
 	return ""
 }
@@ -2591,7 +2621,7 @@ const file_market_price_index_proto_rawDesc = "" +
 	"\x05Block\x18\x02 \x01(\x04R\x05Block\x12 \n" +
 	"\vTransaction\x18\x03 \x01(\tR\vTransaction\x12\x1a\n" +
 	"\bDeployer\x18\x04 \x01(\tR\bDeployer\x12\x18\n" +
-	"\aFactory\x18\x05 \x01(\tR\aFactory\"\x95\x05\n" +
+	"\aFactory\x18\x05 \x01(\tR\aFactory\"\xad\x06\n" +
 	"\vAuthorities\x12$\n" +
 	"\rMintAuthority\x18\x01 \x01(\tR\rMintAuthority\x12(\n" +
 	"\x0fFreezeAuthority\x18\x02 \x01(\tR\x0fFreezeAuthority\x12(\n" +
@@ -2615,7 +2645,10 @@ const file_market_price_index_proto_rawDesc = "" +
 	"\bCodeHash\x18\x12 \x01(\tR\bCodeHash\x12\x14\n" +
 	"\x05Roles\x18\x15 \x01(\tR\x05Roles\x12\x16\n" +
 	"\x06Powers\x18\x16 \x01(\tR\x06Powers\x12\x1c\n" +
-	"\tFunctions\x18\x17 \x01(\tR\tFunctionsJ\x04\b\n" +
+	"\tFunctions\x18\x17 \x01(\tR\tFunctions\x12.\n" +
+	"\x12MintAuthorityState\x18\x18 \x01(\tR\x12MintAuthorityState\x122\n" +
+	"\x14FreezeAuthorityState\x18\x19 \x01(\tR\x14FreezeAuthorityState\x122\n" +
+	"\x14UpdateAuthorityState\x18\x1a \x01(\tR\x14UpdateAuthorityStateJ\x04\b\n" +
 	"\x10\vJ\x04\b\v\x10\fJ\x04\b\x13\x10\x14J\x04\b\x14\x10\x15\"\xf9\x01\n" +
 	"\tLaunchpad\x12\x12\n" +
 	"\x04Name\x18\x01 \x01(\tR\x04Name\x12\x18\n" +
