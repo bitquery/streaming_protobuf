@@ -96,10 +96,11 @@ func (TokenField) EnumDescriptor() ([]byte, []int) {
 }
 
 // TokenCreationBlockMessage is a slot's token facts as the processor reads them from the slot's
-// transactions: every mint initialized (InitializeMint, InitializeMint2) and every mint whose
-// authorities or metadata an instruction changed. Only successful transactions are read; a failed
-// one gives nothing. Each fact holds what the instructions of its own transaction say, never a
-// value the processor kept from an earlier one, so a later change cannot have made it stale.
+// transactions: every mint initialized (InitializeMint, InitializeMint2), every mint whose
+// authorities or metadata an instruction changed, and every mint closed. Only successful
+// transactions are read; a failed one gives nothing. Each fact holds what the instructions of its
+// own transaction say, never a value the processor kept from an earlier one, so a later change
+// cannot have made it stale.
 // A slot can come in several messages, each with the header and the facts of some of the slot's
 // transactions; every message is published, with no fact when its transactions gave none, as the
 // slot's other parsed streams are. Facts are in the slot's order, by TransactionIndex.
@@ -277,7 +278,7 @@ func (x *TokenCreation) GetCaller() []byte {
 	return nil
 }
 
-// TokenChange is a mint that a transaction changed without creating it. It is keyed by
+// TokenChange is a mint that a transaction changed without creating it, or closed. It is keyed by
 // (Signature, Currency.MintAddress).
 type TokenChange struct {
 	state            protoimpl.MessageState `protogen:"open.v1"`
@@ -294,7 +295,12 @@ type TokenChange struct {
 	Currency *Currency `protobuf:"bytes,5,opt,name=Currency,proto3" json:"Currency,omitempty"`
 	// Changed is the fields the transaction set, in TokenField order, whether or not the value
 	// differs from the one before.
-	Changed       []TokenField `protobuf:"varint,6,rep,packed,name=Changed,proto3,enum=solana_messages.TokenField" json:"Changed,omitempty"`
+	Changed []TokenField `protobuf:"varint,6,rep,packed,name=Changed,proto3,enum=solana_messages.TokenField" json:"Changed,omitempty"`
+	// Closed says the transaction closed the mint (Token-2022 CloseAccount of a mint with a close
+	// authority): the account is gone, with its authorities, its supply, which was zero, and the
+	// metadata it held. Changed is then empty: what the transaction set before closing the mint went
+	// with it. A mint created again at the same address comes as a TokenCreation.
+	Closed        bool `protobuf:"varint,7,opt,name=Closed,proto3" json:"Closed,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -371,6 +377,13 @@ func (x *TokenChange) GetChanged() []TokenField {
 	return nil
 }
 
+func (x *TokenChange) GetClosed() bool {
+	if x != nil {
+		return x.Closed
+	}
+	return false
+}
+
 var File_solana_token_creation_block_message_proto protoreflect.FileDescriptor
 
 const file_solana_token_creation_block_message_proto_rawDesc = "" +
@@ -387,14 +400,15 @@ const file_solana_token_creation_block_message_proto_rawDesc = "" +
 	"\x10InstructionIndex\x18\x04 \x01(\rR\x10InstructionIndex\x12\x18\n" +
 	"\aFactory\x18\x05 \x01(\fR\aFactory\x125\n" +
 	"\bCurrency\x18\x06 \x01(\v2\x19.solana_messages.CurrencyR\bCurrency\x12\x16\n" +
-	"\x06Caller\x18\a \x01(\fR\x06Caller\"\x8d\x02\n" +
+	"\x06Caller\x18\a \x01(\fR\x06Caller\"\xa5\x02\n" +
 	"\vTokenChange\x12*\n" +
 	"\x10TransactionIndex\x18\x01 \x01(\rR\x10TransactionIndex\x12\x1c\n" +
 	"\tSignature\x18\x02 \x01(\fR\tSignature\x12\x1a\n" +
 	"\bFeePayer\x18\x03 \x01(\fR\bFeePayer\x12*\n" +
 	"\x10InstructionIndex\x18\x04 \x01(\rR\x10InstructionIndex\x125\n" +
 	"\bCurrency\x18\x05 \x01(\v2\x19.solana_messages.CurrencyR\bCurrency\x125\n" +
-	"\aChanged\x18\x06 \x03(\x0e2\x1b.solana_messages.TokenFieldR\aChanged*\xf3\x01\n" +
+	"\aChanged\x18\x06 \x03(\x0e2\x1b.solana_messages.TokenFieldR\aChanged\x12\x16\n" +
+	"\x06Closed\x18\a \x01(\bR\x06Closed*\xf3\x01\n" +
 	"\n" +
 	"TokenField\x12\x15\n" +
 	"\x11TokenFieldUnknown\x10\x00\x12\x12\n" +

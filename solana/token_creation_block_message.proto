@@ -5,10 +5,11 @@ import "solana/block_message.proto";
 import "solana/token_block_message.proto";
 
 // TokenCreationBlockMessage is a slot's token facts as the processor reads them from the slot's
-// transactions: every mint initialized (InitializeMint, InitializeMint2) and every mint whose
-// authorities or metadata an instruction changed. Only successful transactions are read; a failed
-// one gives nothing. Each fact holds what the instructions of its own transaction say, never a
-// value the processor kept from an earlier one, so a later change cannot have made it stale.
+// transactions: every mint initialized (InitializeMint, InitializeMint2), every mint whose
+// authorities or metadata an instruction changed, and every mint closed. Only successful
+// transactions are read; a failed one gives nothing. Each fact holds what the instructions of its
+// own transaction say, never a value the processor kept from an earlier one, so a later change
+// cannot have made it stale.
 // A slot can come in several messages, each with the header and the facts of some of the slot's
 // transactions; every message is published, with no fact when its transactions gave none, as the
 // slot's other parsed streams are. Facts are in the slot's order, by TransactionIndex.
@@ -50,7 +51,7 @@ message TokenCreation {
   bytes Caller = 7;
 }
 
-// TokenChange is a mint that a transaction changed without creating it. It is keyed by
+// TokenChange is a mint that a transaction changed without creating it, or closed. It is keyed by
 // (Signature, Currency.MintAddress).
 message TokenChange {
   uint32 TransactionIndex = 1;
@@ -67,6 +68,11 @@ message TokenChange {
   // Changed is the fields the transaction set, in TokenField order, whether or not the value
   // differs from the one before.
   repeated TokenField Changed = 6;
+  // Closed says the transaction closed the mint (Token-2022 CloseAccount of a mint with a close
+  // authority): the account is gone, with its authorities, its supply, which was zero, and the
+  // metadata it held. Changed is then empty: what the transaction set before closing the mint went
+  // with it. A mint created again at the same address comes as a TokenCreation.
+  bool Closed = 7;
 }
 
 // TokenField is a field of Currency that a TokenChange sets. The sources: SetAuthority of the

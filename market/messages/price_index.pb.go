@@ -1942,9 +1942,10 @@ type Authorities struct {
 	Functions string `protobuf:"bytes,23,opt,name=Functions,proto3" json:"Functions,omitempty"`
 	// MintAuthorityState, FreezeAuthorityState and UpdateAuthorityState say what the node knows of each
 	// Solana authority: set (an account holds it), none (no account holds it: it was never given or
-	// was given up), or empty when the node does not know, as of a mint created before it saw the chain
-	// and, for the update authority, of a mint that has no metadata yet. MetadataAccount and IsMutable
-	// are known when UpdateAuthorityState is not empty.
+	// was given up), closed (the mint was closed and is no account any more: all three say so, and no
+	// authority, metadata account or mutable flag is given), or empty when the node does not know, as
+	// of a mint created before it saw the chain and, for the update authority, of a mint that has no
+	// metadata yet. MetadataAccount and IsMutable are known when UpdateAuthorityState is not empty.
 	MintAuthorityState   string `protobuf:"bytes,24,opt,name=MintAuthorityState,proto3" json:"MintAuthorityState,omitempty"`
 	FreezeAuthorityState string `protobuf:"bytes,25,opt,name=FreezeAuthorityState,proto3" json:"FreezeAuthorityState,omitempty"`
 	UpdateAuthorityState string `protobuf:"bytes,26,opt,name=UpdateAuthorityState,proto3" json:"UpdateAuthorityState,omitempty"`
