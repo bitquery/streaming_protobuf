@@ -297,6 +297,42 @@ message TokenMetaUpdate {
   // RawTotalSupply is the on-chain total supply in the token's smallest unit, as decimal digits, with
   // no multiplier applied. Empty when it is not known.
   string RawTotalSupply = 15;
+  // Extensions is the Token-2022 extensions of a Solana mint. Absent when the node does not know
+  // them, and on a token of another network.
+  Extensions Extensions = 16;
+}
+
+// Extensions is the extensions of a Solana mint: rules of the Token-2022 program that the token
+// program itself enforces on the token. A mint has those it was created with and gets none later.
+// It is absent when the node does not know them, as of a Token-2022 mint created before it saw the
+// chain, and on a token of another network.
+message Extensions {
+  // List is the mint's extensions, sorted, each once, joined by ",": transfer_fee,
+  // mint_close_authority, confidential_transfer, default_account_state, non_transferable,
+  // interest_bearing, permanent_delegate, transfer_hook, confidential_transfer_fee,
+  // metadata_pointer, group_pointer, group_member_pointer, confidential_mint_burn,
+  // scaled_ui_amount, pausable, permissioned_burn. The metadata a mint holds itself is not in it.
+  // An extension the node's build had no name for is in it as unknown. It is none when the mint has
+  // none, as every mint of the first token program, and closed for a closed mint, which is no
+  // account any more and has none of the values below.
+  string List = 1;
+  // TransferFeeBasisPoints is the share of every transfer the token program withholds, in
+  // hundredths of a percent, and TransferFeeMaximum the most it withholds of one transfer, in the
+  // token's smallest unit as decimal digits, 18446744073709551615 for no limit. Both are as last
+  // set: a fee set after the creation takes effect two epochs after its transaction.
+  // TransferFeeMaximum is empty when List has no transfer_fee.
+  uint32 TransferFeeBasisPoints = 2;
+  string TransferFeeMaximum = 3;
+  // PermanentDelegate may transfer or burn any holder's tokens. Empty when List has no
+  // permanent_delegate, or the delegate was given up.
+  string PermanentDelegate = 4;
+  // TransferHookProgram is the program the token program calls on every transfer. Empty when List
+  // has no transfer_hook, or the hook has no program.
+  string TransferHookProgram = 5;
+  // DefaultAccountState is frozen when a new holder's account cannot move the token until the
+  // freeze authority thaws it, and initialized when it can; empty when List has no
+  // default_account_state.
+  string DefaultAccountState = 6;
 }
 
 // Creation is where and when a token was created.

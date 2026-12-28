@@ -26,25 +26,31 @@ from solana import block_message_pb2 as solana_dot_block__message__pb2
 from solana import token_block_message_pb2 as solana_dot_token__block__message__pb2
 
 
-DESCRIPTOR = _descriptor_pool.Default().AddSerializedFile(b'\n)solana/token_creation_block_message.proto\x12\x0fsolana_messages\x1a\x1asolana/block_message.proto\x1a solana/token_block_message.proto\"\xdb\x01\n\x19TokenCreationBlockMessage\x12,\n\x06Header\x18\x01 \x01(\x0b\x32\x1c.solana_messages.BlockHeader\x12\x31\n\tCreations\x18\x02 \x03(\x0b\x32\x1e.solana_messages.TokenCreation\x12-\n\x07\x43hanges\x18\x03 \x03(\x0b\x32\x1c.solana_messages.TokenChange\x12.\n\x08Launches\x18\x04 \x03(\x0b\x32\x1c.solana_messages.TokenLaunch\"\xb6\x01\n\rTokenCreation\x12\x18\n\x10TransactionIndex\x18\x01 \x01(\r\x12\x11\n\tSignature\x18\x02 \x01(\x0c\x12\x10\n\x08\x46\x65\x65Payer\x18\x03 \x01(\x0c\x12\x18\n\x10InstructionIndex\x18\x04 \x01(\r\x12\x0f\n\x07\x46\x61\x63tory\x18\x05 \x01(\x0c\x12+\n\x08\x43urrency\x18\x06 \x01(\x0b\x32\x19.solana_messages.Currency\x12\x0e\n\x06\x43\x61ller\x18\x07 \x01(\x0c\"\xd1\x01\n\x0bTokenChange\x12\x18\n\x10TransactionIndex\x18\x01 \x01(\r\x12\x11\n\tSignature\x18\x02 \x01(\x0c\x12\x10\n\x08\x46\x65\x65Payer\x18\x03 \x01(\x0c\x12\x18\n\x10InstructionIndex\x18\x04 \x01(\r\x12+\n\x08\x43urrency\x18\x05 \x01(\x0b\x32\x19.solana_messages.Currency\x12,\n\x07\x43hanged\x18\x06 \x03(\x0e\x32\x1b.solana_messages.TokenField\x12\x0e\n\x06\x43losed\x18\x07 \x01(\x08\"\x92\x02\n\x0bTokenLaunch\x12\x18\n\x10TransactionIndex\x18\x01 \x01(\r\x12\x11\n\tSignature\x18\x02 \x01(\x0c\x12\x10\n\x08\x46\x65\x65Payer\x18\x03 \x01(\x0c\x12\x18\n\x10InstructionIndex\x18\x04 \x01(\r\x12)\n\x04Kind\x18\x05 \x01(\x0e\x32\x1b.solana_messages.LaunchKind\x12+\n\x08\x43urrency\x18\x06 \x01(\x0b\x32\x19.solana_messages.Currency\x12\x14\n\x0cProtocolName\x18\x07 \x01(\t\x12\x11\n\tLaunchpad\x18\x08 \x01(\x0c\x12)\n\x04Pool\x18\t \x01(\x0b\x32\x1b.solana_messages.LaunchPool\"K\n\nLaunchPool\x12\x0f\n\x07\x41\x64\x64ress\x18\x01 \x01(\x0c\x12\x16\n\x0eProgramAddress\x18\x02 \x01(\x0c\x12\x14\n\x0cProtocolName\x18\x03 \x01(\t*\xf3\x01\n\nTokenField\x12\x15\n\x11TokenFieldUnknown\x10\x00\x12\x12\n\x0eTokenFieldName\x10\x01\x12\x14\n\x10TokenFieldSymbol\x10\x02\x12\x11\n\rTokenFieldUri\x10\x03\x12\x1b\n\x17TokenFieldMintAuthority\x10\x04\x12\x1d\n\x19TokenFieldFreezeAuthority\x10\x05\x12\x1d\n\x19TokenFieldUpdateAuthority\x10\x06\x12\x1d\n\x19TokenFieldMetadataAddress\x10\x07\x12\x17\n\x13TokenFieldIsMutable\x10\x08*G\n\nLaunchKind\x12\x11\n\rLaunchUnknown\x10\x00\x12\x11\n\rLaunchStarted\x10\x01\x12\x13\n\x0fLaunchGraduated\x10\x02\x62\x06proto3')
+DESCRIPTOR = _descriptor_pool.Default().AddSerializedFile(b'\n)solana/token_creation_block_message.proto\x12\x0fsolana_messages\x1a\x1asolana/block_message.proto\x1a solana/token_block_message.proto\"\xdb\x01\n\x19TokenCreationBlockMessage\x12,\n\x06Header\x18\x01 \x01(\x0b\x32\x1c.solana_messages.BlockHeader\x12\x31\n\tCreations\x18\x02 \x03(\x0b\x32\x1e.solana_messages.TokenCreation\x12-\n\x07\x43hanges\x18\x03 \x03(\x0b\x32\x1c.solana_messages.TokenChange\x12.\n\x08Launches\x18\x04 \x03(\x0b\x32\x1c.solana_messages.TokenLaunch\"\xec\x01\n\rTokenCreation\x12\x18\n\x10TransactionIndex\x18\x01 \x01(\r\x12\x11\n\tSignature\x18\x02 \x01(\x0c\x12\x10\n\x08\x46\x65\x65Payer\x18\x03 \x01(\x0c\x12\x18\n\x10InstructionIndex\x18\x04 \x01(\r\x12\x0f\n\x07\x46\x61\x63tory\x18\x05 \x01(\x0c\x12+\n\x08\x43urrency\x18\x06 \x01(\x0b\x32\x19.solana_messages.Currency\x12\x0e\n\x06\x43\x61ller\x18\x07 \x01(\x0c\x12\x34\n\nExtensions\x18\x08 \x01(\x0b\x32 .solana_messages.TokenExtensions\"\x87\x02\n\x0bTokenChange\x12\x18\n\x10TransactionIndex\x18\x01 \x01(\r\x12\x11\n\tSignature\x18\x02 \x01(\x0c\x12\x10\n\x08\x46\x65\x65Payer\x18\x03 \x01(\x0c\x12\x18\n\x10InstructionIndex\x18\x04 \x01(\r\x12+\n\x08\x43urrency\x18\x05 \x01(\x0b\x32\x19.solana_messages.Currency\x12,\n\x07\x43hanged\x18\x06 \x03(\x0e\x32\x1b.solana_messages.TokenField\x12\x0e\n\x06\x43losed\x18\x07 \x01(\x08\x12\x34\n\nExtensions\x18\x08 \x01(\x0b\x32 .solana_messages.TokenExtensions\"\xf5\x01\n\x0fTokenExtensions\x12.\n\x05Kinds\x18\x01 \x03(\x0e\x32\x1f.solana_messages.TokenExtension\x12\x36\n\x0bTransferFee\x18\x02 \x01(\x0b\x32!.solana_messages.TokenTransferFee\x12\x19\n\x11PermanentDelegate\x18\x03 \x01(\x0c\x12\x1b\n\x13TransferHookProgram\x18\x04 \x01(\x0c\x12\x15\n\rDefaultFrozen\x18\x05 \x01(\x08\x12+\n\x06Values\x18\x06 \x03(\x0e\x32\x1b.solana_messages.TokenField\"8\n\x10TokenTransferFee\x12\x13\n\x0b\x42\x61sisPoints\x18\x01 \x01(\r\x12\x0f\n\x07Maximum\x18\x02 \x01(\x04\"\x92\x02\n\x0bTokenLaunch\x12\x18\n\x10TransactionIndex\x18\x01 \x01(\r\x12\x11\n\tSignature\x18\x02 \x01(\x0c\x12\x10\n\x08\x46\x65\x65Payer\x18\x03 \x01(\x0c\x12\x18\n\x10InstructionIndex\x18\x04 \x01(\r\x12)\n\x04Kind\x18\x05 \x01(\x0e\x32\x1b.solana_messages.LaunchKind\x12+\n\x08\x43urrency\x18\x06 \x01(\x0b\x32\x19.solana_messages.Currency\x12\x14\n\x0cProtocolName\x18\x07 \x01(\t\x12\x11\n\tLaunchpad\x18\x08 \x01(\x0c\x12)\n\x04Pool\x18\t \x01(\x0b\x32\x1b.solana_messages.LaunchPool\"K\n\nLaunchPool\x12\x0f\n\x07\x41\x64\x64ress\x18\x01 \x01(\x0c\x12\x16\n\x0eProgramAddress\x18\x02 \x01(\x0c\x12\x14\n\x0cProtocolName\x18\x03 \x01(\t*\xe8\x04\n\x0eTokenExtension\x12\x19\n\x15TokenExtensionUnknown\x10\x00\x12\x1d\n\x19TokenExtensionTransferFee\x10\x01\x12$\n TokenExtensionMintCloseAuthority\x10\x02\x12&\n\"TokenExtensionConfidentialTransfer\x10\x03\x12%\n!TokenExtensionDefaultAccountState\x10\x04\x12!\n\x1dTokenExtensionNonTransferable\x10\x05\x12!\n\x1dTokenExtensionInterestBearing\x10\x06\x12#\n\x1fTokenExtensionPermanentDelegate\x10\x07\x12\x1e\n\x1aTokenExtensionTransferHook\x10\x08\x12)\n%TokenExtensionConfidentialTransferFee\x10\t\x12!\n\x1dTokenExtensionMetadataPointer\x10\n\x12\x1e\n\x1aTokenExtensionGroupPointer\x10\x0b\x12$\n TokenExtensionGroupMemberPointer\x10\x0c\x12&\n\"TokenExtensionConfidentialMintBurn\x10\r\x12 \n\x1cTokenExtensionScaledUiAmount\x10\x0e\x12\x1a\n\x16TokenExtensionPausable\x10\x0f\x12\"\n\x1eTokenExtensionPermissionedBurn\x10\x10*\x8f\x03\n\nTokenField\x12\x15\n\x11TokenFieldUnknown\x10\x00\x12\x12\n\x0eTokenFieldName\x10\x01\x12\x14\n\x10TokenFieldSymbol\x10\x02\x12\x11\n\rTokenFieldUri\x10\x03\x12\x1b\n\x17TokenFieldMintAuthority\x10\x04\x12\x1d\n\x19TokenFieldFreezeAuthority\x10\x05\x12\x1d\n\x19TokenFieldUpdateAuthority\x10\x06\x12\x1d\n\x19TokenFieldMetadataAddress\x10\x07\x12\x17\n\x13TokenFieldIsMutable\x10\x08\x12\x18\n\x14TokenFieldExtensions\x10\t\x12\x19\n\x15TokenFieldTransferFee\x10\n\x12\x1f\n\x1bTokenFieldPermanentDelegate\x10\x0b\x12!\n\x1dTokenFieldTransferHookProgram\x10\x0c\x12!\n\x1dTokenFieldDefaultAccountState\x10\r*G\n\nLaunchKind\x12\x11\n\rLaunchUnknown\x10\x00\x12\x11\n\rLaunchStarted\x10\x01\x12\x13\n\x0fLaunchGraduated\x10\x02\x62\x06proto3')
 
 _globals = globals()
 _builder.BuildMessageAndEnumDescriptors(DESCRIPTOR, _globals)
 _builder.BuildTopDescriptorsAndMessages(DESCRIPTOR, 'solana.token_creation_block_message_pb2', _globals)
 if not _descriptor._USE_C_DESCRIPTORS:
   DESCRIPTOR._loaded_options = None
-  _globals['_TOKENFIELD']._serialized_start=1098
-  _globals['_TOKENFIELD']._serialized_end=1341
-  _globals['_LAUNCHKIND']._serialized_start=1343
-  _globals['_LAUNCHKIND']._serialized_end=1414
+  _globals['_TOKENEXTENSION']._serialized_start=1512
+  _globals['_TOKENEXTENSION']._serialized_end=2128
+  _globals['_TOKENFIELD']._serialized_start=2131
+  _globals['_TOKENFIELD']._serialized_end=2530
+  _globals['_LAUNCHKIND']._serialized_start=2532
+  _globals['_LAUNCHKIND']._serialized_end=2603
   _globals['_TOKENCREATIONBLOCKMESSAGE']._serialized_start=125
   _globals['_TOKENCREATIONBLOCKMESSAGE']._serialized_end=344
   _globals['_TOKENCREATION']._serialized_start=347
-  _globals['_TOKENCREATION']._serialized_end=529
-  _globals['_TOKENCHANGE']._serialized_start=532
-  _globals['_TOKENCHANGE']._serialized_end=741
-  _globals['_TOKENLAUNCH']._serialized_start=744
-  _globals['_TOKENLAUNCH']._serialized_end=1018
-  _globals['_LAUNCHPOOL']._serialized_start=1020
-  _globals['_LAUNCHPOOL']._serialized_end=1095
+  _globals['_TOKENCREATION']._serialized_end=583
+  _globals['_TOKENCHANGE']._serialized_start=586
+  _globals['_TOKENCHANGE']._serialized_end=849
+  _globals['_TOKENEXTENSIONS']._serialized_start=852
+  _globals['_TOKENEXTENSIONS']._serialized_end=1097
+  _globals['_TOKENTRANSFERFEE']._serialized_start=1099
+  _globals['_TOKENTRANSFERFEE']._serialized_end=1155
+  _globals['_TOKENLAUNCH']._serialized_start=1158
+  _globals['_TOKENLAUNCH']._serialized_end=1432
+  _globals['_LAUNCHPOOL']._serialized_start=1434
+  _globals['_LAUNCHPOOL']._serialized_end=1509
 # @@protoc_insertion_point(module_scope)

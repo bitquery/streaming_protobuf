@@ -52,6 +52,11 @@ message TokenCreation {
   // or a launchpad migrating into a pool program. Empty when the transaction called the token
   // program itself.
   bytes Caller = 7;
+  // Extensions is the Token-2022 extensions the transaction initialized on the mint, and the
+  // values it set. Present on every creation of a Token-2022 mint, with no kind when the
+  // transaction initialized none: a consumer tells a mint created with no extension from a creation
+  // whose producer did not read them. Absent on a mint of the first token program, which has none.
+  TokenExtensions Extensions = 8;
 }
 
 // TokenChange is a mint that a transaction changed without creating it, or closed. It is keyed by
@@ -73,9 +78,79 @@ message TokenChange {
   repeated TokenField Changed = 6;
   // Closed says the transaction closed the mint (Token-2022 CloseAccount of a mint with a close
   // authority): the account is gone, with its authorities, its supply, which was zero, and the
-  // metadata it held. Changed is then empty: what the transaction set before closing the mint went
-  // with it. A mint created again at the same address comes as a TokenCreation.
+  // metadata it held. What the transaction set before closing the mint went with it, and Changed
+  // names none of it; it names TokenFieldExtensions alone when the transaction went on to initialize
+  // extensions on the closed address. A mint created again at the same address comes as a
+  // TokenCreation.
   bool Closed = 7;
+  // Extensions is set when Changed names an extension field. With TokenFieldExtensions it holds all
+  // the transaction initialized on a mint it did not initialize itself; with any of the others, the
+  // value Changed names, as the transaction left it. Its Values says which values it holds.
+  TokenExtensions Extensions = 8;
+}
+
+// TokenExtension is an extension of a Token-2022 mint that an instruction of the token program
+// initializes before the mint. The metadata a mint holds itself is no extension here, Currency
+// carries it; nor is the group or the membership it holds.
+enum TokenExtension {
+  TokenExtensionUnknown = 0;
+  // A fee the token program withholds from every transfer.
+  TokenExtensionTransferFee = 1;
+  // An authority that may close the mint once its supply is zero.
+  TokenExtensionMintCloseAuthority = 2;
+  TokenExtensionConfidentialTransfer = 3;
+  // The state a new token account of the mint starts in.
+  TokenExtensionDefaultAccountState = 4;
+  // A holder cannot transfer the token.
+  TokenExtensionNonTransferable = 5;
+  TokenExtensionInterestBearing = 6;
+  // A delegate that may transfer or burn any holder's tokens.
+  TokenExtensionPermanentDelegate = 7;
+  // A program the token program calls on every transfer.
+  TokenExtensionTransferHook = 8;
+  TokenExtensionConfidentialTransferFee = 9;
+  TokenExtensionMetadataPointer = 10;
+  TokenExtensionGroupPointer = 11;
+  TokenExtensionGroupMemberPointer = 12;
+  TokenExtensionConfidentialMintBurn = 13;
+  // The amount shown to a user is the raw amount times a multiplier.
+  TokenExtensionScaledUiAmount = 14;
+  // An authority that may pause every transfer, mint and burn.
+  TokenExtensionPausable = 15;
+  TokenExtensionPermissionedBurn = 16;
+}
+
+// TokenExtensions is what a transaction's instructions initialized or set of a Token-2022 mint's
+// extensions.
+message TokenExtensions {
+  // Kinds is the extensions the transaction initialized, ascending, each once.
+  repeated TokenExtension Kinds = 1;
+  // TransferFee is the fee the transaction set: the one TokenExtensionTransferFee was initialized
+  // with, or the one SetTransferFee gave.
+  TokenTransferFee TransferFee = 2;
+  // PermanentDelegate is the delegate TokenExtensionPermanentDelegate was initialized with.
+  bytes PermanentDelegate = 3;
+  // TransferHookProgram is the program TokenExtensionTransferHook was initialized with; empty when
+  // it was initialized with none.
+  bytes TransferHookProgram = 4;
+  // DefaultFrozen says TokenExtensionDefaultAccountState was initialized as frozen: a new token
+  // account of the mint cannot move the token until the freeze authority thaws it.
+  bool DefaultFrozen = 5;
+  // Values names the values above that the transaction set, by initializing their extension or
+  // after: TokenFieldTransferFee, TokenFieldPermanentDelegate, TokenFieldTransferHookProgram and
+  // TokenFieldDefaultAccountState, ascending, each once. A value it names stands as the transaction
+  // left it, an empty one included: a delegate given up, a hook with no program, accounts not
+  // frozen. A value it does not name was not touched, and its field says nothing.
+  repeated TokenField Values = 6;
+}
+
+// TokenTransferFee is a transfer fee as an instruction set it. BasisPoints is the share of every
+// transfer the token program withholds, in hundredths of a percent, and Maximum the most it
+// withholds of one transfer, in the mint's smallest unit. A fee SetTransferFee gave takes effect
+// two epochs after its transaction; the one the extension starts with, at once.
+message TokenTransferFee {
+  uint32 BasisPoints = 1;
+  uint64 Maximum = 2;
 }
 
 // TokenField is a field of Currency that a TokenChange sets. The sources: SetAuthority of the
@@ -95,6 +170,18 @@ enum TokenField {
   TokenFieldUpdateAuthority = 6;
   TokenFieldMetadataAddress = 7;
   TokenFieldIsMutable = 8;
+  // The fields below are of TokenChange.Extensions, not of Currency.
+  // Extensions the transaction initialized on a mint it did not initialize: Kinds and what each
+  // was initialized with.
+  TokenFieldExtensions = 9;
+  // TransferFee, as SetTransferFee gave it.
+  TokenFieldTransferFee = 10;
+  // PermanentDelegate, as SetAuthority gave it; empty when the delegate was given up.
+  TokenFieldPermanentDelegate = 11;
+  // TransferHookProgram, as the transfer hook's update gave it; empty when it was removed.
+  TokenFieldTransferHookProgram = 12;
+  // DefaultFrozen, as the default account state's update gave it.
+  TokenFieldDefaultAccountState = 13;
 }
 
 // LaunchKind is what a launchpad did with a token.

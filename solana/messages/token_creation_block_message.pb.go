@@ -21,6 +21,108 @@ const (
 	_ = protoimpl.EnforceVersion(protoimpl.MaxVersion - 20)
 )
 
+// TokenExtension is an extension of a Token-2022 mint that an instruction of the token program
+// initializes before the mint. The metadata a mint holds itself is no extension here, Currency
+// carries it; nor is the group or the membership it holds.
+type TokenExtension int32
+
+const (
+	TokenExtension_TokenExtensionUnknown TokenExtension = 0
+	// A fee the token program withholds from every transfer.
+	TokenExtension_TokenExtensionTransferFee TokenExtension = 1
+	// An authority that may close the mint once its supply is zero.
+	TokenExtension_TokenExtensionMintCloseAuthority   TokenExtension = 2
+	TokenExtension_TokenExtensionConfidentialTransfer TokenExtension = 3
+	// The state a new token account of the mint starts in.
+	TokenExtension_TokenExtensionDefaultAccountState TokenExtension = 4
+	// A holder cannot transfer the token.
+	TokenExtension_TokenExtensionNonTransferable TokenExtension = 5
+	TokenExtension_TokenExtensionInterestBearing TokenExtension = 6
+	// A delegate that may transfer or burn any holder's tokens.
+	TokenExtension_TokenExtensionPermanentDelegate TokenExtension = 7
+	// A program the token program calls on every transfer.
+	TokenExtension_TokenExtensionTransferHook            TokenExtension = 8
+	TokenExtension_TokenExtensionConfidentialTransferFee TokenExtension = 9
+	TokenExtension_TokenExtensionMetadataPointer         TokenExtension = 10
+	TokenExtension_TokenExtensionGroupPointer            TokenExtension = 11
+	TokenExtension_TokenExtensionGroupMemberPointer      TokenExtension = 12
+	TokenExtension_TokenExtensionConfidentialMintBurn    TokenExtension = 13
+	// The amount shown to a user is the raw amount times a multiplier.
+	TokenExtension_TokenExtensionScaledUiAmount TokenExtension = 14
+	// An authority that may pause every transfer, mint and burn.
+	TokenExtension_TokenExtensionPausable         TokenExtension = 15
+	TokenExtension_TokenExtensionPermissionedBurn TokenExtension = 16
+)
+
+// Enum value maps for TokenExtension.
+var (
+	TokenExtension_name = map[int32]string{
+		0:  "TokenExtensionUnknown",
+		1:  "TokenExtensionTransferFee",
+		2:  "TokenExtensionMintCloseAuthority",
+		3:  "TokenExtensionConfidentialTransfer",
+		4:  "TokenExtensionDefaultAccountState",
+		5:  "TokenExtensionNonTransferable",
+		6:  "TokenExtensionInterestBearing",
+		7:  "TokenExtensionPermanentDelegate",
+		8:  "TokenExtensionTransferHook",
+		9:  "TokenExtensionConfidentialTransferFee",
+		10: "TokenExtensionMetadataPointer",
+		11: "TokenExtensionGroupPointer",
+		12: "TokenExtensionGroupMemberPointer",
+		13: "TokenExtensionConfidentialMintBurn",
+		14: "TokenExtensionScaledUiAmount",
+		15: "TokenExtensionPausable",
+		16: "TokenExtensionPermissionedBurn",
+	}
+	TokenExtension_value = map[string]int32{
+		"TokenExtensionUnknown":                 0,
+		"TokenExtensionTransferFee":             1,
+		"TokenExtensionMintCloseAuthority":      2,
+		"TokenExtensionConfidentialTransfer":    3,
+		"TokenExtensionDefaultAccountState":     4,
+		"TokenExtensionNonTransferable":         5,
+		"TokenExtensionInterestBearing":         6,
+		"TokenExtensionPermanentDelegate":       7,
+		"TokenExtensionTransferHook":            8,
+		"TokenExtensionConfidentialTransferFee": 9,
+		"TokenExtensionMetadataPointer":         10,
+		"TokenExtensionGroupPointer":            11,
+		"TokenExtensionGroupMemberPointer":      12,
+		"TokenExtensionConfidentialMintBurn":    13,
+		"TokenExtensionScaledUiAmount":          14,
+		"TokenExtensionPausable":                15,
+		"TokenExtensionPermissionedBurn":        16,
+	}
+)
+
+func (x TokenExtension) Enum() *TokenExtension {
+	p := new(TokenExtension)
+	*p = x
+	return p
+}
+
+func (x TokenExtension) String() string {
+	return protoimpl.X.EnumStringOf(x.Descriptor(), protoreflect.EnumNumber(x))
+}
+
+func (TokenExtension) Descriptor() protoreflect.EnumDescriptor {
+	return file_solana_token_creation_block_message_proto_enumTypes[0].Descriptor()
+}
+
+func (TokenExtension) Type() protoreflect.EnumType {
+	return &file_solana_token_creation_block_message_proto_enumTypes[0]
+}
+
+func (x TokenExtension) Number() protoreflect.EnumNumber {
+	return protoreflect.EnumNumber(x)
+}
+
+// Deprecated: Use TokenExtension.Descriptor instead.
+func (TokenExtension) EnumDescriptor() ([]byte, []int) {
+	return file_solana_token_creation_block_message_proto_rawDescGZIP(), []int{0}
+}
+
 // TokenField is a field of Currency that a TokenChange sets. The sources: SetAuthority of the
 // mint (MintAuthority, FreezeAuthority); Metaplex UpdateMetadataAccountV2 and Update (Name,
 // Symbol, Uri together, UpdateAuthority, IsMutable), and a Metaplex metadata account created
@@ -40,31 +142,53 @@ const (
 	TokenField_TokenFieldUpdateAuthority TokenField = 6
 	TokenField_TokenFieldMetadataAddress TokenField = 7
 	TokenField_TokenFieldIsMutable       TokenField = 8
+	// The fields below are of TokenChange.Extensions, not of Currency.
+	// Extensions the transaction initialized on a mint it did not initialize: Kinds and what each
+	// was initialized with.
+	TokenField_TokenFieldExtensions TokenField = 9
+	// TransferFee, as SetTransferFee gave it.
+	TokenField_TokenFieldTransferFee TokenField = 10
+	// PermanentDelegate, as SetAuthority gave it; empty when the delegate was given up.
+	TokenField_TokenFieldPermanentDelegate TokenField = 11
+	// TransferHookProgram, as the transfer hook's update gave it; empty when it was removed.
+	TokenField_TokenFieldTransferHookProgram TokenField = 12
+	// DefaultFrozen, as the default account state's update gave it.
+	TokenField_TokenFieldDefaultAccountState TokenField = 13
 )
 
 // Enum value maps for TokenField.
 var (
 	TokenField_name = map[int32]string{
-		0: "TokenFieldUnknown",
-		1: "TokenFieldName",
-		2: "TokenFieldSymbol",
-		3: "TokenFieldUri",
-		4: "TokenFieldMintAuthority",
-		5: "TokenFieldFreezeAuthority",
-		6: "TokenFieldUpdateAuthority",
-		7: "TokenFieldMetadataAddress",
-		8: "TokenFieldIsMutable",
+		0:  "TokenFieldUnknown",
+		1:  "TokenFieldName",
+		2:  "TokenFieldSymbol",
+		3:  "TokenFieldUri",
+		4:  "TokenFieldMintAuthority",
+		5:  "TokenFieldFreezeAuthority",
+		6:  "TokenFieldUpdateAuthority",
+		7:  "TokenFieldMetadataAddress",
+		8:  "TokenFieldIsMutable",
+		9:  "TokenFieldExtensions",
+		10: "TokenFieldTransferFee",
+		11: "TokenFieldPermanentDelegate",
+		12: "TokenFieldTransferHookProgram",
+		13: "TokenFieldDefaultAccountState",
 	}
 	TokenField_value = map[string]int32{
-		"TokenFieldUnknown":         0,
-		"TokenFieldName":            1,
-		"TokenFieldSymbol":          2,
-		"TokenFieldUri":             3,
-		"TokenFieldMintAuthority":   4,
-		"TokenFieldFreezeAuthority": 5,
-		"TokenFieldUpdateAuthority": 6,
-		"TokenFieldMetadataAddress": 7,
-		"TokenFieldIsMutable":       8,
+		"TokenFieldUnknown":             0,
+		"TokenFieldName":                1,
+		"TokenFieldSymbol":              2,
+		"TokenFieldUri":                 3,
+		"TokenFieldMintAuthority":       4,
+		"TokenFieldFreezeAuthority":     5,
+		"TokenFieldUpdateAuthority":     6,
+		"TokenFieldMetadataAddress":     7,
+		"TokenFieldIsMutable":           8,
+		"TokenFieldExtensions":          9,
+		"TokenFieldTransferFee":         10,
+		"TokenFieldPermanentDelegate":   11,
+		"TokenFieldTransferHookProgram": 12,
+		"TokenFieldDefaultAccountState": 13,
 	}
 )
 
@@ -79,11 +203,11 @@ func (x TokenField) String() string {
 }
 
 func (TokenField) Descriptor() protoreflect.EnumDescriptor {
-	return file_solana_token_creation_block_message_proto_enumTypes[0].Descriptor()
+	return file_solana_token_creation_block_message_proto_enumTypes[1].Descriptor()
 }
 
 func (TokenField) Type() protoreflect.EnumType {
-	return &file_solana_token_creation_block_message_proto_enumTypes[0]
+	return &file_solana_token_creation_block_message_proto_enumTypes[1]
 }
 
 func (x TokenField) Number() protoreflect.EnumNumber {
@@ -92,7 +216,7 @@ func (x TokenField) Number() protoreflect.EnumNumber {
 
 // Deprecated: Use TokenField.Descriptor instead.
 func (TokenField) EnumDescriptor() ([]byte, []int) {
-	return file_solana_token_creation_block_message_proto_rawDescGZIP(), []int{0}
+	return file_solana_token_creation_block_message_proto_rawDescGZIP(), []int{1}
 }
 
 // LaunchKind is what a launchpad did with a token.
@@ -131,11 +255,11 @@ func (x LaunchKind) String() string {
 }
 
 func (LaunchKind) Descriptor() protoreflect.EnumDescriptor {
-	return file_solana_token_creation_block_message_proto_enumTypes[1].Descriptor()
+	return file_solana_token_creation_block_message_proto_enumTypes[2].Descriptor()
 }
 
 func (LaunchKind) Type() protoreflect.EnumType {
-	return &file_solana_token_creation_block_message_proto_enumTypes[1]
+	return &file_solana_token_creation_block_message_proto_enumTypes[2]
 }
 
 func (x LaunchKind) Number() protoreflect.EnumNumber {
@@ -144,7 +268,7 @@ func (x LaunchKind) Number() protoreflect.EnumNumber {
 
 // Deprecated: Use LaunchKind.Descriptor instead.
 func (LaunchKind) EnumDescriptor() ([]byte, []int) {
-	return file_solana_token_creation_block_message_proto_rawDescGZIP(), []int{1}
+	return file_solana_token_creation_block_message_proto_rawDescGZIP(), []int{2}
 }
 
 // TokenCreationBlockMessage is a slot's token facts as the processor reads them from the slot's
@@ -256,7 +380,12 @@ type TokenCreation struct {
 	// top-level program reached the token program through another, such as a bot calling pump.fun
 	// or a launchpad migrating into a pool program. Empty when the transaction called the token
 	// program itself.
-	Caller        []byte `protobuf:"bytes,7,opt,name=Caller,proto3" json:"Caller,omitempty"`
+	Caller []byte `protobuf:"bytes,7,opt,name=Caller,proto3" json:"Caller,omitempty"`
+	// Extensions is the Token-2022 extensions the transaction initialized on the mint, and the
+	// values it set. Present on every creation of a Token-2022 mint, with no kind when the
+	// transaction initialized none: a consumer tells a mint created with no extension from a creation
+	// whose producer did not read them. Absent on a mint of the first token program, which has none.
+	Extensions    *TokenExtensions `protobuf:"bytes,8,opt,name=Extensions,proto3" json:"Extensions,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -340,6 +469,13 @@ func (x *TokenCreation) GetCaller() []byte {
 	return nil
 }
 
+func (x *TokenCreation) GetExtensions() *TokenExtensions {
+	if x != nil {
+		return x.Extensions
+	}
+	return nil
+}
+
 // TokenChange is a mint that a transaction changed without creating it, or closed. It is keyed by
 // (Signature, Currency.MintAddress).
 type TokenChange struct {
@@ -360,9 +496,15 @@ type TokenChange struct {
 	Changed []TokenField `protobuf:"varint,6,rep,packed,name=Changed,proto3,enum=solana_messages.TokenField" json:"Changed,omitempty"`
 	// Closed says the transaction closed the mint (Token-2022 CloseAccount of a mint with a close
 	// authority): the account is gone, with its authorities, its supply, which was zero, and the
-	// metadata it held. Changed is then empty: what the transaction set before closing the mint went
-	// with it. A mint created again at the same address comes as a TokenCreation.
-	Closed        bool `protobuf:"varint,7,opt,name=Closed,proto3" json:"Closed,omitempty"`
+	// metadata it held. What the transaction set before closing the mint went with it, and Changed
+	// names none of it; it names TokenFieldExtensions alone when the transaction went on to initialize
+	// extensions on the closed address. A mint created again at the same address comes as a
+	// TokenCreation.
+	Closed bool `protobuf:"varint,7,opt,name=Closed,proto3" json:"Closed,omitempty"`
+	// Extensions is set when Changed names an extension field. With TokenFieldExtensions it holds all
+	// the transaction initialized on a mint it did not initialize itself; with any of the others, the
+	// value Changed names, as the transaction left it. Its Values says which values it holds.
+	Extensions    *TokenExtensions `protobuf:"bytes,8,opt,name=Extensions,proto3" json:"Extensions,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -446,6 +588,168 @@ func (x *TokenChange) GetClosed() bool {
 	return false
 }
 
+func (x *TokenChange) GetExtensions() *TokenExtensions {
+	if x != nil {
+		return x.Extensions
+	}
+	return nil
+}
+
+// TokenExtensions is what a transaction's instructions initialized or set of a Token-2022 mint's
+// extensions.
+type TokenExtensions struct {
+	state protoimpl.MessageState `protogen:"open.v1"`
+	// Kinds is the extensions the transaction initialized, ascending, each once.
+	Kinds []TokenExtension `protobuf:"varint,1,rep,packed,name=Kinds,proto3,enum=solana_messages.TokenExtension" json:"Kinds,omitempty"`
+	// TransferFee is the fee the transaction set: the one TokenExtensionTransferFee was initialized
+	// with, or the one SetTransferFee gave.
+	TransferFee *TokenTransferFee `protobuf:"bytes,2,opt,name=TransferFee,proto3" json:"TransferFee,omitempty"`
+	// PermanentDelegate is the delegate TokenExtensionPermanentDelegate was initialized with.
+	PermanentDelegate []byte `protobuf:"bytes,3,opt,name=PermanentDelegate,proto3" json:"PermanentDelegate,omitempty"`
+	// TransferHookProgram is the program TokenExtensionTransferHook was initialized with; empty when
+	// it was initialized with none.
+	TransferHookProgram []byte `protobuf:"bytes,4,opt,name=TransferHookProgram,proto3" json:"TransferHookProgram,omitempty"`
+	// DefaultFrozen says TokenExtensionDefaultAccountState was initialized as frozen: a new token
+	// account of the mint cannot move the token until the freeze authority thaws it.
+	DefaultFrozen bool `protobuf:"varint,5,opt,name=DefaultFrozen,proto3" json:"DefaultFrozen,omitempty"`
+	// Values names the values above that the transaction set, by initializing their extension or
+	// after: TokenFieldTransferFee, TokenFieldPermanentDelegate, TokenFieldTransferHookProgram and
+	// TokenFieldDefaultAccountState, ascending, each once. A value it names stands as the transaction
+	// left it, an empty one included: a delegate given up, a hook with no program, accounts not
+	// frozen. A value it does not name was not touched, and its field says nothing.
+	Values        []TokenField `protobuf:"varint,6,rep,packed,name=Values,proto3,enum=solana_messages.TokenField" json:"Values,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *TokenExtensions) Reset() {
+	*x = TokenExtensions{}
+	mi := &file_solana_token_creation_block_message_proto_msgTypes[3]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *TokenExtensions) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*TokenExtensions) ProtoMessage() {}
+
+func (x *TokenExtensions) ProtoReflect() protoreflect.Message {
+	mi := &file_solana_token_creation_block_message_proto_msgTypes[3]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use TokenExtensions.ProtoReflect.Descriptor instead.
+func (*TokenExtensions) Descriptor() ([]byte, []int) {
+	return file_solana_token_creation_block_message_proto_rawDescGZIP(), []int{3}
+}
+
+func (x *TokenExtensions) GetKinds() []TokenExtension {
+	if x != nil {
+		return x.Kinds
+	}
+	return nil
+}
+
+func (x *TokenExtensions) GetTransferFee() *TokenTransferFee {
+	if x != nil {
+		return x.TransferFee
+	}
+	return nil
+}
+
+func (x *TokenExtensions) GetPermanentDelegate() []byte {
+	if x != nil {
+		return x.PermanentDelegate
+	}
+	return nil
+}
+
+func (x *TokenExtensions) GetTransferHookProgram() []byte {
+	if x != nil {
+		return x.TransferHookProgram
+	}
+	return nil
+}
+
+func (x *TokenExtensions) GetDefaultFrozen() bool {
+	if x != nil {
+		return x.DefaultFrozen
+	}
+	return false
+}
+
+func (x *TokenExtensions) GetValues() []TokenField {
+	if x != nil {
+		return x.Values
+	}
+	return nil
+}
+
+// TokenTransferFee is a transfer fee as an instruction set it. BasisPoints is the share of every
+// transfer the token program withholds, in hundredths of a percent, and Maximum the most it
+// withholds of one transfer, in the mint's smallest unit. A fee SetTransferFee gave takes effect
+// two epochs after its transaction; the one the extension starts with, at once.
+type TokenTransferFee struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	BasisPoints   uint32                 `protobuf:"varint,1,opt,name=BasisPoints,proto3" json:"BasisPoints,omitempty"`
+	Maximum       uint64                 `protobuf:"varint,2,opt,name=Maximum,proto3" json:"Maximum,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *TokenTransferFee) Reset() {
+	*x = TokenTransferFee{}
+	mi := &file_solana_token_creation_block_message_proto_msgTypes[4]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *TokenTransferFee) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*TokenTransferFee) ProtoMessage() {}
+
+func (x *TokenTransferFee) ProtoReflect() protoreflect.Message {
+	mi := &file_solana_token_creation_block_message_proto_msgTypes[4]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use TokenTransferFee.ProtoReflect.Descriptor instead.
+func (*TokenTransferFee) Descriptor() ([]byte, []int) {
+	return file_solana_token_creation_block_message_proto_rawDescGZIP(), []int{4}
+}
+
+func (x *TokenTransferFee) GetBasisPoints() uint32 {
+	if x != nil {
+		return x.BasisPoints
+	}
+	return 0
+}
+
+func (x *TokenTransferFee) GetMaximum() uint64 {
+	if x != nil {
+		return x.Maximum
+	}
+	return 0
+}
+
 // TokenLaunch is one step of a token's sale on a launchpad, as an instruction of the launchpad's
 // own program states it. It is keyed by (Signature, InstructionIndex).
 type TokenLaunch struct {
@@ -474,7 +778,7 @@ type TokenLaunch struct {
 
 func (x *TokenLaunch) Reset() {
 	*x = TokenLaunch{}
-	mi := &file_solana_token_creation_block_message_proto_msgTypes[3]
+	mi := &file_solana_token_creation_block_message_proto_msgTypes[5]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -486,7 +790,7 @@ func (x *TokenLaunch) String() string {
 func (*TokenLaunch) ProtoMessage() {}
 
 func (x *TokenLaunch) ProtoReflect() protoreflect.Message {
-	mi := &file_solana_token_creation_block_message_proto_msgTypes[3]
+	mi := &file_solana_token_creation_block_message_proto_msgTypes[5]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -499,7 +803,7 @@ func (x *TokenLaunch) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use TokenLaunch.ProtoReflect.Descriptor instead.
 func (*TokenLaunch) Descriptor() ([]byte, []int) {
-	return file_solana_token_creation_block_message_proto_rawDescGZIP(), []int{3}
+	return file_solana_token_creation_block_message_proto_rawDescGZIP(), []int{5}
 }
 
 func (x *TokenLaunch) GetTransactionIndex() uint32 {
@@ -581,7 +885,7 @@ type LaunchPool struct {
 
 func (x *LaunchPool) Reset() {
 	*x = LaunchPool{}
-	mi := &file_solana_token_creation_block_message_proto_msgTypes[4]
+	mi := &file_solana_token_creation_block_message_proto_msgTypes[6]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -593,7 +897,7 @@ func (x *LaunchPool) String() string {
 func (*LaunchPool) ProtoMessage() {}
 
 func (x *LaunchPool) ProtoReflect() protoreflect.Message {
-	mi := &file_solana_token_creation_block_message_proto_msgTypes[4]
+	mi := &file_solana_token_creation_block_message_proto_msgTypes[6]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -606,7 +910,7 @@ func (x *LaunchPool) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use LaunchPool.ProtoReflect.Descriptor instead.
 func (*LaunchPool) Descriptor() ([]byte, []int) {
-	return file_solana_token_creation_block_message_proto_rawDescGZIP(), []int{4}
+	return file_solana_token_creation_block_message_proto_rawDescGZIP(), []int{6}
 }
 
 func (x *LaunchPool) GetAddress() []byte {
@@ -639,7 +943,7 @@ const file_solana_token_creation_block_message_proto_rawDesc = "" +
 	"\x06Header\x18\x01 \x01(\v2\x1c.solana_messages.BlockHeaderR\x06Header\x12<\n" +
 	"\tCreations\x18\x02 \x03(\v2\x1e.solana_messages.TokenCreationR\tCreations\x126\n" +
 	"\aChanges\x18\x03 \x03(\v2\x1c.solana_messages.TokenChangeR\aChanges\x128\n" +
-	"\bLaunches\x18\x04 \x03(\v2\x1c.solana_messages.TokenLaunchR\bLaunches\"\x8a\x02\n" +
+	"\bLaunches\x18\x04 \x03(\v2\x1c.solana_messages.TokenLaunchR\bLaunches\"\xcc\x02\n" +
 	"\rTokenCreation\x12*\n" +
 	"\x10TransactionIndex\x18\x01 \x01(\rR\x10TransactionIndex\x12\x1c\n" +
 	"\tSignature\x18\x02 \x01(\fR\tSignature\x12\x1a\n" +
@@ -647,7 +951,10 @@ const file_solana_token_creation_block_message_proto_rawDesc = "" +
 	"\x10InstructionIndex\x18\x04 \x01(\rR\x10InstructionIndex\x12\x18\n" +
 	"\aFactory\x18\x05 \x01(\fR\aFactory\x125\n" +
 	"\bCurrency\x18\x06 \x01(\v2\x19.solana_messages.CurrencyR\bCurrency\x12\x16\n" +
-	"\x06Caller\x18\a \x01(\fR\x06Caller\"\xa5\x02\n" +
+	"\x06Caller\x18\a \x01(\fR\x06Caller\x12@\n" +
+	"\n" +
+	"Extensions\x18\b \x01(\v2 .solana_messages.TokenExtensionsR\n" +
+	"Extensions\"\xe7\x02\n" +
 	"\vTokenChange\x12*\n" +
 	"\x10TransactionIndex\x18\x01 \x01(\rR\x10TransactionIndex\x12\x1c\n" +
 	"\tSignature\x18\x02 \x01(\fR\tSignature\x12\x1a\n" +
@@ -655,7 +962,20 @@ const file_solana_token_creation_block_message_proto_rawDesc = "" +
 	"\x10InstructionIndex\x18\x04 \x01(\rR\x10InstructionIndex\x125\n" +
 	"\bCurrency\x18\x05 \x01(\v2\x19.solana_messages.CurrencyR\bCurrency\x125\n" +
 	"\aChanged\x18\x06 \x03(\x0e2\x1b.solana_messages.TokenFieldR\aChanged\x12\x16\n" +
-	"\x06Closed\x18\a \x01(\bR\x06Closed\"\xfa\x02\n" +
+	"\x06Closed\x18\a \x01(\bR\x06Closed\x12@\n" +
+	"\n" +
+	"Extensions\x18\b \x01(\v2 .solana_messages.TokenExtensionsR\n" +
+	"Extensions\"\xc8\x02\n" +
+	"\x0fTokenExtensions\x125\n" +
+	"\x05Kinds\x18\x01 \x03(\x0e2\x1f.solana_messages.TokenExtensionR\x05Kinds\x12C\n" +
+	"\vTransferFee\x18\x02 \x01(\v2!.solana_messages.TokenTransferFeeR\vTransferFee\x12,\n" +
+	"\x11PermanentDelegate\x18\x03 \x01(\fR\x11PermanentDelegate\x120\n" +
+	"\x13TransferHookProgram\x18\x04 \x01(\fR\x13TransferHookProgram\x12$\n" +
+	"\rDefaultFrozen\x18\x05 \x01(\bR\rDefaultFrozen\x123\n" +
+	"\x06Values\x18\x06 \x03(\x0e2\x1b.solana_messages.TokenFieldR\x06Values\"N\n" +
+	"\x10TokenTransferFee\x12 \n" +
+	"\vBasisPoints\x18\x01 \x01(\rR\vBasisPoints\x12\x18\n" +
+	"\aMaximum\x18\x02 \x01(\x04R\aMaximum\"\xfa\x02\n" +
 	"\vTokenLaunch\x12*\n" +
 	"\x10TransactionIndex\x18\x01 \x01(\rR\x10TransactionIndex\x12\x1c\n" +
 	"\tSignature\x18\x02 \x01(\fR\tSignature\x12\x1a\n" +
@@ -670,7 +990,26 @@ const file_solana_token_creation_block_message_proto_rawDesc = "" +
 	"LaunchPool\x12\x18\n" +
 	"\aAddress\x18\x01 \x01(\fR\aAddress\x12&\n" +
 	"\x0eProgramAddress\x18\x02 \x01(\fR\x0eProgramAddress\x12\"\n" +
-	"\fProtocolName\x18\x03 \x01(\tR\fProtocolName*\xf3\x01\n" +
+	"\fProtocolName\x18\x03 \x01(\tR\fProtocolName*\xe8\x04\n" +
+	"\x0eTokenExtension\x12\x19\n" +
+	"\x15TokenExtensionUnknown\x10\x00\x12\x1d\n" +
+	"\x19TokenExtensionTransferFee\x10\x01\x12$\n" +
+	" TokenExtensionMintCloseAuthority\x10\x02\x12&\n" +
+	"\"TokenExtensionConfidentialTransfer\x10\x03\x12%\n" +
+	"!TokenExtensionDefaultAccountState\x10\x04\x12!\n" +
+	"\x1dTokenExtensionNonTransferable\x10\x05\x12!\n" +
+	"\x1dTokenExtensionInterestBearing\x10\x06\x12#\n" +
+	"\x1fTokenExtensionPermanentDelegate\x10\a\x12\x1e\n" +
+	"\x1aTokenExtensionTransferHook\x10\b\x12)\n" +
+	"%TokenExtensionConfidentialTransferFee\x10\t\x12!\n" +
+	"\x1dTokenExtensionMetadataPointer\x10\n" +
+	"\x12\x1e\n" +
+	"\x1aTokenExtensionGroupPointer\x10\v\x12$\n" +
+	" TokenExtensionGroupMemberPointer\x10\f\x12&\n" +
+	"\"TokenExtensionConfidentialMintBurn\x10\r\x12 \n" +
+	"\x1cTokenExtensionScaledUiAmount\x10\x0e\x12\x1a\n" +
+	"\x16TokenExtensionPausable\x10\x0f\x12\"\n" +
+	"\x1eTokenExtensionPermissionedBurn\x10\x10*\x8f\x03\n" +
 	"\n" +
 	"TokenField\x12\x15\n" +
 	"\x11TokenFieldUnknown\x10\x00\x12\x12\n" +
@@ -681,7 +1020,13 @@ const file_solana_token_creation_block_message_proto_rawDesc = "" +
 	"\x19TokenFieldFreezeAuthority\x10\x05\x12\x1d\n" +
 	"\x19TokenFieldUpdateAuthority\x10\x06\x12\x1d\n" +
 	"\x19TokenFieldMetadataAddress\x10\a\x12\x17\n" +
-	"\x13TokenFieldIsMutable\x10\b*G\n" +
+	"\x13TokenFieldIsMutable\x10\b\x12\x18\n" +
+	"\x14TokenFieldExtensions\x10\t\x12\x19\n" +
+	"\x15TokenFieldTransferFee\x10\n" +
+	"\x12\x1f\n" +
+	"\x1bTokenFieldPermanentDelegate\x10\v\x12!\n" +
+	"\x1dTokenFieldTransferHookProgram\x10\f\x12!\n" +
+	"\x1dTokenFieldDefaultAccountState\x10\r*G\n" +
 	"\n" +
 	"LaunchKind\x12\x11\n" +
 	"\rLaunchUnknown\x10\x00\x12\x11\n" +
@@ -700,35 +1045,43 @@ func file_solana_token_creation_block_message_proto_rawDescGZIP() []byte {
 	return file_solana_token_creation_block_message_proto_rawDescData
 }
 
-var file_solana_token_creation_block_message_proto_enumTypes = make([]protoimpl.EnumInfo, 2)
-var file_solana_token_creation_block_message_proto_msgTypes = make([]protoimpl.MessageInfo, 5)
+var file_solana_token_creation_block_message_proto_enumTypes = make([]protoimpl.EnumInfo, 3)
+var file_solana_token_creation_block_message_proto_msgTypes = make([]protoimpl.MessageInfo, 7)
 var file_solana_token_creation_block_message_proto_goTypes = []any{
-	(TokenField)(0),                   // 0: solana_messages.TokenField
-	(LaunchKind)(0),                   // 1: solana_messages.LaunchKind
-	(*TokenCreationBlockMessage)(nil), // 2: solana_messages.TokenCreationBlockMessage
-	(*TokenCreation)(nil),             // 3: solana_messages.TokenCreation
-	(*TokenChange)(nil),               // 4: solana_messages.TokenChange
-	(*TokenLaunch)(nil),               // 5: solana_messages.TokenLaunch
-	(*LaunchPool)(nil),                // 6: solana_messages.LaunchPool
-	(*BlockHeader)(nil),               // 7: solana_messages.BlockHeader
-	(*Currency)(nil),                  // 8: solana_messages.Currency
+	(TokenExtension)(0),               // 0: solana_messages.TokenExtension
+	(TokenField)(0),                   // 1: solana_messages.TokenField
+	(LaunchKind)(0),                   // 2: solana_messages.LaunchKind
+	(*TokenCreationBlockMessage)(nil), // 3: solana_messages.TokenCreationBlockMessage
+	(*TokenCreation)(nil),             // 4: solana_messages.TokenCreation
+	(*TokenChange)(nil),               // 5: solana_messages.TokenChange
+	(*TokenExtensions)(nil),           // 6: solana_messages.TokenExtensions
+	(*TokenTransferFee)(nil),          // 7: solana_messages.TokenTransferFee
+	(*TokenLaunch)(nil),               // 8: solana_messages.TokenLaunch
+	(*LaunchPool)(nil),                // 9: solana_messages.LaunchPool
+	(*BlockHeader)(nil),               // 10: solana_messages.BlockHeader
+	(*Currency)(nil),                  // 11: solana_messages.Currency
 }
 var file_solana_token_creation_block_message_proto_depIdxs = []int32{
-	7,  // 0: solana_messages.TokenCreationBlockMessage.Header:type_name -> solana_messages.BlockHeader
-	3,  // 1: solana_messages.TokenCreationBlockMessage.Creations:type_name -> solana_messages.TokenCreation
-	4,  // 2: solana_messages.TokenCreationBlockMessage.Changes:type_name -> solana_messages.TokenChange
-	5,  // 3: solana_messages.TokenCreationBlockMessage.Launches:type_name -> solana_messages.TokenLaunch
-	8,  // 4: solana_messages.TokenCreation.Currency:type_name -> solana_messages.Currency
-	8,  // 5: solana_messages.TokenChange.Currency:type_name -> solana_messages.Currency
-	0,  // 6: solana_messages.TokenChange.Changed:type_name -> solana_messages.TokenField
-	1,  // 7: solana_messages.TokenLaunch.Kind:type_name -> solana_messages.LaunchKind
-	8,  // 8: solana_messages.TokenLaunch.Currency:type_name -> solana_messages.Currency
-	6,  // 9: solana_messages.TokenLaunch.Pool:type_name -> solana_messages.LaunchPool
-	10, // [10:10] is the sub-list for method output_type
-	10, // [10:10] is the sub-list for method input_type
-	10, // [10:10] is the sub-list for extension type_name
-	10, // [10:10] is the sub-list for extension extendee
-	0,  // [0:10] is the sub-list for field type_name
+	10, // 0: solana_messages.TokenCreationBlockMessage.Header:type_name -> solana_messages.BlockHeader
+	4,  // 1: solana_messages.TokenCreationBlockMessage.Creations:type_name -> solana_messages.TokenCreation
+	5,  // 2: solana_messages.TokenCreationBlockMessage.Changes:type_name -> solana_messages.TokenChange
+	8,  // 3: solana_messages.TokenCreationBlockMessage.Launches:type_name -> solana_messages.TokenLaunch
+	11, // 4: solana_messages.TokenCreation.Currency:type_name -> solana_messages.Currency
+	6,  // 5: solana_messages.TokenCreation.Extensions:type_name -> solana_messages.TokenExtensions
+	11, // 6: solana_messages.TokenChange.Currency:type_name -> solana_messages.Currency
+	1,  // 7: solana_messages.TokenChange.Changed:type_name -> solana_messages.TokenField
+	6,  // 8: solana_messages.TokenChange.Extensions:type_name -> solana_messages.TokenExtensions
+	0,  // 9: solana_messages.TokenExtensions.Kinds:type_name -> solana_messages.TokenExtension
+	7,  // 10: solana_messages.TokenExtensions.TransferFee:type_name -> solana_messages.TokenTransferFee
+	1,  // 11: solana_messages.TokenExtensions.Values:type_name -> solana_messages.TokenField
+	2,  // 12: solana_messages.TokenLaunch.Kind:type_name -> solana_messages.LaunchKind
+	11, // 13: solana_messages.TokenLaunch.Currency:type_name -> solana_messages.Currency
+	9,  // 14: solana_messages.TokenLaunch.Pool:type_name -> solana_messages.LaunchPool
+	15, // [15:15] is the sub-list for method output_type
+	15, // [15:15] is the sub-list for method input_type
+	15, // [15:15] is the sub-list for extension type_name
+	15, // [15:15] is the sub-list for extension extendee
+	0,  // [0:15] is the sub-list for field type_name
 }
 
 func init() { file_solana_token_creation_block_message_proto_init() }
@@ -743,8 +1096,8 @@ func file_solana_token_creation_block_message_proto_init() {
 		File: protoimpl.DescBuilder{
 			GoPackagePath: reflect.TypeOf(x{}).PkgPath(),
 			RawDescriptor: unsafe.Slice(unsafe.StringData(file_solana_token_creation_block_message_proto_rawDesc), len(file_solana_token_creation_block_message_proto_rawDesc)),
-			NumEnums:      2,
-			NumMessages:   5,
+			NumEnums:      3,
+			NumMessages:   7,
 			NumExtensions: 0,
 			NumServices:   0,
 		},

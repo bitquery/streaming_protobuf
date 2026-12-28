@@ -1664,8 +1664,11 @@ type TokenMetaUpdate struct {
 	// RawTotalSupply is the on-chain total supply in the token's smallest unit, as decimal digits, with
 	// no multiplier applied. Empty when it is not known.
 	RawTotalSupply string `protobuf:"bytes,15,opt,name=RawTotalSupply,proto3" json:"RawTotalSupply,omitempty"`
-	unknownFields  protoimpl.UnknownFields
-	sizeCache      protoimpl.SizeCache
+	// Extensions is the Token-2022 extensions of a Solana mint. Absent when the node does not know
+	// them, and on a token of another network.
+	Extensions    *Extensions `protobuf:"bytes,16,opt,name=Extensions,proto3" json:"Extensions,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
 }
 
 func (x *TokenMetaUpdate) Reset() {
@@ -1803,6 +1806,121 @@ func (x *TokenMetaUpdate) GetRawTotalSupply() string {
 	return ""
 }
 
+func (x *TokenMetaUpdate) GetExtensions() *Extensions {
+	if x != nil {
+		return x.Extensions
+	}
+	return nil
+}
+
+// Extensions is the extensions of a Solana mint: rules of the Token-2022 program that the token
+// program itself enforces on the token. A mint has those it was created with and gets none later.
+// It is absent when the node does not know them, as of a Token-2022 mint created before it saw the
+// chain, and on a token of another network.
+type Extensions struct {
+	state protoimpl.MessageState `protogen:"open.v1"`
+	// List is the mint's extensions, sorted, each once, joined by ",": transfer_fee,
+	// mint_close_authority, confidential_transfer, default_account_state, non_transferable,
+	// interest_bearing, permanent_delegate, transfer_hook, confidential_transfer_fee,
+	// metadata_pointer, group_pointer, group_member_pointer, confidential_mint_burn,
+	// scaled_ui_amount, pausable, permissioned_burn. The metadata a mint holds itself is not in it.
+	// An extension the node's build had no name for is in it as unknown. It is none when the mint has
+	// none, as every mint of the first token program, and closed for a closed mint, which is no
+	// account any more and has none of the values below.
+	List string `protobuf:"bytes,1,opt,name=List,proto3" json:"List,omitempty"`
+	// TransferFeeBasisPoints is the share of every transfer the token program withholds, in
+	// hundredths of a percent, and TransferFeeMaximum the most it withholds of one transfer, in the
+	// token's smallest unit as decimal digits, 18446744073709551615 for no limit. Both are as last
+	// set: a fee set after the creation takes effect two epochs after its transaction.
+	// TransferFeeMaximum is empty when List has no transfer_fee.
+	TransferFeeBasisPoints uint32 `protobuf:"varint,2,opt,name=TransferFeeBasisPoints,proto3" json:"TransferFeeBasisPoints,omitempty"`
+	TransferFeeMaximum     string `protobuf:"bytes,3,opt,name=TransferFeeMaximum,proto3" json:"TransferFeeMaximum,omitempty"`
+	// PermanentDelegate may transfer or burn any holder's tokens. Empty when List has no
+	// permanent_delegate, or the delegate was given up.
+	PermanentDelegate string `protobuf:"bytes,4,opt,name=PermanentDelegate,proto3" json:"PermanentDelegate,omitempty"`
+	// TransferHookProgram is the program the token program calls on every transfer. Empty when List
+	// has no transfer_hook, or the hook has no program.
+	TransferHookProgram string `protobuf:"bytes,5,opt,name=TransferHookProgram,proto3" json:"TransferHookProgram,omitempty"`
+	// DefaultAccountState is frozen when a new holder's account cannot move the token until the
+	// freeze authority thaws it, and initialized when it can; empty when List has no
+	// default_account_state.
+	DefaultAccountState string `protobuf:"bytes,6,opt,name=DefaultAccountState,proto3" json:"DefaultAccountState,omitempty"`
+	unknownFields       protoimpl.UnknownFields
+	sizeCache           protoimpl.SizeCache
+}
+
+func (x *Extensions) Reset() {
+	*x = Extensions{}
+	mi := &file_market_price_index_proto_msgTypes[21]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *Extensions) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*Extensions) ProtoMessage() {}
+
+func (x *Extensions) ProtoReflect() protoreflect.Message {
+	mi := &file_market_price_index_proto_msgTypes[21]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use Extensions.ProtoReflect.Descriptor instead.
+func (*Extensions) Descriptor() ([]byte, []int) {
+	return file_market_price_index_proto_rawDescGZIP(), []int{21}
+}
+
+func (x *Extensions) GetList() string {
+	if x != nil {
+		return x.List
+	}
+	return ""
+}
+
+func (x *Extensions) GetTransferFeeBasisPoints() uint32 {
+	if x != nil {
+		return x.TransferFeeBasisPoints
+	}
+	return 0
+}
+
+func (x *Extensions) GetTransferFeeMaximum() string {
+	if x != nil {
+		return x.TransferFeeMaximum
+	}
+	return ""
+}
+
+func (x *Extensions) GetPermanentDelegate() string {
+	if x != nil {
+		return x.PermanentDelegate
+	}
+	return ""
+}
+
+func (x *Extensions) GetTransferHookProgram() string {
+	if x != nil {
+		return x.TransferHookProgram
+	}
+	return ""
+}
+
+func (x *Extensions) GetDefaultAccountState() string {
+	if x != nil {
+		return x.DefaultAccountState
+	}
+	return ""
+}
+
 // Creation is where and when a token was created.
 type Creation struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
@@ -1823,7 +1941,7 @@ type Creation struct {
 
 func (x *Creation) Reset() {
 	*x = Creation{}
-	mi := &file_market_price_index_proto_msgTypes[21]
+	mi := &file_market_price_index_proto_msgTypes[22]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1835,7 +1953,7 @@ func (x *Creation) String() string {
 func (*Creation) ProtoMessage() {}
 
 func (x *Creation) ProtoReflect() protoreflect.Message {
-	mi := &file_market_price_index_proto_msgTypes[21]
+	mi := &file_market_price_index_proto_msgTypes[22]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1848,7 +1966,7 @@ func (x *Creation) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use Creation.ProtoReflect.Descriptor instead.
 func (*Creation) Descriptor() ([]byte, []int) {
-	return file_market_price_index_proto_rawDescGZIP(), []int{21}
+	return file_market_price_index_proto_rawDescGZIP(), []int{22}
 }
 
 func (x *Creation) GetTime() uint32 {
@@ -1955,7 +2073,7 @@ type Authorities struct {
 
 func (x *Authorities) Reset() {
 	*x = Authorities{}
-	mi := &file_market_price_index_proto_msgTypes[22]
+	mi := &file_market_price_index_proto_msgTypes[23]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1967,7 +2085,7 @@ func (x *Authorities) String() string {
 func (*Authorities) ProtoMessage() {}
 
 func (x *Authorities) ProtoReflect() protoreflect.Message {
-	mi := &file_market_price_index_proto_msgTypes[22]
+	mi := &file_market_price_index_proto_msgTypes[23]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1980,7 +2098,7 @@ func (x *Authorities) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use Authorities.ProtoReflect.Descriptor instead.
 func (*Authorities) Descriptor() ([]byte, []int) {
-	return file_market_price_index_proto_rawDescGZIP(), []int{22}
+	return file_market_price_index_proto_rawDescGZIP(), []int{23}
 }
 
 func (x *Authorities) GetMintAuthority() string {
@@ -2168,7 +2286,7 @@ type Launchpad struct {
 
 func (x *Launchpad) Reset() {
 	*x = Launchpad{}
-	mi := &file_market_price_index_proto_msgTypes[23]
+	mi := &file_market_price_index_proto_msgTypes[24]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2180,7 +2298,7 @@ func (x *Launchpad) String() string {
 func (*Launchpad) ProtoMessage() {}
 
 func (x *Launchpad) ProtoReflect() protoreflect.Message {
-	mi := &file_market_price_index_proto_msgTypes[23]
+	mi := &file_market_price_index_proto_msgTypes[24]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2193,7 +2311,7 @@ func (x *Launchpad) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use Launchpad.ProtoReflect.Descriptor instead.
 func (*Launchpad) Descriptor() ([]byte, []int) {
-	return file_market_price_index_proto_rawDescGZIP(), []int{23}
+	return file_market_price_index_proto_rawDescGZIP(), []int{24}
 }
 
 func (x *Launchpad) GetName() string {
@@ -2261,7 +2379,7 @@ type RwaReference struct {
 
 func (x *RwaReference) Reset() {
 	*x = RwaReference{}
-	mi := &file_market_price_index_proto_msgTypes[24]
+	mi := &file_market_price_index_proto_msgTypes[25]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2273,7 +2391,7 @@ func (x *RwaReference) String() string {
 func (*RwaReference) ProtoMessage() {}
 
 func (x *RwaReference) ProtoReflect() protoreflect.Message {
-	mi := &file_market_price_index_proto_msgTypes[24]
+	mi := &file_market_price_index_proto_msgTypes[25]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2286,7 +2404,7 @@ func (x *RwaReference) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use RwaReference.ProtoReflect.Descriptor instead.
 func (*RwaReference) Descriptor() ([]byte, []int) {
-	return file_market_price_index_proto_rawDescGZIP(), []int{24}
+	return file_market_price_index_proto_rawDescGZIP(), []int{25}
 }
 
 func (x *RwaReference) GetLegalEntity() string {
@@ -2325,7 +2443,7 @@ type CurrencyMetaUpdate struct {
 
 func (x *CurrencyMetaUpdate) Reset() {
 	*x = CurrencyMetaUpdate{}
-	mi := &file_market_price_index_proto_msgTypes[25]
+	mi := &file_market_price_index_proto_msgTypes[26]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2337,7 +2455,7 @@ func (x *CurrencyMetaUpdate) String() string {
 func (*CurrencyMetaUpdate) ProtoMessage() {}
 
 func (x *CurrencyMetaUpdate) ProtoReflect() protoreflect.Message {
-	mi := &file_market_price_index_proto_msgTypes[25]
+	mi := &file_market_price_index_proto_msgTypes[26]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2350,7 +2468,7 @@ func (x *CurrencyMetaUpdate) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use CurrencyMetaUpdate.ProtoReflect.Descriptor instead.
 func (*CurrencyMetaUpdate) Descriptor() ([]byte, []int) {
-	return file_market_price_index_proto_rawDescGZIP(), []int{25}
+	return file_market_price_index_proto_rawDescGZIP(), []int{26}
 }
 
 func (x *CurrencyMetaUpdate) GetCurrency() *Currency {
@@ -2390,7 +2508,7 @@ type PriceIndexMessage struct {
 
 func (x *PriceIndexMessage) Reset() {
 	*x = PriceIndexMessage{}
-	mi := &file_market_price_index_proto_msgTypes[26]
+	mi := &file_market_price_index_proto_msgTypes[27]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2402,7 +2520,7 @@ func (x *PriceIndexMessage) String() string {
 func (*PriceIndexMessage) ProtoMessage() {}
 
 func (x *PriceIndexMessage) ProtoReflect() protoreflect.Message {
-	mi := &file_market_price_index_proto_msgTypes[26]
+	mi := &file_market_price_index_proto_msgTypes[27]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2415,7 +2533,7 @@ func (x *PriceIndexMessage) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use PriceIndexMessage.ProtoReflect.Descriptor instead.
 func (*PriceIndexMessage) Descriptor() ([]byte, []int) {
-	return file_market_price_index_proto_rawDescGZIP(), []int{26}
+	return file_market_price_index_proto_rawDescGZIP(), []int{27}
 }
 
 func (x *PriceIndexMessage) GetTime() uint64 {
@@ -2599,7 +2717,7 @@ const file_market_price_index_proto_rawDesc = "" +
 	"\tUpdatedAt\x18\x04 \x01(\rR\tUpdatedAtB\x14\n" +
 	"\x12_CirculatingSupplyB\f\n" +
 	"\n" +
-	"_MaxSupply\"\xda\x05\n" +
+	"_MaxSupply\"\x9b\x06\n" +
 	"\x0fTokenMetaUpdate\x129\n" +
 	"\bCurrency\x18\x01 \x01(\v2\x1d.marketdata_messages.CurrencyR\bCurrency\x120\n" +
 	"\x05Token\x18\x02 \x01(\v2\x1a.marketdata_messages.TokenR\x05Token\x12\x1a\n" +
@@ -2616,7 +2734,18 @@ const file_market_price_index_proto_rawDesc = "" +
 	"\fRwaReference\x18\f \x01(\v2!.marketdata_messages.RwaReferenceR\fRwaReference\x129\n" +
 	"\bCreation\x18\r \x01(\v2\x1d.marketdata_messages.CreationR\bCreation\x12B\n" +
 	"\vAuthorities\x18\x0e \x01(\v2 .marketdata_messages.AuthoritiesR\vAuthorities\x12&\n" +
-	"\x0eRawTotalSupply\x18\x0f \x01(\tR\x0eRawTotalSupply\"\x8c\x01\n" +
+	"\x0eRawTotalSupply\x18\x0f \x01(\tR\x0eRawTotalSupply\x12?\n" +
+	"\n" +
+	"Extensions\x18\x10 \x01(\v2\x1f.marketdata_messages.ExtensionsR\n" +
+	"Extensions\"\x9a\x02\n" +
+	"\n" +
+	"Extensions\x12\x12\n" +
+	"\x04List\x18\x01 \x01(\tR\x04List\x126\n" +
+	"\x16TransferFeeBasisPoints\x18\x02 \x01(\rR\x16TransferFeeBasisPoints\x12.\n" +
+	"\x12TransferFeeMaximum\x18\x03 \x01(\tR\x12TransferFeeMaximum\x12,\n" +
+	"\x11PermanentDelegate\x18\x04 \x01(\tR\x11PermanentDelegate\x120\n" +
+	"\x13TransferHookProgram\x18\x05 \x01(\tR\x13TransferHookProgram\x120\n" +
+	"\x13DefaultAccountState\x18\x06 \x01(\tR\x13DefaultAccountState\"\x8c\x01\n" +
 	"\bCreation\x12\x12\n" +
 	"\x04Time\x18\x01 \x01(\rR\x04Time\x12\x14\n" +
 	"\x05Block\x18\x02 \x01(\x04R\x05Block\x12 \n" +
@@ -2687,7 +2816,7 @@ func file_market_price_index_proto_rawDescGZIP() []byte {
 	return file_market_price_index_proto_rawDescData
 }
 
-var file_market_price_index_proto_msgTypes = make([]protoimpl.MessageInfo, 27)
+var file_market_price_index_proto_msgTypes = make([]protoimpl.MessageInfo, 28)
 var file_market_price_index_proto_goTypes = []any{
 	(*Currency)(nil),            // 0: marketdata_messages.Currency
 	(*Market)(nil),              // 1: marketdata_messages.Market
@@ -2710,15 +2839,16 @@ var file_market_price_index_proto_goTypes = []any{
 	(*PairUpdate)(nil),          // 18: marketdata_messages.PairUpdate
 	(*Supply)(nil),              // 19: marketdata_messages.Supply
 	(*TokenMetaUpdate)(nil),     // 20: marketdata_messages.TokenMetaUpdate
-	(*Creation)(nil),            // 21: marketdata_messages.Creation
-	(*Authorities)(nil),         // 22: marketdata_messages.Authorities
-	(*Launchpad)(nil),           // 23: marketdata_messages.Launchpad
-	(*RwaReference)(nil),        // 24: marketdata_messages.RwaReference
-	(*CurrencyMetaUpdate)(nil),  // 25: marketdata_messages.CurrencyMetaUpdate
-	(*PriceIndexMessage)(nil),   // 26: marketdata_messages.PriceIndexMessage
-	(*Token)(nil),               // 27: marketdata_messages.Token
-	(*RealWorldAsset)(nil),      // 28: marketdata_messages.RealWorldAsset
-	(*Pool)(nil),                // 29: marketdata_messages.Pool
+	(*Extensions)(nil),          // 21: marketdata_messages.Extensions
+	(*Creation)(nil),            // 22: marketdata_messages.Creation
+	(*Authorities)(nil),         // 23: marketdata_messages.Authorities
+	(*Launchpad)(nil),           // 24: marketdata_messages.Launchpad
+	(*RwaReference)(nil),        // 25: marketdata_messages.RwaReference
+	(*CurrencyMetaUpdate)(nil),  // 26: marketdata_messages.CurrencyMetaUpdate
+	(*PriceIndexMessage)(nil),   // 27: marketdata_messages.PriceIndexMessage
+	(*Token)(nil),               // 28: marketdata_messages.Token
+	(*RealWorldAsset)(nil),      // 29: marketdata_messages.RealWorldAsset
+	(*Pool)(nil),                // 30: marketdata_messages.Pool
 }
 var file_market_price_index_proto_depIdxs = []int32{
 	0,  // 0: marketdata_messages.Quote.QuoteCurrency:type_name -> marketdata_messages.Currency
@@ -2738,51 +2868,52 @@ var file_market_price_index_proto_depIdxs = []int32{
 	10, // 14: marketdata_messages.CurrencyUpdate.MarketCapUpdate:type_name -> marketdata_messages.MarketCapUpdate
 	11, // 15: marketdata_messages.CurrencyUpdate.Liquidity:type_name -> marketdata_messages.Liquidity
 	0,  // 16: marketdata_messages.TokenUpdate.Currency:type_name -> marketdata_messages.Currency
-	27, // 17: marketdata_messages.TokenUpdate.Token:type_name -> marketdata_messages.Token
+	28, // 17: marketdata_messages.TokenUpdate.Token:type_name -> marketdata_messages.Token
 	9,  // 18: marketdata_messages.TokenUpdate.PriceUpdate:type_name -> marketdata_messages.PriceUpdate
 	10, // 19: marketdata_messages.TokenUpdate.MarketCapUpdate:type_name -> marketdata_messages.MarketCapUpdate
 	15, // 20: marketdata_messages.TokenUpdate.Ranking:type_name -> marketdata_messages.Ranking
 	11, // 21: marketdata_messages.TokenUpdate.Liquidity:type_name -> marketdata_messages.Liquidity
 	16, // 22: marketdata_messages.TokenUpdate.RankingDetail:type_name -> marketdata_messages.RankingDetail
 	17, // 23: marketdata_messages.TokenUpdate.LeadingPool:type_name -> marketdata_messages.LeadingPool
-	28, // 24: marketdata_messages.TokenUpdate.Rwa:type_name -> marketdata_messages.RealWorldAsset
+	29, // 24: marketdata_messages.TokenUpdate.Rwa:type_name -> marketdata_messages.RealWorldAsset
 	0,  // 25: marketdata_messages.PairUpdate.Currency:type_name -> marketdata_messages.Currency
 	0,  // 26: marketdata_messages.PairUpdate.QuoteCurrency:type_name -> marketdata_messages.Currency
-	27, // 27: marketdata_messages.PairUpdate.Token:type_name -> marketdata_messages.Token
-	27, // 28: marketdata_messages.PairUpdate.QuoteToken:type_name -> marketdata_messages.Token
+	28, // 27: marketdata_messages.PairUpdate.Token:type_name -> marketdata_messages.Token
+	28, // 28: marketdata_messages.PairUpdate.QuoteToken:type_name -> marketdata_messages.Token
 	1,  // 29: marketdata_messages.PairUpdate.Market:type_name -> marketdata_messages.Market
 	9,  // 30: marketdata_messages.PairUpdate.PriceUpdate:type_name -> marketdata_messages.PriceUpdate
 	9,  // 31: marketdata_messages.PairUpdate.PriceUpdateInQuoteTokens:type_name -> marketdata_messages.PriceUpdate
 	10, // 32: marketdata_messages.PairUpdate.MarketCapUpdate:type_name -> marketdata_messages.MarketCapUpdate
 	15, // 33: marketdata_messages.PairUpdate.Ranking:type_name -> marketdata_messages.Ranking
-	29, // 34: marketdata_messages.PairUpdate.Pool:type_name -> marketdata_messages.Pool
+	30, // 34: marketdata_messages.PairUpdate.Pool:type_name -> marketdata_messages.Pool
 	11, // 35: marketdata_messages.PairUpdate.Liquidity:type_name -> marketdata_messages.Liquidity
 	16, // 36: marketdata_messages.PairUpdate.RankingDetail:type_name -> marketdata_messages.RankingDetail
 	12, // 37: marketdata_messages.PairUpdate.PoolPriceUpdate:type_name -> marketdata_messages.PoolPriceUpdate
 	12, // 38: marketdata_messages.PairUpdate.PoolPriceUpdateInQuoteTokens:type_name -> marketdata_messages.PoolPriceUpdate
-	28, // 39: marketdata_messages.PairUpdate.TokenRwa:type_name -> marketdata_messages.RealWorldAsset
-	28, // 40: marketdata_messages.PairUpdate.QuoteTokenRwa:type_name -> marketdata_messages.RealWorldAsset
+	29, // 39: marketdata_messages.PairUpdate.TokenRwa:type_name -> marketdata_messages.RealWorldAsset
+	29, // 40: marketdata_messages.PairUpdate.QuoteTokenRwa:type_name -> marketdata_messages.RealWorldAsset
 	0,  // 41: marketdata_messages.TokenMetaUpdate.Currency:type_name -> marketdata_messages.Currency
-	27, // 42: marketdata_messages.TokenMetaUpdate.Token:type_name -> marketdata_messages.Token
+	28, // 42: marketdata_messages.TokenMetaUpdate.Token:type_name -> marketdata_messages.Token
 	19, // 43: marketdata_messages.TokenMetaUpdate.Supply:type_name -> marketdata_messages.Supply
-	28, // 44: marketdata_messages.TokenMetaUpdate.Rwa:type_name -> marketdata_messages.RealWorldAsset
-	23, // 45: marketdata_messages.TokenMetaUpdate.Launchpad:type_name -> marketdata_messages.Launchpad
-	24, // 46: marketdata_messages.TokenMetaUpdate.RwaReference:type_name -> marketdata_messages.RwaReference
-	21, // 47: marketdata_messages.TokenMetaUpdate.Creation:type_name -> marketdata_messages.Creation
-	22, // 48: marketdata_messages.TokenMetaUpdate.Authorities:type_name -> marketdata_messages.Authorities
-	0,  // 49: marketdata_messages.CurrencyMetaUpdate.Currency:type_name -> marketdata_messages.Currency
-	19, // 50: marketdata_messages.CurrencyMetaUpdate.Supply:type_name -> marketdata_messages.Supply
-	28, // 51: marketdata_messages.CurrencyMetaUpdate.Rwa:type_name -> marketdata_messages.RealWorldAsset
-	13, // 52: marketdata_messages.PriceIndexMessage.CurrencyUpdates:type_name -> marketdata_messages.CurrencyUpdate
-	14, // 53: marketdata_messages.PriceIndexMessage.TokenUpdates:type_name -> marketdata_messages.TokenUpdate
-	18, // 54: marketdata_messages.PriceIndexMessage.PairUpdates:type_name -> marketdata_messages.PairUpdate
-	20, // 55: marketdata_messages.PriceIndexMessage.TokenMetaUpdates:type_name -> marketdata_messages.TokenMetaUpdate
-	25, // 56: marketdata_messages.PriceIndexMessage.CurrencyMetaUpdates:type_name -> marketdata_messages.CurrencyMetaUpdate
-	57, // [57:57] is the sub-list for method output_type
-	57, // [57:57] is the sub-list for method input_type
-	57, // [57:57] is the sub-list for extension type_name
-	57, // [57:57] is the sub-list for extension extendee
-	0,  // [0:57] is the sub-list for field type_name
+	29, // 44: marketdata_messages.TokenMetaUpdate.Rwa:type_name -> marketdata_messages.RealWorldAsset
+	24, // 45: marketdata_messages.TokenMetaUpdate.Launchpad:type_name -> marketdata_messages.Launchpad
+	25, // 46: marketdata_messages.TokenMetaUpdate.RwaReference:type_name -> marketdata_messages.RwaReference
+	22, // 47: marketdata_messages.TokenMetaUpdate.Creation:type_name -> marketdata_messages.Creation
+	23, // 48: marketdata_messages.TokenMetaUpdate.Authorities:type_name -> marketdata_messages.Authorities
+	21, // 49: marketdata_messages.TokenMetaUpdate.Extensions:type_name -> marketdata_messages.Extensions
+	0,  // 50: marketdata_messages.CurrencyMetaUpdate.Currency:type_name -> marketdata_messages.Currency
+	19, // 51: marketdata_messages.CurrencyMetaUpdate.Supply:type_name -> marketdata_messages.Supply
+	29, // 52: marketdata_messages.CurrencyMetaUpdate.Rwa:type_name -> marketdata_messages.RealWorldAsset
+	13, // 53: marketdata_messages.PriceIndexMessage.CurrencyUpdates:type_name -> marketdata_messages.CurrencyUpdate
+	14, // 54: marketdata_messages.PriceIndexMessage.TokenUpdates:type_name -> marketdata_messages.TokenUpdate
+	18, // 55: marketdata_messages.PriceIndexMessage.PairUpdates:type_name -> marketdata_messages.PairUpdate
+	20, // 56: marketdata_messages.PriceIndexMessage.TokenMetaUpdates:type_name -> marketdata_messages.TokenMetaUpdate
+	26, // 57: marketdata_messages.PriceIndexMessage.CurrencyMetaUpdates:type_name -> marketdata_messages.CurrencyMetaUpdate
+	58, // [58:58] is the sub-list for method output_type
+	58, // [58:58] is the sub-list for method input_type
+	58, // [58:58] is the sub-list for extension type_name
+	58, // [58:58] is the sub-list for extension extendee
+	0,  // [0:58] is the sub-list for field type_name
 }
 
 func init() { file_market_price_index_proto_init() }
@@ -2804,7 +2935,7 @@ func file_market_price_index_proto_init() {
 			GoPackagePath: reflect.TypeOf(x{}).PkgPath(),
 			RawDescriptor: unsafe.Slice(unsafe.StringData(file_market_price_index_proto_rawDesc), len(file_market_price_index_proto_rawDesc)),
 			NumEnums:      0,
-			NumMessages:   27,
+			NumMessages:   28,
 			NumExtensions: 0,
 			NumServices:   0,
 		},
