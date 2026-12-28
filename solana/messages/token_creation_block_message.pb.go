@@ -95,21 +95,76 @@ func (TokenField) EnumDescriptor() ([]byte, []int) {
 	return file_solana_token_creation_block_message_proto_rawDescGZIP(), []int{0}
 }
 
+// LaunchKind is what a launchpad did with a token.
+type LaunchKind int32
+
+const (
+	LaunchKind_LaunchUnknown LaunchKind = 0
+	// LaunchStarted is the token put on sale on the launchpad's bonding curve.
+	LaunchKind_LaunchStarted LaunchKind = 1
+	// LaunchGraduated is the token moved off the curve, with the funds raised, to a DEX pool.
+	LaunchKind_LaunchGraduated LaunchKind = 2
+)
+
+// Enum value maps for LaunchKind.
+var (
+	LaunchKind_name = map[int32]string{
+		0: "LaunchUnknown",
+		1: "LaunchStarted",
+		2: "LaunchGraduated",
+	}
+	LaunchKind_value = map[string]int32{
+		"LaunchUnknown":   0,
+		"LaunchStarted":   1,
+		"LaunchGraduated": 2,
+	}
+)
+
+func (x LaunchKind) Enum() *LaunchKind {
+	p := new(LaunchKind)
+	*p = x
+	return p
+}
+
+func (x LaunchKind) String() string {
+	return protoimpl.X.EnumStringOf(x.Descriptor(), protoreflect.EnumNumber(x))
+}
+
+func (LaunchKind) Descriptor() protoreflect.EnumDescriptor {
+	return file_solana_token_creation_block_message_proto_enumTypes[1].Descriptor()
+}
+
+func (LaunchKind) Type() protoreflect.EnumType {
+	return &file_solana_token_creation_block_message_proto_enumTypes[1]
+}
+
+func (x LaunchKind) Number() protoreflect.EnumNumber {
+	return protoreflect.EnumNumber(x)
+}
+
+// Deprecated: Use LaunchKind.Descriptor instead.
+func (LaunchKind) EnumDescriptor() ([]byte, []int) {
+	return file_solana_token_creation_block_message_proto_rawDescGZIP(), []int{1}
+}
+
 // TokenCreationBlockMessage is a slot's token facts as the processor reads them from the slot's
 // transactions: every mint initialized (InitializeMint, InitializeMint2), every mint whose
-// authorities or metadata an instruction changed, and every mint closed. Only successful
-// transactions are read; a failed one gives nothing. Each fact holds what the instructions of its
-// own transaction say, never a value the processor kept from an earlier one, so a later change
-// cannot have made it stale.
+// authorities or metadata an instruction changed, every mint closed, and every token a launchpad
+// put on sale or moved to a pool. Only successful transactions are read; a failed one gives
+// nothing. Each fact holds what the instructions of its own transaction say, never a value the
+// processor kept from an earlier one, so a later change cannot have made it stale.
 // A slot can come in several messages, each with the header and the facts of some of the slot's
 // transactions; every message is published, with no fact when its transactions gave none, as the
 // slot's other parsed streams are. Facts are in the slot's order, by TransactionIndex.
 // Guide: streaming_processor_solana _docs/TOKEN_CREATIONS.md.
 type TokenCreationBlockMessage struct {
-	state         protoimpl.MessageState `protogen:"open.v1"`
-	Header        *BlockHeader           `protobuf:"bytes,1,opt,name=Header,proto3" json:"Header,omitempty"`
-	Creations     []*TokenCreation       `protobuf:"bytes,2,rep,name=Creations,proto3" json:"Creations,omitempty"`
-	Changes       []*TokenChange         `protobuf:"bytes,3,rep,name=Changes,proto3" json:"Changes,omitempty"`
+	state     protoimpl.MessageState `protogen:"open.v1"`
+	Header    *BlockHeader           `protobuf:"bytes,1,opt,name=Header,proto3" json:"Header,omitempty"`
+	Creations []*TokenCreation       `protobuf:"bytes,2,rep,name=Creations,proto3" json:"Creations,omitempty"`
+	Changes   []*TokenChange         `protobuf:"bytes,3,rep,name=Changes,proto3" json:"Changes,omitempty"`
+	// Launches are what the instructions of the launchpads the processor reads say of the tokens
+	// they sell: put on sale on a bonding curve, or moved from it to a DEX pool.
+	Launches      []*TokenLaunch `protobuf:"bytes,4,rep,name=Launches,proto3" json:"Launches,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -161,6 +216,13 @@ func (x *TokenCreationBlockMessage) GetCreations() []*TokenCreation {
 func (x *TokenCreationBlockMessage) GetChanges() []*TokenChange {
 	if x != nil {
 		return x.Changes
+	}
+	return nil
+}
+
+func (x *TokenCreationBlockMessage) GetLaunches() []*TokenLaunch {
+	if x != nil {
+		return x.Launches
 	}
 	return nil
 }
@@ -384,15 +446,200 @@ func (x *TokenChange) GetClosed() bool {
 	return false
 }
 
+// TokenLaunch is one step of a token's sale on a launchpad, as an instruction of the launchpad's
+// own program states it. It is keyed by (Signature, InstructionIndex).
+type TokenLaunch struct {
+	state            protoimpl.MessageState `protogen:"open.v1"`
+	TransactionIndex uint32                 `protobuf:"varint,1,opt,name=TransactionIndex,proto3" json:"TransactionIndex,omitempty"`
+	Signature        []byte                 `protobuf:"bytes,2,opt,name=Signature,proto3" json:"Signature,omitempty"`
+	FeePayer         []byte                 `protobuf:"bytes,3,opt,name=FeePayer,proto3" json:"FeePayer,omitempty"`
+	// InstructionIndex is the index of the launchpad's instruction among all the transaction's
+	// instructions, inner ones included, as ParsedIdlInstruction.Index.
+	InstructionIndex uint32     `protobuf:"varint,4,opt,name=InstructionIndex,proto3" json:"InstructionIndex,omitempty"`
+	Kind             LaunchKind `protobuf:"varint,5,opt,name=Kind,proto3,enum=solana_messages.LaunchKind" json:"Kind,omitempty"`
+	// Currency holds the address of the mint the launchpad sells, and ProgramAddress and Decimals
+	// when the transaction shows them (it created the mint, or has a token balance of it). Multiplier
+	// is 1; every other field is empty and says nothing.
+	Currency *Currency `protobuf:"bytes,6,opt,name=Currency,proto3" json:"Currency,omitempty"`
+	// ProtocolName is the launchpad as the trades on its curve name it, DexInfo.ProtocolName, such
+	// as pump.
+	ProtocolName string `protobuf:"bytes,7,opt,name=ProtocolName,proto3" json:"ProtocolName,omitempty"`
+	// Launchpad is the launchpad's program.
+	Launchpad []byte `protobuf:"bytes,8,opt,name=Launchpad,proto3" json:"Launchpad,omitempty"`
+	// Pool is the pool the token moved to, for LaunchGraduated. Absent for LaunchStarted.
+	Pool          *LaunchPool `protobuf:"bytes,9,opt,name=Pool,proto3" json:"Pool,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *TokenLaunch) Reset() {
+	*x = TokenLaunch{}
+	mi := &file_solana_token_creation_block_message_proto_msgTypes[3]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *TokenLaunch) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*TokenLaunch) ProtoMessage() {}
+
+func (x *TokenLaunch) ProtoReflect() protoreflect.Message {
+	mi := &file_solana_token_creation_block_message_proto_msgTypes[3]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use TokenLaunch.ProtoReflect.Descriptor instead.
+func (*TokenLaunch) Descriptor() ([]byte, []int) {
+	return file_solana_token_creation_block_message_proto_rawDescGZIP(), []int{3}
+}
+
+func (x *TokenLaunch) GetTransactionIndex() uint32 {
+	if x != nil {
+		return x.TransactionIndex
+	}
+	return 0
+}
+
+func (x *TokenLaunch) GetSignature() []byte {
+	if x != nil {
+		return x.Signature
+	}
+	return nil
+}
+
+func (x *TokenLaunch) GetFeePayer() []byte {
+	if x != nil {
+		return x.FeePayer
+	}
+	return nil
+}
+
+func (x *TokenLaunch) GetInstructionIndex() uint32 {
+	if x != nil {
+		return x.InstructionIndex
+	}
+	return 0
+}
+
+func (x *TokenLaunch) GetKind() LaunchKind {
+	if x != nil {
+		return x.Kind
+	}
+	return LaunchKind_LaunchUnknown
+}
+
+func (x *TokenLaunch) GetCurrency() *Currency {
+	if x != nil {
+		return x.Currency
+	}
+	return nil
+}
+
+func (x *TokenLaunch) GetProtocolName() string {
+	if x != nil {
+		return x.ProtocolName
+	}
+	return ""
+}
+
+func (x *TokenLaunch) GetLaunchpad() []byte {
+	if x != nil {
+		return x.Launchpad
+	}
+	return nil
+}
+
+func (x *TokenLaunch) GetPool() *LaunchPool {
+	if x != nil {
+		return x.Pool
+	}
+	return nil
+}
+
+// LaunchPool is a DEX pool as the trades on it name it.
+type LaunchPool struct {
+	state protoimpl.MessageState `protogen:"open.v1"`
+	// Address is the pool's account, DexMarket.MarketAddress of its trades.
+	Address []byte `protobuf:"bytes,1,opt,name=Address,proto3" json:"Address,omitempty"`
+	// ProgramAddress is the pool's program.
+	ProgramAddress []byte `protobuf:"bytes,2,opt,name=ProgramAddress,proto3" json:"ProgramAddress,omitempty"`
+	// ProtocolName is the pool's DEX as DexInfo.ProtocolName gives it, such as pump_amm; empty when
+	// the pool program's instruction was decoded with no IDL.
+	ProtocolName  string `protobuf:"bytes,3,opt,name=ProtocolName,proto3" json:"ProtocolName,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *LaunchPool) Reset() {
+	*x = LaunchPool{}
+	mi := &file_solana_token_creation_block_message_proto_msgTypes[4]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *LaunchPool) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*LaunchPool) ProtoMessage() {}
+
+func (x *LaunchPool) ProtoReflect() protoreflect.Message {
+	mi := &file_solana_token_creation_block_message_proto_msgTypes[4]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use LaunchPool.ProtoReflect.Descriptor instead.
+func (*LaunchPool) Descriptor() ([]byte, []int) {
+	return file_solana_token_creation_block_message_proto_rawDescGZIP(), []int{4}
+}
+
+func (x *LaunchPool) GetAddress() []byte {
+	if x != nil {
+		return x.Address
+	}
+	return nil
+}
+
+func (x *LaunchPool) GetProgramAddress() []byte {
+	if x != nil {
+		return x.ProgramAddress
+	}
+	return nil
+}
+
+func (x *LaunchPool) GetProtocolName() string {
+	if x != nil {
+		return x.ProtocolName
+	}
+	return ""
+}
+
 var File_solana_token_creation_block_message_proto protoreflect.FileDescriptor
 
 const file_solana_token_creation_block_message_proto_rawDesc = "" +
 	"\n" +
-	")solana/token_creation_block_message.proto\x12\x0fsolana_messages\x1a\x1asolana/block_message.proto\x1a solana/token_block_message.proto\"\xc7\x01\n" +
+	")solana/token_creation_block_message.proto\x12\x0fsolana_messages\x1a\x1asolana/block_message.proto\x1a solana/token_block_message.proto\"\x81\x02\n" +
 	"\x19TokenCreationBlockMessage\x124\n" +
 	"\x06Header\x18\x01 \x01(\v2\x1c.solana_messages.BlockHeaderR\x06Header\x12<\n" +
 	"\tCreations\x18\x02 \x03(\v2\x1e.solana_messages.TokenCreationR\tCreations\x126\n" +
-	"\aChanges\x18\x03 \x03(\v2\x1c.solana_messages.TokenChangeR\aChanges\"\x8a\x02\n" +
+	"\aChanges\x18\x03 \x03(\v2\x1c.solana_messages.TokenChangeR\aChanges\x128\n" +
+	"\bLaunches\x18\x04 \x03(\v2\x1c.solana_messages.TokenLaunchR\bLaunches\"\x8a\x02\n" +
 	"\rTokenCreation\x12*\n" +
 	"\x10TransactionIndex\x18\x01 \x01(\rR\x10TransactionIndex\x12\x1c\n" +
 	"\tSignature\x18\x02 \x01(\fR\tSignature\x12\x1a\n" +
@@ -408,7 +655,22 @@ const file_solana_token_creation_block_message_proto_rawDesc = "" +
 	"\x10InstructionIndex\x18\x04 \x01(\rR\x10InstructionIndex\x125\n" +
 	"\bCurrency\x18\x05 \x01(\v2\x19.solana_messages.CurrencyR\bCurrency\x125\n" +
 	"\aChanged\x18\x06 \x03(\x0e2\x1b.solana_messages.TokenFieldR\aChanged\x12\x16\n" +
-	"\x06Closed\x18\a \x01(\bR\x06Closed*\xf3\x01\n" +
+	"\x06Closed\x18\a \x01(\bR\x06Closed\"\xfa\x02\n" +
+	"\vTokenLaunch\x12*\n" +
+	"\x10TransactionIndex\x18\x01 \x01(\rR\x10TransactionIndex\x12\x1c\n" +
+	"\tSignature\x18\x02 \x01(\fR\tSignature\x12\x1a\n" +
+	"\bFeePayer\x18\x03 \x01(\fR\bFeePayer\x12*\n" +
+	"\x10InstructionIndex\x18\x04 \x01(\rR\x10InstructionIndex\x12/\n" +
+	"\x04Kind\x18\x05 \x01(\x0e2\x1b.solana_messages.LaunchKindR\x04Kind\x125\n" +
+	"\bCurrency\x18\x06 \x01(\v2\x19.solana_messages.CurrencyR\bCurrency\x12\"\n" +
+	"\fProtocolName\x18\a \x01(\tR\fProtocolName\x12\x1c\n" +
+	"\tLaunchpad\x18\b \x01(\fR\tLaunchpad\x12/\n" +
+	"\x04Pool\x18\t \x01(\v2\x1b.solana_messages.LaunchPoolR\x04Pool\"r\n" +
+	"\n" +
+	"LaunchPool\x12\x18\n" +
+	"\aAddress\x18\x01 \x01(\fR\aAddress\x12&\n" +
+	"\x0eProgramAddress\x18\x02 \x01(\fR\x0eProgramAddress\x12\"\n" +
+	"\fProtocolName\x18\x03 \x01(\tR\fProtocolName*\xf3\x01\n" +
 	"\n" +
 	"TokenField\x12\x15\n" +
 	"\x11TokenFieldUnknown\x10\x00\x12\x12\n" +
@@ -419,7 +681,12 @@ const file_solana_token_creation_block_message_proto_rawDesc = "" +
 	"\x19TokenFieldFreezeAuthority\x10\x05\x12\x1d\n" +
 	"\x19TokenFieldUpdateAuthority\x10\x06\x12\x1d\n" +
 	"\x19TokenFieldMetadataAddress\x10\a\x12\x17\n" +
-	"\x13TokenFieldIsMutable\x10\bb\x06proto3"
+	"\x13TokenFieldIsMutable\x10\b*G\n" +
+	"\n" +
+	"LaunchKind\x12\x11\n" +
+	"\rLaunchUnknown\x10\x00\x12\x11\n" +
+	"\rLaunchStarted\x10\x01\x12\x13\n" +
+	"\x0fLaunchGraduated\x10\x02b\x06proto3"
 
 var (
 	file_solana_token_creation_block_message_proto_rawDescOnce sync.Once
@@ -433,28 +700,35 @@ func file_solana_token_creation_block_message_proto_rawDescGZIP() []byte {
 	return file_solana_token_creation_block_message_proto_rawDescData
 }
 
-var file_solana_token_creation_block_message_proto_enumTypes = make([]protoimpl.EnumInfo, 1)
-var file_solana_token_creation_block_message_proto_msgTypes = make([]protoimpl.MessageInfo, 3)
+var file_solana_token_creation_block_message_proto_enumTypes = make([]protoimpl.EnumInfo, 2)
+var file_solana_token_creation_block_message_proto_msgTypes = make([]protoimpl.MessageInfo, 5)
 var file_solana_token_creation_block_message_proto_goTypes = []any{
 	(TokenField)(0),                   // 0: solana_messages.TokenField
-	(*TokenCreationBlockMessage)(nil), // 1: solana_messages.TokenCreationBlockMessage
-	(*TokenCreation)(nil),             // 2: solana_messages.TokenCreation
-	(*TokenChange)(nil),               // 3: solana_messages.TokenChange
-	(*BlockHeader)(nil),               // 4: solana_messages.BlockHeader
-	(*Currency)(nil),                  // 5: solana_messages.Currency
+	(LaunchKind)(0),                   // 1: solana_messages.LaunchKind
+	(*TokenCreationBlockMessage)(nil), // 2: solana_messages.TokenCreationBlockMessage
+	(*TokenCreation)(nil),             // 3: solana_messages.TokenCreation
+	(*TokenChange)(nil),               // 4: solana_messages.TokenChange
+	(*TokenLaunch)(nil),               // 5: solana_messages.TokenLaunch
+	(*LaunchPool)(nil),                // 6: solana_messages.LaunchPool
+	(*BlockHeader)(nil),               // 7: solana_messages.BlockHeader
+	(*Currency)(nil),                  // 8: solana_messages.Currency
 }
 var file_solana_token_creation_block_message_proto_depIdxs = []int32{
-	4, // 0: solana_messages.TokenCreationBlockMessage.Header:type_name -> solana_messages.BlockHeader
-	2, // 1: solana_messages.TokenCreationBlockMessage.Creations:type_name -> solana_messages.TokenCreation
-	3, // 2: solana_messages.TokenCreationBlockMessage.Changes:type_name -> solana_messages.TokenChange
-	5, // 3: solana_messages.TokenCreation.Currency:type_name -> solana_messages.Currency
-	5, // 4: solana_messages.TokenChange.Currency:type_name -> solana_messages.Currency
-	0, // 5: solana_messages.TokenChange.Changed:type_name -> solana_messages.TokenField
-	6, // [6:6] is the sub-list for method output_type
-	6, // [6:6] is the sub-list for method input_type
-	6, // [6:6] is the sub-list for extension type_name
-	6, // [6:6] is the sub-list for extension extendee
-	0, // [0:6] is the sub-list for field type_name
+	7,  // 0: solana_messages.TokenCreationBlockMessage.Header:type_name -> solana_messages.BlockHeader
+	3,  // 1: solana_messages.TokenCreationBlockMessage.Creations:type_name -> solana_messages.TokenCreation
+	4,  // 2: solana_messages.TokenCreationBlockMessage.Changes:type_name -> solana_messages.TokenChange
+	5,  // 3: solana_messages.TokenCreationBlockMessage.Launches:type_name -> solana_messages.TokenLaunch
+	8,  // 4: solana_messages.TokenCreation.Currency:type_name -> solana_messages.Currency
+	8,  // 5: solana_messages.TokenChange.Currency:type_name -> solana_messages.Currency
+	0,  // 6: solana_messages.TokenChange.Changed:type_name -> solana_messages.TokenField
+	1,  // 7: solana_messages.TokenLaunch.Kind:type_name -> solana_messages.LaunchKind
+	8,  // 8: solana_messages.TokenLaunch.Currency:type_name -> solana_messages.Currency
+	6,  // 9: solana_messages.TokenLaunch.Pool:type_name -> solana_messages.LaunchPool
+	10, // [10:10] is the sub-list for method output_type
+	10, // [10:10] is the sub-list for method input_type
+	10, // [10:10] is the sub-list for extension type_name
+	10, // [10:10] is the sub-list for extension extendee
+	0,  // [0:10] is the sub-list for field type_name
 }
 
 func init() { file_solana_token_creation_block_message_proto_init() }
@@ -469,8 +743,8 @@ func file_solana_token_creation_block_message_proto_init() {
 		File: protoimpl.DescBuilder{
 			GoPackagePath: reflect.TypeOf(x{}).PkgPath(),
 			RawDescriptor: unsafe.Slice(unsafe.StringData(file_solana_token_creation_block_message_proto_rawDesc), len(file_solana_token_creation_block_message_proto_rawDesc)),
-			NumEnums:      1,
-			NumMessages:   3,
+			NumEnums:      2,
+			NumMessages:   5,
 			NumExtensions: 0,
 			NumServices:   0,
 		},

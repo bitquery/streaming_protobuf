@@ -6,10 +6,10 @@ import "solana/token_block_message.proto";
 
 // TokenCreationBlockMessage is a slot's token facts as the processor reads them from the slot's
 // transactions: every mint initialized (InitializeMint, InitializeMint2), every mint whose
-// authorities or metadata an instruction changed, and every mint closed. Only successful
-// transactions are read; a failed one gives nothing. Each fact holds what the instructions of its
-// own transaction say, never a value the processor kept from an earlier one, so a later change
-// cannot have made it stale.
+// authorities or metadata an instruction changed, every mint closed, and every token a launchpad
+// put on sale or moved to a pool. Only successful transactions are read; a failed one gives
+// nothing. Each fact holds what the instructions of its own transaction say, never a value the
+// processor kept from an earlier one, so a later change cannot have made it stale.
 // A slot can come in several messages, each with the header and the facts of some of the slot's
 // transactions; every message is published, with no fact when its transactions gave none, as the
 // slot's other parsed streams are. Facts are in the slot's order, by TransactionIndex.
@@ -18,6 +18,9 @@ message TokenCreationBlockMessage {
   BlockHeader Header = 1;
   repeated TokenCreation Creations = 2;
   repeated TokenChange Changes = 3;
+  // Launches are what the instructions of the launchpads the processor reads say of the tokens
+  // they sell: put on sale on a bonding curve, or moved from it to a DEX pool.
+  repeated TokenLaunch Launches = 4;
 }
 
 // TokenCreation is one new mint. It is keyed by (Signature, Currency.MintAddress).
@@ -92,4 +95,47 @@ enum TokenField {
   TokenFieldUpdateAuthority = 6;
   TokenFieldMetadataAddress = 7;
   TokenFieldIsMutable = 8;
+}
+
+// LaunchKind is what a launchpad did with a token.
+enum LaunchKind {
+  LaunchUnknown = 0;
+  // LaunchStarted is the token put on sale on the launchpad's bonding curve.
+  LaunchStarted = 1;
+  // LaunchGraduated is the token moved off the curve, with the funds raised, to a DEX pool.
+  LaunchGraduated = 2;
+}
+
+// TokenLaunch is one step of a token's sale on a launchpad, as an instruction of the launchpad's
+// own program states it. It is keyed by (Signature, InstructionIndex).
+message TokenLaunch {
+  uint32 TransactionIndex = 1;
+  bytes Signature = 2;
+  bytes FeePayer = 3;
+  // InstructionIndex is the index of the launchpad's instruction among all the transaction's
+  // instructions, inner ones included, as ParsedIdlInstruction.Index.
+  uint32 InstructionIndex = 4;
+  LaunchKind Kind = 5;
+  // Currency holds the address of the mint the launchpad sells, and ProgramAddress and Decimals
+  // when the transaction shows them (it created the mint, or has a token balance of it). Multiplier
+  // is 1; every other field is empty and says nothing.
+  Currency Currency = 6;
+  // ProtocolName is the launchpad as the trades on its curve name it, DexInfo.ProtocolName, such
+  // as pump.
+  string ProtocolName = 7;
+  // Launchpad is the launchpad's program.
+  bytes Launchpad = 8;
+  // Pool is the pool the token moved to, for LaunchGraduated. Absent for LaunchStarted.
+  LaunchPool Pool = 9;
+}
+
+// LaunchPool is a DEX pool as the trades on it name it.
+message LaunchPool {
+  // Address is the pool's account, DexMarket.MarketAddress of its trades.
+  bytes Address = 1;
+  // ProgramAddress is the pool's program.
+  bytes ProgramAddress = 2;
+  // ProtocolName is the pool's DEX as DexInfo.ProtocolName gives it, such as pump_amm; empty when
+  // the pool program's instruction was decoded with no IDL.
+  string ProtocolName = 3;
 }
