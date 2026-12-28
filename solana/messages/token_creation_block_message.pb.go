@@ -271,6 +271,58 @@ func (LaunchKind) EnumDescriptor() ([]byte, []int) {
 	return file_solana_token_creation_block_message_proto_rawDescGZIP(), []int{2}
 }
 
+// CurveMeasure is what a launchpad counts to tell that a bonding curve is complete.
+type CurveMeasure int32
+
+const (
+	CurveMeasure_CurveMeasureUnknown CurveMeasure = 0
+	// CurveMeasureBaseSold: the curve is complete when it has sold the tokens it was given to sell.
+	CurveMeasure_CurveMeasureBaseSold CurveMeasure = 1
+	// CurveMeasureQuoteRaised: the curve is complete when it has raised its threshold in the quote.
+	CurveMeasure_CurveMeasureQuoteRaised CurveMeasure = 2
+)
+
+// Enum value maps for CurveMeasure.
+var (
+	CurveMeasure_name = map[int32]string{
+		0: "CurveMeasureUnknown",
+		1: "CurveMeasureBaseSold",
+		2: "CurveMeasureQuoteRaised",
+	}
+	CurveMeasure_value = map[string]int32{
+		"CurveMeasureUnknown":     0,
+		"CurveMeasureBaseSold":    1,
+		"CurveMeasureQuoteRaised": 2,
+	}
+)
+
+func (x CurveMeasure) Enum() *CurveMeasure {
+	p := new(CurveMeasure)
+	*p = x
+	return p
+}
+
+func (x CurveMeasure) String() string {
+	return protoimpl.X.EnumStringOf(x.Descriptor(), protoreflect.EnumNumber(x))
+}
+
+func (CurveMeasure) Descriptor() protoreflect.EnumDescriptor {
+	return file_solana_token_creation_block_message_proto_enumTypes[3].Descriptor()
+}
+
+func (CurveMeasure) Type() protoreflect.EnumType {
+	return &file_solana_token_creation_block_message_proto_enumTypes[3]
+}
+
+func (x CurveMeasure) Number() protoreflect.EnumNumber {
+	return protoreflect.EnumNumber(x)
+}
+
+// Deprecated: Use CurveMeasure.Descriptor instead.
+func (CurveMeasure) EnumDescriptor() ([]byte, []int) {
+	return file_solana_token_creation_block_message_proto_rawDescGZIP(), []int{3}
+}
+
 // TokenCreationBlockMessage is a slot's token facts as the processor reads them from the slot's
 // transactions: every mint initialized (InitializeMint, InitializeMint2), every mint whose
 // authorities or metadata an instruction changed, every mint closed, and every token a launchpad
@@ -288,7 +340,11 @@ type TokenCreationBlockMessage struct {
 	Changes   []*TokenChange         `protobuf:"bytes,3,rep,name=Changes,proto3" json:"Changes,omitempty"`
 	// Launches are what the instructions of the launchpads the processor reads say of the tokens
 	// they sell: put on sale on a bonding curve, or moved from it to a DEX pool.
-	Launches      []*TokenLaunch `protobuf:"bytes,4,rep,name=Launches,proto3" json:"Launches,omitempty"`
+	Launches []*TokenLaunch `protobuf:"bytes,4,rep,name=Launches,proto3" json:"Launches,omitempty"`
+	// Curves are how far the sale of a token on a launchpad's bonding curve stands, as the launchpad's
+	// own events and launching instructions state it: for each token the last statement of the
+	// transactions the message covers.
+	Curves        []*TokenCurve `protobuf:"bytes,5,rep,name=Curves,proto3" json:"Curves,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -347,6 +403,13 @@ func (x *TokenCreationBlockMessage) GetChanges() []*TokenChange {
 func (x *TokenCreationBlockMessage) GetLaunches() []*TokenLaunch {
 	if x != nil {
 		return x.Launches
+	}
+	return nil
+}
+
+func (x *TokenCreationBlockMessage) GetCurves() []*TokenCurve {
+	if x != nil {
+		return x.Curves
 	}
 	return nil
 }
@@ -934,16 +997,131 @@ func (x *LaunchPool) GetProtocolName() string {
 	return ""
 }
 
+// TokenCurve is how far the sale of a token on a launchpad's bonding curve stands after an
+// instruction of the launchpad's own program, in the units of Measure: raw units of the token for
+// CurveMeasureBaseSold, of the quote for CurveMeasureQuoteRaised. The instruction states some of
+// the three amounts and an amount it does not state is absent, never zero. A message carries one
+// TokenCurve for a token: Left and Filled of the last instruction that states either, and Size of
+// the last one that states it.
+type TokenCurve struct {
+	state protoimpl.MessageState `protogen:"open.v1"`
+	// TransactionIndex and InstructionIndex are those of the instruction that states Left or Filled,
+	// InstructionIndex among all the transaction's instructions, inner ones included, as
+	// ParsedIdlInstruction.Index.
+	TransactionIndex uint32 `protobuf:"varint,1,opt,name=TransactionIndex,proto3" json:"TransactionIndex,omitempty"`
+	InstructionIndex uint32 `protobuf:"varint,2,opt,name=InstructionIndex,proto3" json:"InstructionIndex,omitempty"`
+	// Mint is the token the curve sells.
+	Mint []byte `protobuf:"bytes,3,opt,name=Mint,proto3" json:"Mint,omitempty"`
+	// Launchpad is the launchpad's program.
+	Launchpad []byte       `protobuf:"bytes,4,opt,name=Launchpad,proto3" json:"Launchpad,omitempty"`
+	Measure   CurveMeasure `protobuf:"varint,5,opt,name=Measure,proto3,enum=solana_messages.CurveMeasure" json:"Measure,omitempty"`
+	// Left is what remains before the curve is complete.
+	Left *uint64 `protobuf:"varint,6,opt,name=Left,proto3,oneof" json:"Left,omitempty"`
+	// Filled is what the curve has sold or raised.
+	Filled *uint64 `protobuf:"varint,7,opt,name=Filled,proto3,oneof" json:"Filled,omitempty"`
+	// Size is the amount at which the curve is complete.
+	Size          *uint64 `protobuf:"varint,8,opt,name=Size,proto3,oneof" json:"Size,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *TokenCurve) Reset() {
+	*x = TokenCurve{}
+	mi := &file_solana_token_creation_block_message_proto_msgTypes[7]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *TokenCurve) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*TokenCurve) ProtoMessage() {}
+
+func (x *TokenCurve) ProtoReflect() protoreflect.Message {
+	mi := &file_solana_token_creation_block_message_proto_msgTypes[7]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use TokenCurve.ProtoReflect.Descriptor instead.
+func (*TokenCurve) Descriptor() ([]byte, []int) {
+	return file_solana_token_creation_block_message_proto_rawDescGZIP(), []int{7}
+}
+
+func (x *TokenCurve) GetTransactionIndex() uint32 {
+	if x != nil {
+		return x.TransactionIndex
+	}
+	return 0
+}
+
+func (x *TokenCurve) GetInstructionIndex() uint32 {
+	if x != nil {
+		return x.InstructionIndex
+	}
+	return 0
+}
+
+func (x *TokenCurve) GetMint() []byte {
+	if x != nil {
+		return x.Mint
+	}
+	return nil
+}
+
+func (x *TokenCurve) GetLaunchpad() []byte {
+	if x != nil {
+		return x.Launchpad
+	}
+	return nil
+}
+
+func (x *TokenCurve) GetMeasure() CurveMeasure {
+	if x != nil {
+		return x.Measure
+	}
+	return CurveMeasure_CurveMeasureUnknown
+}
+
+func (x *TokenCurve) GetLeft() uint64 {
+	if x != nil && x.Left != nil {
+		return *x.Left
+	}
+	return 0
+}
+
+func (x *TokenCurve) GetFilled() uint64 {
+	if x != nil && x.Filled != nil {
+		return *x.Filled
+	}
+	return 0
+}
+
+func (x *TokenCurve) GetSize() uint64 {
+	if x != nil && x.Size != nil {
+		return *x.Size
+	}
+	return 0
+}
+
 var File_solana_token_creation_block_message_proto protoreflect.FileDescriptor
 
 const file_solana_token_creation_block_message_proto_rawDesc = "" +
 	"\n" +
-	")solana/token_creation_block_message.proto\x12\x0fsolana_messages\x1a\x1asolana/block_message.proto\x1a solana/token_block_message.proto\"\x81\x02\n" +
+	")solana/token_creation_block_message.proto\x12\x0fsolana_messages\x1a\x1asolana/block_message.proto\x1a solana/token_block_message.proto\"\xb6\x02\n" +
 	"\x19TokenCreationBlockMessage\x124\n" +
 	"\x06Header\x18\x01 \x01(\v2\x1c.solana_messages.BlockHeaderR\x06Header\x12<\n" +
 	"\tCreations\x18\x02 \x03(\v2\x1e.solana_messages.TokenCreationR\tCreations\x126\n" +
 	"\aChanges\x18\x03 \x03(\v2\x1c.solana_messages.TokenChangeR\aChanges\x128\n" +
-	"\bLaunches\x18\x04 \x03(\v2\x1c.solana_messages.TokenLaunchR\bLaunches\"\xcc\x02\n" +
+	"\bLaunches\x18\x04 \x03(\v2\x1c.solana_messages.TokenLaunchR\bLaunches\x123\n" +
+	"\x06Curves\x18\x05 \x03(\v2\x1b.solana_messages.TokenCurveR\x06Curves\"\xcc\x02\n" +
 	"\rTokenCreation\x12*\n" +
 	"\x10TransactionIndex\x18\x01 \x01(\rR\x10TransactionIndex\x12\x1c\n" +
 	"\tSignature\x18\x02 \x01(\fR\tSignature\x12\x1a\n" +
@@ -990,7 +1168,20 @@ const file_solana_token_creation_block_message_proto_rawDesc = "" +
 	"LaunchPool\x12\x18\n" +
 	"\aAddress\x18\x01 \x01(\fR\aAddress\x12&\n" +
 	"\x0eProgramAddress\x18\x02 \x01(\fR\x0eProgramAddress\x12\"\n" +
-	"\fProtocolName\x18\x03 \x01(\tR\fProtocolName*\xe8\x04\n" +
+	"\fProtocolName\x18\x03 \x01(\tR\fProtocolName\"\xbb\x02\n" +
+	"\n" +
+	"TokenCurve\x12*\n" +
+	"\x10TransactionIndex\x18\x01 \x01(\rR\x10TransactionIndex\x12*\n" +
+	"\x10InstructionIndex\x18\x02 \x01(\rR\x10InstructionIndex\x12\x12\n" +
+	"\x04Mint\x18\x03 \x01(\fR\x04Mint\x12\x1c\n" +
+	"\tLaunchpad\x18\x04 \x01(\fR\tLaunchpad\x127\n" +
+	"\aMeasure\x18\x05 \x01(\x0e2\x1d.solana_messages.CurveMeasureR\aMeasure\x12\x17\n" +
+	"\x04Left\x18\x06 \x01(\x04H\x00R\x04Left\x88\x01\x01\x12\x1b\n" +
+	"\x06Filled\x18\a \x01(\x04H\x01R\x06Filled\x88\x01\x01\x12\x17\n" +
+	"\x04Size\x18\b \x01(\x04H\x02R\x04Size\x88\x01\x01B\a\n" +
+	"\x05_LeftB\t\n" +
+	"\a_FilledB\a\n" +
+	"\x05_Size*\xe8\x04\n" +
 	"\x0eTokenExtension\x12\x19\n" +
 	"\x15TokenExtensionUnknown\x10\x00\x12\x1d\n" +
 	"\x19TokenExtensionTransferFee\x10\x01\x12$\n" +
@@ -1031,7 +1222,11 @@ const file_solana_token_creation_block_message_proto_rawDesc = "" +
 	"LaunchKind\x12\x11\n" +
 	"\rLaunchUnknown\x10\x00\x12\x11\n" +
 	"\rLaunchStarted\x10\x01\x12\x13\n" +
-	"\x0fLaunchGraduated\x10\x02b\x06proto3"
+	"\x0fLaunchGraduated\x10\x02*^\n" +
+	"\fCurveMeasure\x12\x17\n" +
+	"\x13CurveMeasureUnknown\x10\x00\x12\x18\n" +
+	"\x14CurveMeasureBaseSold\x10\x01\x12\x1b\n" +
+	"\x17CurveMeasureQuoteRaised\x10\x02b\x06proto3"
 
 var (
 	file_solana_token_creation_block_message_proto_rawDescOnce sync.Once
@@ -1045,43 +1240,47 @@ func file_solana_token_creation_block_message_proto_rawDescGZIP() []byte {
 	return file_solana_token_creation_block_message_proto_rawDescData
 }
 
-var file_solana_token_creation_block_message_proto_enumTypes = make([]protoimpl.EnumInfo, 3)
-var file_solana_token_creation_block_message_proto_msgTypes = make([]protoimpl.MessageInfo, 7)
+var file_solana_token_creation_block_message_proto_enumTypes = make([]protoimpl.EnumInfo, 4)
+var file_solana_token_creation_block_message_proto_msgTypes = make([]protoimpl.MessageInfo, 8)
 var file_solana_token_creation_block_message_proto_goTypes = []any{
 	(TokenExtension)(0),               // 0: solana_messages.TokenExtension
 	(TokenField)(0),                   // 1: solana_messages.TokenField
 	(LaunchKind)(0),                   // 2: solana_messages.LaunchKind
-	(*TokenCreationBlockMessage)(nil), // 3: solana_messages.TokenCreationBlockMessage
-	(*TokenCreation)(nil),             // 4: solana_messages.TokenCreation
-	(*TokenChange)(nil),               // 5: solana_messages.TokenChange
-	(*TokenExtensions)(nil),           // 6: solana_messages.TokenExtensions
-	(*TokenTransferFee)(nil),          // 7: solana_messages.TokenTransferFee
-	(*TokenLaunch)(nil),               // 8: solana_messages.TokenLaunch
-	(*LaunchPool)(nil),                // 9: solana_messages.LaunchPool
-	(*BlockHeader)(nil),               // 10: solana_messages.BlockHeader
-	(*Currency)(nil),                  // 11: solana_messages.Currency
+	(CurveMeasure)(0),                 // 3: solana_messages.CurveMeasure
+	(*TokenCreationBlockMessage)(nil), // 4: solana_messages.TokenCreationBlockMessage
+	(*TokenCreation)(nil),             // 5: solana_messages.TokenCreation
+	(*TokenChange)(nil),               // 6: solana_messages.TokenChange
+	(*TokenExtensions)(nil),           // 7: solana_messages.TokenExtensions
+	(*TokenTransferFee)(nil),          // 8: solana_messages.TokenTransferFee
+	(*TokenLaunch)(nil),               // 9: solana_messages.TokenLaunch
+	(*LaunchPool)(nil),                // 10: solana_messages.LaunchPool
+	(*TokenCurve)(nil),                // 11: solana_messages.TokenCurve
+	(*BlockHeader)(nil),               // 12: solana_messages.BlockHeader
+	(*Currency)(nil),                  // 13: solana_messages.Currency
 }
 var file_solana_token_creation_block_message_proto_depIdxs = []int32{
-	10, // 0: solana_messages.TokenCreationBlockMessage.Header:type_name -> solana_messages.BlockHeader
-	4,  // 1: solana_messages.TokenCreationBlockMessage.Creations:type_name -> solana_messages.TokenCreation
-	5,  // 2: solana_messages.TokenCreationBlockMessage.Changes:type_name -> solana_messages.TokenChange
-	8,  // 3: solana_messages.TokenCreationBlockMessage.Launches:type_name -> solana_messages.TokenLaunch
-	11, // 4: solana_messages.TokenCreation.Currency:type_name -> solana_messages.Currency
-	6,  // 5: solana_messages.TokenCreation.Extensions:type_name -> solana_messages.TokenExtensions
-	11, // 6: solana_messages.TokenChange.Currency:type_name -> solana_messages.Currency
-	1,  // 7: solana_messages.TokenChange.Changed:type_name -> solana_messages.TokenField
-	6,  // 8: solana_messages.TokenChange.Extensions:type_name -> solana_messages.TokenExtensions
-	0,  // 9: solana_messages.TokenExtensions.Kinds:type_name -> solana_messages.TokenExtension
-	7,  // 10: solana_messages.TokenExtensions.TransferFee:type_name -> solana_messages.TokenTransferFee
-	1,  // 11: solana_messages.TokenExtensions.Values:type_name -> solana_messages.TokenField
-	2,  // 12: solana_messages.TokenLaunch.Kind:type_name -> solana_messages.LaunchKind
-	11, // 13: solana_messages.TokenLaunch.Currency:type_name -> solana_messages.Currency
-	9,  // 14: solana_messages.TokenLaunch.Pool:type_name -> solana_messages.LaunchPool
-	15, // [15:15] is the sub-list for method output_type
-	15, // [15:15] is the sub-list for method input_type
-	15, // [15:15] is the sub-list for extension type_name
-	15, // [15:15] is the sub-list for extension extendee
-	0,  // [0:15] is the sub-list for field type_name
+	12, // 0: solana_messages.TokenCreationBlockMessage.Header:type_name -> solana_messages.BlockHeader
+	5,  // 1: solana_messages.TokenCreationBlockMessage.Creations:type_name -> solana_messages.TokenCreation
+	6,  // 2: solana_messages.TokenCreationBlockMessage.Changes:type_name -> solana_messages.TokenChange
+	9,  // 3: solana_messages.TokenCreationBlockMessage.Launches:type_name -> solana_messages.TokenLaunch
+	11, // 4: solana_messages.TokenCreationBlockMessage.Curves:type_name -> solana_messages.TokenCurve
+	13, // 5: solana_messages.TokenCreation.Currency:type_name -> solana_messages.Currency
+	7,  // 6: solana_messages.TokenCreation.Extensions:type_name -> solana_messages.TokenExtensions
+	13, // 7: solana_messages.TokenChange.Currency:type_name -> solana_messages.Currency
+	1,  // 8: solana_messages.TokenChange.Changed:type_name -> solana_messages.TokenField
+	7,  // 9: solana_messages.TokenChange.Extensions:type_name -> solana_messages.TokenExtensions
+	0,  // 10: solana_messages.TokenExtensions.Kinds:type_name -> solana_messages.TokenExtension
+	8,  // 11: solana_messages.TokenExtensions.TransferFee:type_name -> solana_messages.TokenTransferFee
+	1,  // 12: solana_messages.TokenExtensions.Values:type_name -> solana_messages.TokenField
+	2,  // 13: solana_messages.TokenLaunch.Kind:type_name -> solana_messages.LaunchKind
+	13, // 14: solana_messages.TokenLaunch.Currency:type_name -> solana_messages.Currency
+	10, // 15: solana_messages.TokenLaunch.Pool:type_name -> solana_messages.LaunchPool
+	3,  // 16: solana_messages.TokenCurve.Measure:type_name -> solana_messages.CurveMeasure
+	17, // [17:17] is the sub-list for method output_type
+	17, // [17:17] is the sub-list for method input_type
+	17, // [17:17] is the sub-list for extension type_name
+	17, // [17:17] is the sub-list for extension extendee
+	0,  // [0:17] is the sub-list for field type_name
 }
 
 func init() { file_solana_token_creation_block_message_proto_init() }
@@ -1091,13 +1290,14 @@ func file_solana_token_creation_block_message_proto_init() {
 	}
 	file_solana_block_message_proto_init()
 	file_solana_token_block_message_proto_init()
+	file_solana_token_creation_block_message_proto_msgTypes[7].OneofWrappers = []any{}
 	type x struct{}
 	out := protoimpl.TypeBuilder{
 		File: protoimpl.DescBuilder{
 			GoPackagePath: reflect.TypeOf(x{}).PkgPath(),
 			RawDescriptor: unsafe.Slice(unsafe.StringData(file_solana_token_creation_block_message_proto_rawDesc), len(file_solana_token_creation_block_message_proto_rawDesc)),
-			NumEnums:      3,
-			NumMessages:   7,
+			NumEnums:      4,
+			NumMessages:   8,
 			NumExtensions: 0,
 			NumServices:   0,
 		},

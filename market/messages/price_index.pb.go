@@ -2280,8 +2280,18 @@ type Launchpad struct {
 	// GraduatedProtocol is that pool's DEX as the trades on it name it, Market.Protocol, such as
 	// uniswap_v2. Empty when it is not known.
 	GraduatedProtocol string `protobuf:"bytes,7,opt,name=GraduatedProtocol,proto3" json:"GraduatedProtocol,omitempty"`
-	unknownFields     protoimpl.UnknownFields
-	sizeCache         protoimpl.SizeCache
+	// CurveProgress is how far the launchpad's bonding curve is to complete, in percent from 0 to 100,
+	// as the launchpad's own events state it; 100 once State is graduated. It says something only
+	// beside a CurveMeasure: without one the node does not know it and it is 0.
+	CurveProgress float32 `protobuf:"fixed32,8,opt,name=CurveProgress,proto3" json:"CurveProgress,omitempty"`
+	// CurveMeasure is what CurveProgress is a share of: base_sold, the tokens the curve was given to
+	// sell, or quote_raised, the amount of the quote at which the launchpad moves the token to a pool;
+	// graduated for a token that left a curve whose events the node did not see, where the share is
+	// 100 of either. Empty when the node does not know the curve's progress, and for a launchpad with
+	// no curve.
+	CurveMeasure  string `protobuf:"bytes,9,opt,name=CurveMeasure,proto3" json:"CurveMeasure,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
 }
 
 func (x *Launchpad) Reset() {
@@ -2359,6 +2369,20 @@ func (x *Launchpad) GetGraduatedTransaction() string {
 func (x *Launchpad) GetGraduatedProtocol() string {
 	if x != nil {
 		return x.GraduatedProtocol
+	}
+	return ""
+}
+
+func (x *Launchpad) GetCurveProgress() float32 {
+	if x != nil {
+		return x.CurveProgress
+	}
+	return 0
+}
+
+func (x *Launchpad) GetCurveMeasure() string {
+	if x != nil {
+		return x.CurveMeasure
 	}
 	return ""
 }
@@ -2779,7 +2803,7 @@ const file_market_price_index_proto_rawDesc = "" +
 	"\x12MintAuthorityState\x18\x18 \x01(\tR\x12MintAuthorityState\x122\n" +
 	"\x14FreezeAuthorityState\x18\x19 \x01(\tR\x14FreezeAuthorityState\x122\n" +
 	"\x14UpdateAuthorityState\x18\x1a \x01(\tR\x14UpdateAuthorityStateJ\x04\b\n" +
-	"\x10\vJ\x04\b\v\x10\fJ\x04\b\x13\x10\x14J\x04\b\x14\x10\x15\"\xf9\x01\n" +
+	"\x10\vJ\x04\b\v\x10\fJ\x04\b\x13\x10\x14J\x04\b\x14\x10\x15\"\xc3\x02\n" +
 	"\tLaunchpad\x12\x12\n" +
 	"\x04Name\x18\x01 \x01(\tR\x04Name\x12\x18\n" +
 	"\aAddress\x18\x02 \x01(\tR\aAddress\x12\x14\n" +
@@ -2787,7 +2811,9 @@ const file_market_price_index_proto_rawDesc = "" +
 	"\vGraduatedAt\x18\x04 \x01(\rR\vGraduatedAt\x12$\n" +
 	"\rGraduatedPool\x18\x05 \x01(\tR\rGraduatedPool\x122\n" +
 	"\x14GraduatedTransaction\x18\x06 \x01(\tR\x14GraduatedTransaction\x12,\n" +
-	"\x11GraduatedProtocol\x18\a \x01(\tR\x11GraduatedProtocol\"r\n" +
+	"\x11GraduatedProtocol\x18\a \x01(\tR\x11GraduatedProtocol\x12$\n" +
+	"\rCurveProgress\x18\b \x01(\x02R\rCurveProgress\x12\"\n" +
+	"\fCurveMeasure\x18\t \x01(\tR\fCurveMeasure\"r\n" +
 	"\fRwaReference\x12 \n" +
 	"\vLegalEntity\x18\x01 \x01(\tR\vLegalEntity\x12\"\n" +
 	"\fJurisdiction\x18\x02 \x01(\tR\fJurisdiction\x12\x1c\n" +

@@ -21,6 +21,10 @@ message TokenCreationBlockMessage {
   // Launches are what the instructions of the launchpads the processor reads say of the tokens
   // they sell: put on sale on a bonding curve, or moved from it to a DEX pool.
   repeated TokenLaunch Launches = 4;
+  // Curves are how far the sale of a token on a launchpad's bonding curve stands, as the launchpad's
+  // own events and launching instructions state it: for each token the last statement of the
+  // transactions the message covers.
+  repeated TokenCurve Curves = 5;
 }
 
 // TokenCreation is one new mint. It is keyed by (Signature, Currency.MintAddress).
@@ -225,4 +229,38 @@ message LaunchPool {
   // ProtocolName is the pool's DEX as DexInfo.ProtocolName gives it, such as pump_amm; empty when
   // the pool program's instruction was decoded with no IDL.
   string ProtocolName = 3;
+}
+
+// CurveMeasure is what a launchpad counts to tell that a bonding curve is complete.
+enum CurveMeasure {
+  CurveMeasureUnknown = 0;
+  // CurveMeasureBaseSold: the curve is complete when it has sold the tokens it was given to sell.
+  CurveMeasureBaseSold = 1;
+  // CurveMeasureQuoteRaised: the curve is complete when it has raised its threshold in the quote.
+  CurveMeasureQuoteRaised = 2;
+}
+
+// TokenCurve is how far the sale of a token on a launchpad's bonding curve stands after an
+// instruction of the launchpad's own program, in the units of Measure: raw units of the token for
+// CurveMeasureBaseSold, of the quote for CurveMeasureQuoteRaised. The instruction states some of
+// the three amounts and an amount it does not state is absent, never zero. A message carries one
+// TokenCurve for a token: Left and Filled of the last instruction that states either, and Size of
+// the last one that states it.
+message TokenCurve {
+  // TransactionIndex and InstructionIndex are those of the instruction that states Left or Filled,
+  // InstructionIndex among all the transaction's instructions, inner ones included, as
+  // ParsedIdlInstruction.Index.
+  uint32 TransactionIndex = 1;
+  uint32 InstructionIndex = 2;
+  // Mint is the token the curve sells.
+  bytes Mint = 3;
+  // Launchpad is the launchpad's program.
+  bytes Launchpad = 4;
+  CurveMeasure Measure = 5;
+  // Left is what remains before the curve is complete.
+  optional uint64 Left = 6;
+  // Filled is what the curve has sold or raised.
+  optional uint64 Filled = 7;
+  // Size is the amount at which the curve is complete.
+  optional uint64 Size = 8;
 }

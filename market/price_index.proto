@@ -440,6 +440,16 @@ message Launchpad {
   // GraduatedProtocol is that pool's DEX as the trades on it name it, Market.Protocol, such as
   // uniswap_v2. Empty when it is not known.
   string GraduatedProtocol = 7;
+  // CurveProgress is how far the launchpad's bonding curve is to complete, in percent from 0 to 100,
+  // as the launchpad's own events state it; 100 once State is graduated. It says something only
+  // beside a CurveMeasure: without one the node does not know it and it is 0.
+  float CurveProgress = 8;
+  // CurveMeasure is what CurveProgress is a share of: base_sold, the tokens the curve was given to
+  // sell, or quote_raised, the amount of the quote at which the launchpad moves the token to a pool;
+  // graduated for a token that left a curve whose events the node did not see, where the share is
+  // 100 of either. Empty when the node does not know the curve's progress, and for a launchpad with
+  // no curve.
+  string CurveMeasure = 9;
 }
 
 // RwaReference is what a tokenized asset's issuer says of itself in its public documents. None of it
