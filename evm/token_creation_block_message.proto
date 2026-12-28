@@ -29,6 +29,9 @@ message TokenCreationBlockMessage {
   // sell: put on sale on a curve, moved to a DEX pool, or put straight into one. They are in the order
   // of the block's logs.
   repeated TokenLaunch Launches = 6;
+  // Curves are how far the bonding curves of the launchpads the processor reads stand after this
+  // block, by the launchpads' own logs: one for a token, in the order of the logs they are of.
+  repeated TokenCurve Curves = 7;
 }
 
 // TokenCreation is one new token. It is keyed by (TransactionHeader.Hash, CallIndex).
@@ -77,6 +80,42 @@ message TokenLaunch {
   // Pool is the pool the token graduated to, or was put into. Absent for LaunchStarted, and for the
   // others when the transaction's logs name no pool of the token.
   LaunchPool Pool = 7;
+}
+
+// CurveMeasure is what a launchpad counts to tell that a bonding curve is complete.
+enum CurveMeasure {
+  CurveMeasureUnknown = 0;
+  // CurveMeasureBaseSold: the curve is complete when it has sold the tokens it was given to sell.
+  CurveMeasureBaseSold = 1;
+  // CurveMeasureQuoteRaised: the curve is complete when it has raised its threshold in the quote.
+  CurveMeasureQuoteRaised = 2;
+}
+
+// TokenCurve is how far the sale of a token on a launchpad's bonding curve stands after a log of the
+// launchpad's own contract, in the units of Measure: raw units of the token for CurveMeasureBaseSold,
+// of the quote for CurveMeasureQuoteRaised. A launchpad that logs the share alone, as flap does, gives
+// it as Filled of a Size that is the share's unit, 1e18. An amount is a whole number, big-endian
+// without leading zeros, so zero is present and empty; an amount the log does not give is absent. A
+// message carries one TokenCurve for a token, that of the block's last log that states the token's
+// curve. Left or Filled above zero comes with Size, and is not above it.
+message TokenCurve {
+  // TransactionIndex is the index in the block of the log's transaction, and LogIndex the log's
+  // index in the block, as LogHeader.Index.
+  uint32 TransactionIndex = 1;
+  uint32 LogIndex = 2;
+  // Token is the token the curve sells.
+  bytes Token = 3;
+  // ProtocolName is the launchpad as TokenLaunch.ProtocolName gives it, such as flap_v5.
+  string ProtocolName = 4;
+  // Launchpad is the launchpad's contract, as TokenLaunch.Launchpad gives it.
+  bytes Launchpad = 5;
+  CurveMeasure Measure = 6;
+  // Left is what remains before the curve is complete.
+  optional bytes Left = 7;
+  // Filled is what the curve has sold or raised.
+  optional bytes Filled = 8;
+  // Size is the amount at which the curve is complete.
+  optional bytes Size = 9;
 }
 
 // LaunchPool is a DEX pool as the trades on it name it.

@@ -78,6 +78,58 @@ func (LaunchKind) EnumDescriptor() ([]byte, []int) {
 	return file_evm_token_creation_block_message_proto_rawDescGZIP(), []int{0}
 }
 
+// CurveMeasure is what a launchpad counts to tell that a bonding curve is complete.
+type CurveMeasure int32
+
+const (
+	CurveMeasure_CurveMeasureUnknown CurveMeasure = 0
+	// CurveMeasureBaseSold: the curve is complete when it has sold the tokens it was given to sell.
+	CurveMeasure_CurveMeasureBaseSold CurveMeasure = 1
+	// CurveMeasureQuoteRaised: the curve is complete when it has raised its threshold in the quote.
+	CurveMeasure_CurveMeasureQuoteRaised CurveMeasure = 2
+)
+
+// Enum value maps for CurveMeasure.
+var (
+	CurveMeasure_name = map[int32]string{
+		0: "CurveMeasureUnknown",
+		1: "CurveMeasureBaseSold",
+		2: "CurveMeasureQuoteRaised",
+	}
+	CurveMeasure_value = map[string]int32{
+		"CurveMeasureUnknown":     0,
+		"CurveMeasureBaseSold":    1,
+		"CurveMeasureQuoteRaised": 2,
+	}
+)
+
+func (x CurveMeasure) Enum() *CurveMeasure {
+	p := new(CurveMeasure)
+	*p = x
+	return p
+}
+
+func (x CurveMeasure) String() string {
+	return protoimpl.X.EnumStringOf(x.Descriptor(), protoreflect.EnumNumber(x))
+}
+
+func (CurveMeasure) Descriptor() protoreflect.EnumDescriptor {
+	return file_evm_token_creation_block_message_proto_enumTypes[1].Descriptor()
+}
+
+func (CurveMeasure) Type() protoreflect.EnumType {
+	return &file_evm_token_creation_block_message_proto_enumTypes[1]
+}
+
+func (x CurveMeasure) Number() protoreflect.EnumNumber {
+	return protoreflect.EnumNumber(x)
+}
+
+// Deprecated: Use CurveMeasure.Descriptor instead.
+func (CurveMeasure) EnumDescriptor() ([]byte, []int) {
+	return file_evm_token_creation_block_message_proto_rawDescGZIP(), []int{1}
+}
+
 // TokenCreationBlockMessage is one block's new fungible tokens: each contract that a frame created
 // (CREATE, CREATE2, or a transaction with no recipient) and that, in the same transaction, emitted a
 // Transfer from the zero address or had a balance moved. Only frames that stood are read: the
@@ -101,7 +153,10 @@ type TokenCreationBlockMessage struct {
 	// Launches are what the launchpads the processor reads say in this block's logs of the tokens they
 	// sell: put on sale on a curve, moved to a DEX pool, or put straight into one. They are in the order
 	// of the block's logs.
-	Launches      []*TokenLaunch `protobuf:"bytes,6,rep,name=Launches,proto3" json:"Launches,omitempty"`
+	Launches []*TokenLaunch `protobuf:"bytes,6,rep,name=Launches,proto3" json:"Launches,omitempty"`
+	// Curves are how far the bonding curves of the launchpads the processor reads stand after this
+	// block, by the launchpads' own logs: one for a token, in the order of the logs they are of.
+	Curves        []*TokenCurve `protobuf:"bytes,7,rep,name=Curves,proto3" json:"Curves,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -174,6 +229,13 @@ func (x *TokenCreationBlockMessage) GetChanges() []*TokenEvent {
 func (x *TokenCreationBlockMessage) GetLaunches() []*TokenLaunch {
 	if x != nil {
 		return x.Launches
+	}
+	return nil
+}
+
+func (x *TokenCreationBlockMessage) GetCurves() []*TokenCurve {
+	if x != nil {
+		return x.Curves
 	}
 	return nil
 }
@@ -364,6 +426,129 @@ func (x *TokenLaunch) GetPool() *LaunchPool {
 	return nil
 }
 
+// TokenCurve is how far the sale of a token on a launchpad's bonding curve stands after a log of the
+// launchpad's own contract, in the units of Measure: raw units of the token for CurveMeasureBaseSold,
+// of the quote for CurveMeasureQuoteRaised. A launchpad that logs the share alone, as flap does, gives
+// it as Filled of a Size that is the share's unit, 1e18. An amount is a whole number, big-endian
+// without leading zeros, so zero is present and empty; an amount the log does not give is absent. A
+// message carries one TokenCurve for a token, that of the block's last log that states the token's
+// curve. Left or Filled above zero comes with Size, and is not above it.
+type TokenCurve struct {
+	state protoimpl.MessageState `protogen:"open.v1"`
+	// TransactionIndex is the index in the block of the log's transaction, and LogIndex the log's
+	// index in the block, as LogHeader.Index.
+	TransactionIndex uint32 `protobuf:"varint,1,opt,name=TransactionIndex,proto3" json:"TransactionIndex,omitempty"`
+	LogIndex         uint32 `protobuf:"varint,2,opt,name=LogIndex,proto3" json:"LogIndex,omitempty"`
+	// Token is the token the curve sells.
+	Token []byte `protobuf:"bytes,3,opt,name=Token,proto3" json:"Token,omitempty"`
+	// ProtocolName is the launchpad as TokenLaunch.ProtocolName gives it, such as flap_v5.
+	ProtocolName string `protobuf:"bytes,4,opt,name=ProtocolName,proto3" json:"ProtocolName,omitempty"`
+	// Launchpad is the launchpad's contract, as TokenLaunch.Launchpad gives it.
+	Launchpad []byte       `protobuf:"bytes,5,opt,name=Launchpad,proto3" json:"Launchpad,omitempty"`
+	Measure   CurveMeasure `protobuf:"varint,6,opt,name=Measure,proto3,enum=evm_messages.CurveMeasure" json:"Measure,omitempty"`
+	// Left is what remains before the curve is complete.
+	Left []byte `protobuf:"bytes,7,opt,name=Left,proto3,oneof" json:"Left,omitempty"`
+	// Filled is what the curve has sold or raised.
+	Filled []byte `protobuf:"bytes,8,opt,name=Filled,proto3,oneof" json:"Filled,omitempty"`
+	// Size is the amount at which the curve is complete.
+	Size          []byte `protobuf:"bytes,9,opt,name=Size,proto3,oneof" json:"Size,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *TokenCurve) Reset() {
+	*x = TokenCurve{}
+	mi := &file_evm_token_creation_block_message_proto_msgTypes[3]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *TokenCurve) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*TokenCurve) ProtoMessage() {}
+
+func (x *TokenCurve) ProtoReflect() protoreflect.Message {
+	mi := &file_evm_token_creation_block_message_proto_msgTypes[3]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use TokenCurve.ProtoReflect.Descriptor instead.
+func (*TokenCurve) Descriptor() ([]byte, []int) {
+	return file_evm_token_creation_block_message_proto_rawDescGZIP(), []int{3}
+}
+
+func (x *TokenCurve) GetTransactionIndex() uint32 {
+	if x != nil {
+		return x.TransactionIndex
+	}
+	return 0
+}
+
+func (x *TokenCurve) GetLogIndex() uint32 {
+	if x != nil {
+		return x.LogIndex
+	}
+	return 0
+}
+
+func (x *TokenCurve) GetToken() []byte {
+	if x != nil {
+		return x.Token
+	}
+	return nil
+}
+
+func (x *TokenCurve) GetProtocolName() string {
+	if x != nil {
+		return x.ProtocolName
+	}
+	return ""
+}
+
+func (x *TokenCurve) GetLaunchpad() []byte {
+	if x != nil {
+		return x.Launchpad
+	}
+	return nil
+}
+
+func (x *TokenCurve) GetMeasure() CurveMeasure {
+	if x != nil {
+		return x.Measure
+	}
+	return CurveMeasure_CurveMeasureUnknown
+}
+
+func (x *TokenCurve) GetLeft() []byte {
+	if x != nil {
+		return x.Left
+	}
+	return nil
+}
+
+func (x *TokenCurve) GetFilled() []byte {
+	if x != nil {
+		return x.Filled
+	}
+	return nil
+}
+
+func (x *TokenCurve) GetSize() []byte {
+	if x != nil {
+		return x.Size
+	}
+	return nil
+}
+
 // LaunchPool is a DEX pool as the trades on it name it.
 type LaunchPool struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
@@ -380,7 +565,7 @@ type LaunchPool struct {
 
 func (x *LaunchPool) Reset() {
 	*x = LaunchPool{}
-	mi := &file_evm_token_creation_block_message_proto_msgTypes[3]
+	mi := &file_evm_token_creation_block_message_proto_msgTypes[4]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -392,7 +577,7 @@ func (x *LaunchPool) String() string {
 func (*LaunchPool) ProtoMessage() {}
 
 func (x *LaunchPool) ProtoReflect() protoreflect.Message {
-	mi := &file_evm_token_creation_block_message_proto_msgTypes[3]
+	mi := &file_evm_token_creation_block_message_proto_msgTypes[4]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -405,7 +590,7 @@ func (x *LaunchPool) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use LaunchPool.ProtoReflect.Descriptor instead.
 func (*LaunchPool) Descriptor() ([]byte, []int) {
-	return file_evm_token_creation_block_message_proto_rawDescGZIP(), []int{3}
+	return file_evm_token_creation_block_message_proto_rawDescGZIP(), []int{4}
 }
 
 func (x *LaunchPool) GetSmartContract() []byte {
@@ -433,14 +618,15 @@ var File_evm_token_creation_block_message_proto protoreflect.FileDescriptor
 
 const file_evm_token_creation_block_message_proto_rawDesc = "" +
 	"\n" +
-	"&evm/token_creation_block_message.proto\x12\fevm_messages\x1a\x17evm/block_message.proto\x1a\x1devm/token_block_message.proto\x1a\x15evm/token_admin.proto\x1a#evm/token_event_block_message.proto\"\xe8\x02\n" +
+	"&evm/token_creation_block_message.proto\x12\fevm_messages\x1a\x17evm/block_message.proto\x1a\x1devm/token_block_message.proto\x1a\x15evm/token_admin.proto\x1a#evm/token_event_block_message.proto\"\x9a\x03\n" +
 	"\x19TokenCreationBlockMessage\x12)\n" +
 	"\x05Chain\x18\x01 \x01(\v2\x13.evm_messages.ChainR\x05Chain\x121\n" +
 	"\x06Header\x18\x02 \x01(\v2\x19.evm_messages.BlockHeaderR\x06Header\x12:\n" +
 	"\bL1Header\x18\x03 \x01(\v2\x19.evm_messages.BlockHeaderH\x00R\bL1Header\x88\x01\x01\x129\n" +
 	"\tCreations\x18\x04 \x03(\v2\x1b.evm_messages.TokenCreationR\tCreations\x122\n" +
 	"\aChanges\x18\x05 \x03(\v2\x18.evm_messages.TokenEventR\aChanges\x125\n" +
-	"\bLaunches\x18\x06 \x03(\v2\x19.evm_messages.TokenLaunchR\bLaunchesB\v\n" +
+	"\bLaunches\x18\x06 \x03(\v2\x19.evm_messages.TokenLaunchR\bLaunches\x120\n" +
+	"\x06Curves\x18\a \x03(\v2\x18.evm_messages.TokenCurveR\x06CurvesB\v\n" +
 	"\t_L1Header\"\xfb\x01\n" +
 	"\rTokenCreation\x12M\n" +
 	"\x11TransactionHeader\x18\x01 \x01(\v2\x1f.evm_messages.TransactionHeaderR\x11TransactionHeader\x12\x1c\n" +
@@ -455,7 +641,21 @@ const file_evm_token_creation_block_message_proto_rawDesc = "" +
 	"\bCurrency\x18\x04 \x01(\v2\x17.evm_messages.TokenInfoR\bCurrency\x12\"\n" +
 	"\fProtocolName\x18\x05 \x01(\tR\fProtocolName\x12\x1c\n" +
 	"\tLaunchpad\x18\x06 \x01(\fR\tLaunchpad\x12,\n" +
-	"\x04Pool\x18\a \x01(\v2\x18.evm_messages.LaunchPoolR\x04Pool\"n\n" +
+	"\x04Pool\x18\a \x01(\v2\x18.evm_messages.LaunchPoolR\x04Pool\"\xce\x02\n" +
+	"\n" +
+	"TokenCurve\x12*\n" +
+	"\x10TransactionIndex\x18\x01 \x01(\rR\x10TransactionIndex\x12\x1a\n" +
+	"\bLogIndex\x18\x02 \x01(\rR\bLogIndex\x12\x14\n" +
+	"\x05Token\x18\x03 \x01(\fR\x05Token\x12\"\n" +
+	"\fProtocolName\x18\x04 \x01(\tR\fProtocolName\x12\x1c\n" +
+	"\tLaunchpad\x18\x05 \x01(\fR\tLaunchpad\x124\n" +
+	"\aMeasure\x18\x06 \x01(\x0e2\x1a.evm_messages.CurveMeasureR\aMeasure\x12\x17\n" +
+	"\x04Left\x18\a \x01(\fH\x00R\x04Left\x88\x01\x01\x12\x1b\n" +
+	"\x06Filled\x18\b \x01(\fH\x01R\x06Filled\x88\x01\x01\x12\x17\n" +
+	"\x04Size\x18\t \x01(\fH\x02R\x04Size\x88\x01\x01B\a\n" +
+	"\x05_LeftB\t\n" +
+	"\a_FilledB\a\n" +
+	"\x05_Size\"n\n" +
 	"\n" +
 	"LaunchPool\x12$\n" +
 	"\rSmartContract\x18\x01 \x01(\fR\rSmartContract\x12\x16\n" +
@@ -466,7 +666,11 @@ const file_evm_token_creation_block_message_proto_rawDesc = "" +
 	"\rLaunchUnknown\x10\x00\x12\x11\n" +
 	"\rLaunchStarted\x10\x01\x12\x13\n" +
 	"\x0fLaunchGraduated\x10\x02\x12\x10\n" +
-	"\fLaunchDirect\x10\x03b\x06proto3"
+	"\fLaunchDirect\x10\x03*^\n" +
+	"\fCurveMeasure\x12\x17\n" +
+	"\x13CurveMeasureUnknown\x10\x00\x12\x18\n" +
+	"\x14CurveMeasureBaseSold\x10\x01\x12\x1b\n" +
+	"\x17CurveMeasureQuoteRaised\x10\x02b\x06proto3"
 
 var (
 	file_evm_token_creation_block_message_proto_rawDescOnce sync.Once
@@ -480,40 +684,44 @@ func file_evm_token_creation_block_message_proto_rawDescGZIP() []byte {
 	return file_evm_token_creation_block_message_proto_rawDescData
 }
 
-var file_evm_token_creation_block_message_proto_enumTypes = make([]protoimpl.EnumInfo, 1)
-var file_evm_token_creation_block_message_proto_msgTypes = make([]protoimpl.MessageInfo, 4)
+var file_evm_token_creation_block_message_proto_enumTypes = make([]protoimpl.EnumInfo, 2)
+var file_evm_token_creation_block_message_proto_msgTypes = make([]protoimpl.MessageInfo, 5)
 var file_evm_token_creation_block_message_proto_goTypes = []any{
 	(LaunchKind)(0),                   // 0: evm_messages.LaunchKind
-	(*TokenCreationBlockMessage)(nil), // 1: evm_messages.TokenCreationBlockMessage
-	(*TokenCreation)(nil),             // 2: evm_messages.TokenCreation
-	(*TokenLaunch)(nil),               // 3: evm_messages.TokenLaunch
-	(*LaunchPool)(nil),                // 4: evm_messages.LaunchPool
-	(*Chain)(nil),                     // 5: evm_messages.Chain
-	(*BlockHeader)(nil),               // 6: evm_messages.BlockHeader
-	(*TokenEvent)(nil),                // 7: evm_messages.TokenEvent
-	(*TransactionHeader)(nil),         // 8: evm_messages.TransactionHeader
-	(*TokenInfo)(nil),                 // 9: evm_messages.TokenInfo
-	(*TokenAdmin)(nil),                // 10: evm_messages.TokenAdmin
+	(CurveMeasure)(0),                 // 1: evm_messages.CurveMeasure
+	(*TokenCreationBlockMessage)(nil), // 2: evm_messages.TokenCreationBlockMessage
+	(*TokenCreation)(nil),             // 3: evm_messages.TokenCreation
+	(*TokenLaunch)(nil),               // 4: evm_messages.TokenLaunch
+	(*TokenCurve)(nil),                // 5: evm_messages.TokenCurve
+	(*LaunchPool)(nil),                // 6: evm_messages.LaunchPool
+	(*Chain)(nil),                     // 7: evm_messages.Chain
+	(*BlockHeader)(nil),               // 8: evm_messages.BlockHeader
+	(*TokenEvent)(nil),                // 9: evm_messages.TokenEvent
+	(*TransactionHeader)(nil),         // 10: evm_messages.TransactionHeader
+	(*TokenInfo)(nil),                 // 11: evm_messages.TokenInfo
+	(*TokenAdmin)(nil),                // 12: evm_messages.TokenAdmin
 }
 var file_evm_token_creation_block_message_proto_depIdxs = []int32{
-	5,  // 0: evm_messages.TokenCreationBlockMessage.Chain:type_name -> evm_messages.Chain
-	6,  // 1: evm_messages.TokenCreationBlockMessage.Header:type_name -> evm_messages.BlockHeader
-	6,  // 2: evm_messages.TokenCreationBlockMessage.L1Header:type_name -> evm_messages.BlockHeader
-	2,  // 3: evm_messages.TokenCreationBlockMessage.Creations:type_name -> evm_messages.TokenCreation
-	7,  // 4: evm_messages.TokenCreationBlockMessage.Changes:type_name -> evm_messages.TokenEvent
-	3,  // 5: evm_messages.TokenCreationBlockMessage.Launches:type_name -> evm_messages.TokenLaunch
-	8,  // 6: evm_messages.TokenCreation.TransactionHeader:type_name -> evm_messages.TransactionHeader
-	9,  // 7: evm_messages.TokenCreation.Currency:type_name -> evm_messages.TokenInfo
-	10, // 8: evm_messages.TokenCreation.Admin:type_name -> evm_messages.TokenAdmin
-	8,  // 9: evm_messages.TokenLaunch.TransactionHeader:type_name -> evm_messages.TransactionHeader
-	0,  // 10: evm_messages.TokenLaunch.Kind:type_name -> evm_messages.LaunchKind
-	9,  // 11: evm_messages.TokenLaunch.Currency:type_name -> evm_messages.TokenInfo
-	4,  // 12: evm_messages.TokenLaunch.Pool:type_name -> evm_messages.LaunchPool
-	13, // [13:13] is the sub-list for method output_type
-	13, // [13:13] is the sub-list for method input_type
-	13, // [13:13] is the sub-list for extension type_name
-	13, // [13:13] is the sub-list for extension extendee
-	0,  // [0:13] is the sub-list for field type_name
+	7,  // 0: evm_messages.TokenCreationBlockMessage.Chain:type_name -> evm_messages.Chain
+	8,  // 1: evm_messages.TokenCreationBlockMessage.Header:type_name -> evm_messages.BlockHeader
+	8,  // 2: evm_messages.TokenCreationBlockMessage.L1Header:type_name -> evm_messages.BlockHeader
+	3,  // 3: evm_messages.TokenCreationBlockMessage.Creations:type_name -> evm_messages.TokenCreation
+	9,  // 4: evm_messages.TokenCreationBlockMessage.Changes:type_name -> evm_messages.TokenEvent
+	4,  // 5: evm_messages.TokenCreationBlockMessage.Launches:type_name -> evm_messages.TokenLaunch
+	5,  // 6: evm_messages.TokenCreationBlockMessage.Curves:type_name -> evm_messages.TokenCurve
+	10, // 7: evm_messages.TokenCreation.TransactionHeader:type_name -> evm_messages.TransactionHeader
+	11, // 8: evm_messages.TokenCreation.Currency:type_name -> evm_messages.TokenInfo
+	12, // 9: evm_messages.TokenCreation.Admin:type_name -> evm_messages.TokenAdmin
+	10, // 10: evm_messages.TokenLaunch.TransactionHeader:type_name -> evm_messages.TransactionHeader
+	0,  // 11: evm_messages.TokenLaunch.Kind:type_name -> evm_messages.LaunchKind
+	11, // 12: evm_messages.TokenLaunch.Currency:type_name -> evm_messages.TokenInfo
+	6,  // 13: evm_messages.TokenLaunch.Pool:type_name -> evm_messages.LaunchPool
+	1,  // 14: evm_messages.TokenCurve.Measure:type_name -> evm_messages.CurveMeasure
+	15, // [15:15] is the sub-list for method output_type
+	15, // [15:15] is the sub-list for method input_type
+	15, // [15:15] is the sub-list for extension type_name
+	15, // [15:15] is the sub-list for extension extendee
+	0,  // [0:15] is the sub-list for field type_name
 }
 
 func init() { file_evm_token_creation_block_message_proto_init() }
@@ -526,13 +734,14 @@ func file_evm_token_creation_block_message_proto_init() {
 	file_evm_token_admin_proto_init()
 	file_evm_token_event_block_message_proto_init()
 	file_evm_token_creation_block_message_proto_msgTypes[0].OneofWrappers = []any{}
+	file_evm_token_creation_block_message_proto_msgTypes[3].OneofWrappers = []any{}
 	type x struct{}
 	out := protoimpl.TypeBuilder{
 		File: protoimpl.DescBuilder{
 			GoPackagePath: reflect.TypeOf(x{}).PkgPath(),
 			RawDescriptor: unsafe.Slice(unsafe.StringData(file_evm_token_creation_block_message_proto_rawDesc), len(file_evm_token_creation_block_message_proto_rawDesc)),
-			NumEnums:      1,
-			NumMessages:   4,
+			NumEnums:      2,
+			NumMessages:   5,
 			NumExtensions: 0,
 			NumServices:   0,
 		},
