@@ -300,6 +300,16 @@ message TokenMetaUpdate {
   // Extensions is the Token-2022 extensions of a Solana mint. Absent when the node does not know
   // them, and on a token of another network.
   Extensions Extensions = 16;
+  // RawMaxSupply is the most of the token that can exist, in the token's smallest unit as decimal
+  // digits, with no multiplier applied, where the chain itself sets it. For a Solana mint that no
+  // account may mint any more (Authorities.MintAuthorityState is none) it is RawTotalSupply as a
+  // reading not older than the giving up of the authority gave it: nothing can be added, and a burn
+  // lowers both with the next reading. Empty when the chain sets no such limit or the node does not
+  // know one: a mint that has a mint authority; one whose authority, supply or extensions are not
+  // known, or whose supply was last read before the authority was given up; one whose extensions keep
+  // supply outside the mint's own figure; a closed mint; the wrapped native coin; a token of another
+  // network.
+  string RawMaxSupply = 17;
 }
 
 // Extensions is the extensions of a Solana mint: rules of the Token-2022 program that the token

@@ -1666,7 +1666,17 @@ type TokenMetaUpdate struct {
 	RawTotalSupply string `protobuf:"bytes,15,opt,name=RawTotalSupply,proto3" json:"RawTotalSupply,omitempty"`
 	// Extensions is the Token-2022 extensions of a Solana mint. Absent when the node does not know
 	// them, and on a token of another network.
-	Extensions    *Extensions `protobuf:"bytes,16,opt,name=Extensions,proto3" json:"Extensions,omitempty"`
+	Extensions *Extensions `protobuf:"bytes,16,opt,name=Extensions,proto3" json:"Extensions,omitempty"`
+	// RawMaxSupply is the most of the token that can exist, in the token's smallest unit as decimal
+	// digits, with no multiplier applied, where the chain itself sets it. For a Solana mint that no
+	// account may mint any more (Authorities.MintAuthorityState is none) it is RawTotalSupply as a
+	// reading not older than the giving up of the authority gave it: nothing can be added, and a burn
+	// lowers both with the next reading. Empty when the chain sets no such limit or the node does not
+	// know one: a mint that has a mint authority; one whose authority, supply or extensions are not
+	// known, or whose supply was last read before the authority was given up; one whose extensions keep
+	// supply outside the mint's own figure; a closed mint; the wrapped native coin; a token of another
+	// network.
+	RawMaxSupply  string `protobuf:"bytes,17,opt,name=RawMaxSupply,proto3" json:"RawMaxSupply,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -1811,6 +1821,13 @@ func (x *TokenMetaUpdate) GetExtensions() *Extensions {
 		return x.Extensions
 	}
 	return nil
+}
+
+func (x *TokenMetaUpdate) GetRawMaxSupply() string {
+	if x != nil {
+		return x.RawMaxSupply
+	}
+	return ""
 }
 
 // Extensions is the extensions of a Solana mint: rules of the Token-2022 program that the token
@@ -2772,7 +2789,7 @@ const file_market_price_index_proto_rawDesc = "" +
 	"\tUpdatedAt\x18\x04 \x01(\rR\tUpdatedAtB\x14\n" +
 	"\x12_CirculatingSupplyB\f\n" +
 	"\n" +
-	"_MaxSupply\"\x9b\x06\n" +
+	"_MaxSupply\"\xbf\x06\n" +
 	"\x0fTokenMetaUpdate\x129\n" +
 	"\bCurrency\x18\x01 \x01(\v2\x1d.marketdata_messages.CurrencyR\bCurrency\x120\n" +
 	"\x05Token\x18\x02 \x01(\v2\x1a.marketdata_messages.TokenR\x05Token\x12\x1a\n" +
@@ -2792,7 +2809,8 @@ const file_market_price_index_proto_rawDesc = "" +
 	"\x0eRawTotalSupply\x18\x0f \x01(\tR\x0eRawTotalSupply\x12?\n" +
 	"\n" +
 	"Extensions\x18\x10 \x01(\v2\x1f.marketdata_messages.ExtensionsR\n" +
-	"Extensions\"\xce\x03\n" +
+	"Extensions\x12\"\n" +
+	"\fRawMaxSupply\x18\x11 \x01(\tR\fRawMaxSupply\"\xce\x03\n" +
 	"\n" +
 	"Extensions\x12\x12\n" +
 	"\x04List\x18\x01 \x01(\tR\x04List\x126\n" +
