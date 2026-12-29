@@ -28,25 +28,25 @@ from evm import token_admin_pb2 as evm_dot_token__admin__pb2
 from evm import token_event_block_message_pb2 as evm_dot_token__event__block__message__pb2
 
 
-DESCRIPTOR = _descriptor_pool.Default().AddSerializedFile(b'\n&evm/token_creation_block_message.proto\x12\x0c\x65vm_messages\x1a\x17\x65vm/block_message.proto\x1a\x1d\x65vm/token_block_message.proto\x1a\x15\x65vm/token_admin.proto\x1a#evm/token_event_block_message.proto\"\xdb\x02\n\x19TokenCreationBlockMessage\x12\"\n\x05\x43hain\x18\x01 \x01(\x0b\x32\x13.evm_messages.Chain\x12)\n\x06Header\x18\x02 \x01(\x0b\x32\x19.evm_messages.BlockHeader\x12\x30\n\x08L1Header\x18\x03 \x01(\x0b\x32\x19.evm_messages.BlockHeaderH\x00\x88\x01\x01\x12.\n\tCreations\x18\x04 \x03(\x0b\x32\x1b.evm_messages.TokenCreation\x12)\n\x07\x43hanges\x18\x05 \x03(\x0b\x32\x18.evm_messages.TokenEvent\x12+\n\x08Launches\x18\x06 \x03(\x0b\x32\x19.evm_messages.TokenLaunch\x12(\n\x06\x43urves\x18\x07 \x03(\x0b\x32\x18.evm_messages.TokenCurveB\x0b\n\t_L1Header\"\xc3\x01\n\rTokenCreation\x12:\n\x11TransactionHeader\x18\x01 \x01(\x0b\x32\x1f.evm_messages.TransactionHeader\x12\x11\n\tCallIndex\x18\x02 \x01(\r\x12\x0f\n\x07\x46\x61\x63tory\x18\x03 \x01(\x0c\x12)\n\x08\x43urrency\x18\x04 \x01(\x0b\x32\x17.evm_messages.TokenInfo\x12\'\n\x05\x41\x64min\x18\x05 \x01(\x0b\x32\x18.evm_messages.TokenAdmin\"\xff\x01\n\x0bTokenLaunch\x12:\n\x11TransactionHeader\x18\x01 \x01(\x0b\x32\x1f.evm_messages.TransactionHeader\x12\x10\n\x08LogIndex\x18\x02 \x01(\r\x12&\n\x04Kind\x18\x03 \x01(\x0e\x32\x18.evm_messages.LaunchKind\x12)\n\x08\x43urrency\x18\x04 \x01(\x0b\x32\x17.evm_messages.TokenInfo\x12\x14\n\x0cProtocolName\x18\x05 \x01(\t\x12\x11\n\tLaunchpad\x18\x06 \x01(\x0c\x12&\n\x04Pool\x18\x07 \x01(\x0b\x32\x18.evm_messages.LaunchPool\"\xf5\x01\n\nTokenCurve\x12\x18\n\x10TransactionIndex\x18\x01 \x01(\r\x12\x10\n\x08LogIndex\x18\x02 \x01(\r\x12\r\n\x05Token\x18\x03 \x01(\x0c\x12\x14\n\x0cProtocolName\x18\x04 \x01(\t\x12\x11\n\tLaunchpad\x18\x05 \x01(\x0c\x12+\n\x07Measure\x18\x06 \x01(\x0e\x32\x1a.evm_messages.CurveMeasure\x12\x11\n\x04Left\x18\x07 \x01(\x0cH\x00\x88\x01\x01\x12\x13\n\x06\x46illed\x18\x08 \x01(\x0cH\x01\x88\x01\x01\x12\x11\n\x04Size\x18\t \x01(\x0cH\x02\x88\x01\x01\x42\x07\n\x05_LeftB\t\n\x07_FilledB\x07\n\x05_Size\"I\n\nLaunchPool\x12\x15\n\rSmartContract\x18\x01 \x01(\x0c\x12\x0e\n\x06PoolId\x18\x02 \x01(\x0c\x12\x14\n\x0cProtocolName\x18\x03 \x01(\t*Y\n\nLaunchKind\x12\x11\n\rLaunchUnknown\x10\x00\x12\x11\n\rLaunchStarted\x10\x01\x12\x13\n\x0fLaunchGraduated\x10\x02\x12\x10\n\x0cLaunchDirect\x10\x03*^\n\x0c\x43urveMeasure\x12\x17\n\x13\x43urveMeasureUnknown\x10\x00\x12\x18\n\x14\x43urveMeasureBaseSold\x10\x01\x12\x1b\n\x17\x43urveMeasureQuoteRaised\x10\x02\x62\x06proto3')
+DESCRIPTOR = _descriptor_pool.Default().AddSerializedFile(b'\n&evm/token_creation_block_message.proto\x12\x0c\x65vm_messages\x1a\x17\x65vm/block_message.proto\x1a\x1d\x65vm/token_block_message.proto\x1a\x15\x65vm/token_admin.proto\x1a#evm/token_event_block_message.proto\"\xdb\x02\n\x19TokenCreationBlockMessage\x12\"\n\x05\x43hain\x18\x01 \x01(\x0b\x32\x13.evm_messages.Chain\x12)\n\x06Header\x18\x02 \x01(\x0b\x32\x19.evm_messages.BlockHeader\x12\x30\n\x08L1Header\x18\x03 \x01(\x0b\x32\x19.evm_messages.BlockHeaderH\x00\x88\x01\x01\x12.\n\tCreations\x18\x04 \x03(\x0b\x32\x1b.evm_messages.TokenCreation\x12)\n\x07\x43hanges\x18\x05 \x03(\x0b\x32\x18.evm_messages.TokenEvent\x12+\n\x08Launches\x18\x06 \x03(\x0b\x32\x19.evm_messages.TokenLaunch\x12(\n\x06\x43urves\x18\x07 \x03(\x0b\x32\x18.evm_messages.TokenCurveB\x0b\n\t_L1Header\"\xd6\x01\n\rTokenCreation\x12:\n\x11TransactionHeader\x18\x01 \x01(\x0b\x32\x1f.evm_messages.TransactionHeader\x12\x11\n\tCallIndex\x18\x02 \x01(\r\x12\x0f\n\x07\x46\x61\x63tory\x18\x03 \x01(\x0c\x12)\n\x08\x43urrency\x18\x04 \x01(\x0b\x32\x17.evm_messages.TokenInfo\x12\'\n\x05\x41\x64min\x18\x05 \x01(\x0b\x32\x18.evm_messages.TokenAdmin\x12\x11\n\tMaxSupply\x18\x06 \x01(\x0c\"\xff\x01\n\x0bTokenLaunch\x12:\n\x11TransactionHeader\x18\x01 \x01(\x0b\x32\x1f.evm_messages.TransactionHeader\x12\x10\n\x08LogIndex\x18\x02 \x01(\r\x12&\n\x04Kind\x18\x03 \x01(\x0e\x32\x18.evm_messages.LaunchKind\x12)\n\x08\x43urrency\x18\x04 \x01(\x0b\x32\x17.evm_messages.TokenInfo\x12\x14\n\x0cProtocolName\x18\x05 \x01(\t\x12\x11\n\tLaunchpad\x18\x06 \x01(\x0c\x12&\n\x04Pool\x18\x07 \x01(\x0b\x32\x18.evm_messages.LaunchPool\"\xf5\x01\n\nTokenCurve\x12\x18\n\x10TransactionIndex\x18\x01 \x01(\r\x12\x10\n\x08LogIndex\x18\x02 \x01(\r\x12\r\n\x05Token\x18\x03 \x01(\x0c\x12\x14\n\x0cProtocolName\x18\x04 \x01(\t\x12\x11\n\tLaunchpad\x18\x05 \x01(\x0c\x12+\n\x07Measure\x18\x06 \x01(\x0e\x32\x1a.evm_messages.CurveMeasure\x12\x11\n\x04Left\x18\x07 \x01(\x0cH\x00\x88\x01\x01\x12\x13\n\x06\x46illed\x18\x08 \x01(\x0cH\x01\x88\x01\x01\x12\x11\n\x04Size\x18\t \x01(\x0cH\x02\x88\x01\x01\x42\x07\n\x05_LeftB\t\n\x07_FilledB\x07\n\x05_Size\"I\n\nLaunchPool\x12\x15\n\rSmartContract\x18\x01 \x01(\x0c\x12\x0e\n\x06PoolId\x18\x02 \x01(\x0c\x12\x14\n\x0cProtocolName\x18\x03 \x01(\t*Y\n\nLaunchKind\x12\x11\n\rLaunchUnknown\x10\x00\x12\x11\n\rLaunchStarted\x10\x01\x12\x13\n\x0fLaunchGraduated\x10\x02\x12\x10\n\x0cLaunchDirect\x10\x03*^\n\x0c\x43urveMeasure\x12\x17\n\x13\x43urveMeasureUnknown\x10\x00\x12\x18\n\x14\x43urveMeasureBaseSold\x10\x01\x12\x1b\n\x17\x43urveMeasureQuoteRaised\x10\x02\x62\x06proto3')
 
 _globals = globals()
 _builder.BuildMessageAndEnumDescriptors(DESCRIPTOR, _globals)
 _builder.BuildTopDescriptorsAndMessages(DESCRIPTOR, 'evm.token_creation_block_message_pb2', _globals)
 if not _descriptor._USE_C_DESCRIPTORS:
   DESCRIPTOR._loaded_options = None
-  _globals['_LAUNCHKIND']._serialized_start=1301
-  _globals['_LAUNCHKIND']._serialized_end=1390
-  _globals['_CURVEMEASURE']._serialized_start=1392
-  _globals['_CURVEMEASURE']._serialized_end=1486
+  _globals['_LAUNCHKIND']._serialized_start=1320
+  _globals['_LAUNCHKIND']._serialized_end=1409
+  _globals['_CURVEMEASURE']._serialized_start=1411
+  _globals['_CURVEMEASURE']._serialized_end=1505
   _globals['_TOKENCREATIONBLOCKMESSAGE']._serialized_start=173
   _globals['_TOKENCREATIONBLOCKMESSAGE']._serialized_end=520
   _globals['_TOKENCREATION']._serialized_start=523
-  _globals['_TOKENCREATION']._serialized_end=718
-  _globals['_TOKENLAUNCH']._serialized_start=721
-  _globals['_TOKENLAUNCH']._serialized_end=976
-  _globals['_TOKENCURVE']._serialized_start=979
-  _globals['_TOKENCURVE']._serialized_end=1224
-  _globals['_LAUNCHPOOL']._serialized_start=1226
-  _globals['_LAUNCHPOOL']._serialized_end=1299
+  _globals['_TOKENCREATION']._serialized_end=737
+  _globals['_TOKENLAUNCH']._serialized_start=740
+  _globals['_TOKENLAUNCH']._serialized_end=995
+  _globals['_TOKENCURVE']._serialized_start=998
+  _globals['_TOKENCURVE']._serialized_end=1243
+  _globals['_LAUNCHPOOL']._serialized_start=1245
+  _globals['_LAUNCHPOOL']._serialized_end=1318
 # @@protoc_insertion_point(module_scope)

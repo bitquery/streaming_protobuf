@@ -254,7 +254,16 @@ type TokenCreation struct {
 	// decimals, total supply, standard, and Rwa when it is an issuer's.
 	Currency *TokenInfo `protobuf:"bytes,4,opt,name=Currency,proto3" json:"Currency,omitempty"`
 	// Admin is who may change the token and which privileged functions its code has, at this block.
-	Admin         *TokenAdmin `protobuf:"bytes,5,opt,name=Admin,proto3" json:"Admin,omitempty"`
+	Admin *TokenAdmin `protobuf:"bytes,5,opt,name=Admin,proto3" json:"Admin,omitempty"`
+	// MaxSupply is the most of the token that can exist, as the code the token runs holds it: what its
+	// cap(), maxSupply() or MAX_SUPPLY() answers at this block, big-endian, as the function gives it. It
+	// is set only for an answer the call reads no storage for, in an ERC-20 token whose code cannot be
+	// replaced (Admin.ProxyKind is ProxyNone or ProxyClone). Empty when the code has no such function,
+	// when its answer is zero or the largest number a word holds, is read from storage or was not read,
+	// when two such functions disagree, and for a proxy that can be upgraded. The code may hold the limit
+	// in whole tokens, and an answer worked out from the block's time or number reads no storage either:
+	// a consumer gives it as a limit only beside a supply that is minted and not above it.
+	MaxSupply     []byte `protobuf:"bytes,6,opt,name=MaxSupply,proto3" json:"MaxSupply,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -320,6 +329,13 @@ func (x *TokenCreation) GetCurrency() *TokenInfo {
 func (x *TokenCreation) GetAdmin() *TokenAdmin {
 	if x != nil {
 		return x.Admin
+	}
+	return nil
+}
+
+func (x *TokenCreation) GetMaxSupply() []byte {
+	if x != nil {
+		return x.MaxSupply
 	}
 	return nil
 }
@@ -627,13 +643,14 @@ const file_evm_token_creation_block_message_proto_rawDesc = "" +
 	"\aChanges\x18\x05 \x03(\v2\x18.evm_messages.TokenEventR\aChanges\x125\n" +
 	"\bLaunches\x18\x06 \x03(\v2\x19.evm_messages.TokenLaunchR\bLaunches\x120\n" +
 	"\x06Curves\x18\a \x03(\v2\x18.evm_messages.TokenCurveR\x06CurvesB\v\n" +
-	"\t_L1Header\"\xfb\x01\n" +
+	"\t_L1Header\"\x99\x02\n" +
 	"\rTokenCreation\x12M\n" +
 	"\x11TransactionHeader\x18\x01 \x01(\v2\x1f.evm_messages.TransactionHeaderR\x11TransactionHeader\x12\x1c\n" +
 	"\tCallIndex\x18\x02 \x01(\rR\tCallIndex\x12\x18\n" +
 	"\aFactory\x18\x03 \x01(\fR\aFactory\x123\n" +
 	"\bCurrency\x18\x04 \x01(\v2\x17.evm_messages.TokenInfoR\bCurrency\x12.\n" +
-	"\x05Admin\x18\x05 \x01(\v2\x18.evm_messages.TokenAdminR\x05Admin\"\xcb\x02\n" +
+	"\x05Admin\x18\x05 \x01(\v2\x18.evm_messages.TokenAdminR\x05Admin\x12\x1c\n" +
+	"\tMaxSupply\x18\x06 \x01(\fR\tMaxSupply\"\xcb\x02\n" +
 	"\vTokenLaunch\x12M\n" +
 	"\x11TransactionHeader\x18\x01 \x01(\v2\x1f.evm_messages.TransactionHeaderR\x11TransactionHeader\x12\x1a\n" +
 	"\bLogIndex\x18\x02 \x01(\rR\bLogIndex\x12,\n" +

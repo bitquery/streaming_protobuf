@@ -304,11 +304,16 @@ message TokenMetaUpdate {
   // digits, with no multiplier applied, where the chain itself sets it. For a Solana mint that no
   // account may mint any more (Authorities.MintAuthorityState is none) it is RawTotalSupply as a
   // reading not older than the giving up of the authority gave it: nothing can be added, and a burn
-  // lowers both with the next reading. Empty when the chain sets no such limit or the node does not
-  // know one: a mint that has a mint authority; one whose authority, supply or extensions are not
-  // known, or whose supply was last read before the authority was given up; one whose extensions keep
-  // supply outside the mint's own figure; a closed mint; the wrapped native coin; a token of another
-  // network.
+  // lowers both with the next reading. For an ERC-20 token of an EVM network it is the limit the code
+  // the token runs holds, what its cap(), maxSupply() or MAX_SUPPLY() answered at the token's creation
+  // with no storage read, in a token whose code cannot be replaced, given beside a supply that is
+  // minted and not above it: a burn does not lower it. Empty when
+  // the chain sets no such limit or the node does not know one: a mint that has a mint authority; one
+  // whose authority, supply or extensions are not known, or whose supply was last read before the
+  // authority was given up; one whose extensions keep supply outside the mint's own figure; a closed
+  // mint; the wrapped native coin; an EVM token whose code names no limit, reads it from storage or
+  // can be replaced, whose creation the node did not see or could not read, with nothing minted yet,
+  // or whose supply stands above the limit; a token of another network.
   string RawMaxSupply = 17;
 }
 

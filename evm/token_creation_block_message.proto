@@ -48,6 +48,15 @@ message TokenCreation {
   TokenInfo Currency = 4;
   // Admin is who may change the token and which privileged functions its code has, at this block.
   TokenAdmin Admin = 5;
+  // MaxSupply is the most of the token that can exist, as the code the token runs holds it: what its
+  // cap(), maxSupply() or MAX_SUPPLY() answers at this block, big-endian, as the function gives it. It
+  // is set only for an answer the call reads no storage for, in an ERC-20 token whose code cannot be
+  // replaced (Admin.ProxyKind is ProxyNone or ProxyClone). Empty when the code has no such function,
+  // when its answer is zero or the largest number a word holds, is read from storage or was not read,
+  // when two such functions disagree, and for a proxy that can be upgraded. The code may hold the limit
+  // in whole tokens, and an answer worked out from the block's time or number reads no storage either:
+  // a consumer gives it as a limit only beside a supply that is minted and not above it.
+  bytes MaxSupply = 6;
 }
 
 // LaunchKind is what a launchpad did with a token.
