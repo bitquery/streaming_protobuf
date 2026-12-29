@@ -1989,9 +1989,9 @@ type Creation struct {
 	// factory, a Solana launchpad. Empty when the deployer created it directly.
 	Factory string `protobuf:"bytes,5,opt,name=Factory,proto3" json:"Factory,omitempty"`
 	// Creator is the account the token was created for: on an EVM network the sender of the ERC-4337
-	// user operation that holds the creation, the Deployer then being the bundler that carried it;
-	// otherwise the Deployer. Empty in a row of a token whose creation was read before the field
-	// existed.
+	// user operation that holds the creation, the Deployer then being the bundler that carried it; on
+	// Solana the creator the launchpad's creating instruction names; otherwise the Deployer. Empty in
+	// a row of a token whose creation was read before the field existed.
 	Creator       string `protobuf:"bytes,6,opt,name=Creator,proto3" json:"Creator,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache

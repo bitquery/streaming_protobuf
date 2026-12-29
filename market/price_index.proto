@@ -374,9 +374,9 @@ message Creation {
   // factory, a Solana launchpad. Empty when the deployer created it directly.
   string Factory = 5;
   // Creator is the account the token was created for: on an EVM network the sender of the ERC-4337
-  // user operation that holds the creation, the Deployer then being the bundler that carried it;
-  // otherwise the Deployer. Empty in a row of a token whose creation was read before the field
-  // existed.
+  // user operation that holds the creation, the Deployer then being the bundler that carried it; on
+  // Solana the creator the launchpad's creating instruction names; otherwise the Deployer. Empty in
+  // a row of a token whose creation was read before the field existed.
   string Creator = 6;
 }
 
