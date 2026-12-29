@@ -319,8 +319,8 @@ message Extensions {
   // TransferFeeBasisPoints is the share of every transfer the token program withholds, in
   // hundredths of a percent, and TransferFeeMaximum the most it withholds of one transfer, in the
   // token's smallest unit as decimal digits, 18446744073709551615 for no limit. Both are as last
-  // set: a fee set after the creation takes effect two epochs after its transaction.
-  // TransferFeeMaximum is empty when List has no transfer_fee.
+  // set, and TransferFeeEpoch says from which epoch they apply. TransferFeeMaximum is empty when
+  // List has no transfer_fee.
   uint32 TransferFeeBasisPoints = 2;
   string TransferFeeMaximum = 3;
   // PermanentDelegate may transfer or burn any holder's tokens. Empty when List has no
@@ -333,6 +333,16 @@ message Extensions {
   // freeze authority thaws it, and initialized when it can; empty when List has no
   // default_account_state.
   string DefaultAccountState = 6;
+  // TransferFeeEpoch is the epoch from which the token program applies the fee above: the epoch of
+  // the transaction that initialized the extension for the fee the mint started with, the second
+  // epoch after its transaction for a fee set later. 0 when the node does not know it.
+  uint64 TransferFeeEpoch = 7;
+  // PreviousTransferFeeBasisPoints and PreviousTransferFeeMaximum are the fee the token program
+  // applies before TransferFeeEpoch, as the two above give theirs. PreviousTransferFeeMaximum is
+  // empty when there is none, as before the fee a mint started with, or the node does not know
+  // it: with it empty and TransferFeeEpoch still ahead, the row does not say which fee is charged.
+  uint32 PreviousTransferFeeBasisPoints = 8;
+  string PreviousTransferFeeMaximum = 9;
 }
 
 // Creation is where and when a token was created.

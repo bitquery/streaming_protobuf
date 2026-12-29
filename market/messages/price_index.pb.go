@@ -1831,8 +1831,8 @@ type Extensions struct {
 	// TransferFeeBasisPoints is the share of every transfer the token program withholds, in
 	// hundredths of a percent, and TransferFeeMaximum the most it withholds of one transfer, in the
 	// token's smallest unit as decimal digits, 18446744073709551615 for no limit. Both are as last
-	// set: a fee set after the creation takes effect two epochs after its transaction.
-	// TransferFeeMaximum is empty when List has no transfer_fee.
+	// set, and TransferFeeEpoch says from which epoch they apply. TransferFeeMaximum is empty when
+	// List has no transfer_fee.
 	TransferFeeBasisPoints uint32 `protobuf:"varint,2,opt,name=TransferFeeBasisPoints,proto3" json:"TransferFeeBasisPoints,omitempty"`
 	TransferFeeMaximum     string `protobuf:"bytes,3,opt,name=TransferFeeMaximum,proto3" json:"TransferFeeMaximum,omitempty"`
 	// PermanentDelegate may transfer or burn any holder's tokens. Empty when List has no
@@ -1845,8 +1845,18 @@ type Extensions struct {
 	// freeze authority thaws it, and initialized when it can; empty when List has no
 	// default_account_state.
 	DefaultAccountState string `protobuf:"bytes,6,opt,name=DefaultAccountState,proto3" json:"DefaultAccountState,omitempty"`
-	unknownFields       protoimpl.UnknownFields
-	sizeCache           protoimpl.SizeCache
+	// TransferFeeEpoch is the epoch from which the token program applies the fee above: the epoch of
+	// the transaction that initialized the extension for the fee the mint started with, the second
+	// epoch after its transaction for a fee set later. 0 when the node does not know it.
+	TransferFeeEpoch uint64 `protobuf:"varint,7,opt,name=TransferFeeEpoch,proto3" json:"TransferFeeEpoch,omitempty"`
+	// PreviousTransferFeeBasisPoints and PreviousTransferFeeMaximum are the fee the token program
+	// applies before TransferFeeEpoch, as the two above give theirs. PreviousTransferFeeMaximum is
+	// empty when there is none, as before the fee a mint started with, or the node does not know
+	// it: with it empty and TransferFeeEpoch still ahead, the row does not say which fee is charged.
+	PreviousTransferFeeBasisPoints uint32 `protobuf:"varint,8,opt,name=PreviousTransferFeeBasisPoints,proto3" json:"PreviousTransferFeeBasisPoints,omitempty"`
+	PreviousTransferFeeMaximum     string `protobuf:"bytes,9,opt,name=PreviousTransferFeeMaximum,proto3" json:"PreviousTransferFeeMaximum,omitempty"`
+	unknownFields                  protoimpl.UnknownFields
+	sizeCache                      protoimpl.SizeCache
 }
 
 func (x *Extensions) Reset() {
@@ -1917,6 +1927,27 @@ func (x *Extensions) GetTransferHookProgram() string {
 func (x *Extensions) GetDefaultAccountState() string {
 	if x != nil {
 		return x.DefaultAccountState
+	}
+	return ""
+}
+
+func (x *Extensions) GetTransferFeeEpoch() uint64 {
+	if x != nil {
+		return x.TransferFeeEpoch
+	}
+	return 0
+}
+
+func (x *Extensions) GetPreviousTransferFeeBasisPoints() uint32 {
+	if x != nil {
+		return x.PreviousTransferFeeBasisPoints
+	}
+	return 0
+}
+
+func (x *Extensions) GetPreviousTransferFeeMaximum() string {
+	if x != nil {
+		return x.PreviousTransferFeeMaximum
 	}
 	return ""
 }
@@ -2761,7 +2792,7 @@ const file_market_price_index_proto_rawDesc = "" +
 	"\x0eRawTotalSupply\x18\x0f \x01(\tR\x0eRawTotalSupply\x12?\n" +
 	"\n" +
 	"Extensions\x18\x10 \x01(\v2\x1f.marketdata_messages.ExtensionsR\n" +
-	"Extensions\"\x9a\x02\n" +
+	"Extensions\"\xce\x03\n" +
 	"\n" +
 	"Extensions\x12\x12\n" +
 	"\x04List\x18\x01 \x01(\tR\x04List\x126\n" +
@@ -2769,7 +2800,10 @@ const file_market_price_index_proto_rawDesc = "" +
 	"\x12TransferFeeMaximum\x18\x03 \x01(\tR\x12TransferFeeMaximum\x12,\n" +
 	"\x11PermanentDelegate\x18\x04 \x01(\tR\x11PermanentDelegate\x120\n" +
 	"\x13TransferHookProgram\x18\x05 \x01(\tR\x13TransferHookProgram\x120\n" +
-	"\x13DefaultAccountState\x18\x06 \x01(\tR\x13DefaultAccountState\"\x8c\x01\n" +
+	"\x13DefaultAccountState\x18\x06 \x01(\tR\x13DefaultAccountState\x12*\n" +
+	"\x10TransferFeeEpoch\x18\a \x01(\x04R\x10TransferFeeEpoch\x12F\n" +
+	"\x1ePreviousTransferFeeBasisPoints\x18\b \x01(\rR\x1ePreviousTransferFeeBasisPoints\x12>\n" +
+	"\x1aPreviousTransferFeeMaximum\x18\t \x01(\tR\x1aPreviousTransferFeeMaximum\"\x8c\x01\n" +
 	"\bCreation\x12\x12\n" +
 	"\x04Time\x18\x01 \x01(\rR\x04Time\x12\x14\n" +
 	"\x05Block\x18\x02 \x01(\x04R\x05Block\x12 \n" +

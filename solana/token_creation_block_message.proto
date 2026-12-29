@@ -130,7 +130,7 @@ message TokenExtensions {
   // Kinds is the extensions the transaction initialized, ascending, each once.
   repeated TokenExtension Kinds = 1;
   // TransferFee is the fee the transaction set: the one TokenExtensionTransferFee was initialized
-  // with, or the one SetTransferFee gave.
+  // with, or the one SetTransferFee gave, the last when it gave several.
   TokenTransferFee TransferFee = 2;
   // PermanentDelegate is the delegate TokenExtensionPermanentDelegate was initialized with.
   bytes PermanentDelegate = 3;
@@ -146,15 +146,23 @@ message TokenExtensions {
   // left it, an empty one included: a delegate given up, a hook with no program, accounts not
   // frozen. A value it does not name was not touched, and its field says nothing.
   repeated TokenField Values = 6;
+  // OlderTransferFee is set only when the transaction initialized TokenExtensionTransferFee and
+  // SetTransferFee then gave TransferFee: the fee the extension was initialized with, which the
+  // token program applies until TransferFee's Epoch.
+  TokenTransferFee OlderTransferFee = 7;
 }
 
 // TokenTransferFee is a transfer fee as an instruction set it. BasisPoints is the share of every
 // transfer the token program withholds, in hundredths of a percent, and Maximum the most it
-// withholds of one transfer, in the mint's smallest unit. A fee SetTransferFee gave takes effect
-// two epochs after its transaction; the one the extension starts with, at once.
+// withholds of one transfer, in the mint's smallest unit.
 message TokenTransferFee {
   uint32 BasisPoints = 1;
   uint64 Maximum = 2;
+  // Epoch is the epoch the token program applies the fee from: the transaction's own for the fee
+  // the extension starts with, the second after it for one SetTransferFee gave. Until then the
+  // program applies the fee that was in force when the transaction ran; a fee set earlier and not
+  // yet in force by then is never applied. 0 in a message of a producer that did not say.
+  uint64 Epoch = 3;
 }
 
 // TokenField is a field of Currency that a TokenChange sets. The sources: SetAuthority of the

@@ -665,7 +665,7 @@ type TokenExtensions struct {
 	// Kinds is the extensions the transaction initialized, ascending, each once.
 	Kinds []TokenExtension `protobuf:"varint,1,rep,packed,name=Kinds,proto3,enum=solana_messages.TokenExtension" json:"Kinds,omitempty"`
 	// TransferFee is the fee the transaction set: the one TokenExtensionTransferFee was initialized
-	// with, or the one SetTransferFee gave.
+	// with, or the one SetTransferFee gave, the last when it gave several.
 	TransferFee *TokenTransferFee `protobuf:"bytes,2,opt,name=TransferFee,proto3" json:"TransferFee,omitempty"`
 	// PermanentDelegate is the delegate TokenExtensionPermanentDelegate was initialized with.
 	PermanentDelegate []byte `protobuf:"bytes,3,opt,name=PermanentDelegate,proto3" json:"PermanentDelegate,omitempty"`
@@ -680,9 +680,13 @@ type TokenExtensions struct {
 	// TokenFieldDefaultAccountState, ascending, each once. A value it names stands as the transaction
 	// left it, an empty one included: a delegate given up, a hook with no program, accounts not
 	// frozen. A value it does not name was not touched, and its field says nothing.
-	Values        []TokenField `protobuf:"varint,6,rep,packed,name=Values,proto3,enum=solana_messages.TokenField" json:"Values,omitempty"`
-	unknownFields protoimpl.UnknownFields
-	sizeCache     protoimpl.SizeCache
+	Values []TokenField `protobuf:"varint,6,rep,packed,name=Values,proto3,enum=solana_messages.TokenField" json:"Values,omitempty"`
+	// OlderTransferFee is set only when the transaction initialized TokenExtensionTransferFee and
+	// SetTransferFee then gave TransferFee: the fee the extension was initialized with, which the
+	// token program applies until TransferFee's Epoch.
+	OlderTransferFee *TokenTransferFee `protobuf:"bytes,7,opt,name=OlderTransferFee,proto3" json:"OlderTransferFee,omitempty"`
+	unknownFields    protoimpl.UnknownFields
+	sizeCache        protoimpl.SizeCache
 }
 
 func (x *TokenExtensions) Reset() {
@@ -757,14 +761,25 @@ func (x *TokenExtensions) GetValues() []TokenField {
 	return nil
 }
 
+func (x *TokenExtensions) GetOlderTransferFee() *TokenTransferFee {
+	if x != nil {
+		return x.OlderTransferFee
+	}
+	return nil
+}
+
 // TokenTransferFee is a transfer fee as an instruction set it. BasisPoints is the share of every
 // transfer the token program withholds, in hundredths of a percent, and Maximum the most it
-// withholds of one transfer, in the mint's smallest unit. A fee SetTransferFee gave takes effect
-// two epochs after its transaction; the one the extension starts with, at once.
+// withholds of one transfer, in the mint's smallest unit.
 type TokenTransferFee struct {
-	state         protoimpl.MessageState `protogen:"open.v1"`
-	BasisPoints   uint32                 `protobuf:"varint,1,opt,name=BasisPoints,proto3" json:"BasisPoints,omitempty"`
-	Maximum       uint64                 `protobuf:"varint,2,opt,name=Maximum,proto3" json:"Maximum,omitempty"`
+	state       protoimpl.MessageState `protogen:"open.v1"`
+	BasisPoints uint32                 `protobuf:"varint,1,opt,name=BasisPoints,proto3" json:"BasisPoints,omitempty"`
+	Maximum     uint64                 `protobuf:"varint,2,opt,name=Maximum,proto3" json:"Maximum,omitempty"`
+	// Epoch is the epoch the token program applies the fee from: the transaction's own for the fee
+	// the extension starts with, the second after it for one SetTransferFee gave. Until then the
+	// program applies the fee that was in force when the transaction ran; a fee set earlier and not
+	// yet in force by then is never applied. 0 in a message of a producer that did not say.
+	Epoch         uint64 `protobuf:"varint,3,opt,name=Epoch,proto3" json:"Epoch,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -809,6 +824,13 @@ func (x *TokenTransferFee) GetBasisPoints() uint32 {
 func (x *TokenTransferFee) GetMaximum() uint64 {
 	if x != nil {
 		return x.Maximum
+	}
+	return 0
+}
+
+func (x *TokenTransferFee) GetEpoch() uint64 {
+	if x != nil {
+		return x.Epoch
 	}
 	return 0
 }
@@ -1143,17 +1165,19 @@ const file_solana_token_creation_block_message_proto_rawDesc = "" +
 	"\x06Closed\x18\a \x01(\bR\x06Closed\x12@\n" +
 	"\n" +
 	"Extensions\x18\b \x01(\v2 .solana_messages.TokenExtensionsR\n" +
-	"Extensions\"\xc8\x02\n" +
+	"Extensions\"\x97\x03\n" +
 	"\x0fTokenExtensions\x125\n" +
 	"\x05Kinds\x18\x01 \x03(\x0e2\x1f.solana_messages.TokenExtensionR\x05Kinds\x12C\n" +
 	"\vTransferFee\x18\x02 \x01(\v2!.solana_messages.TokenTransferFeeR\vTransferFee\x12,\n" +
 	"\x11PermanentDelegate\x18\x03 \x01(\fR\x11PermanentDelegate\x120\n" +
 	"\x13TransferHookProgram\x18\x04 \x01(\fR\x13TransferHookProgram\x12$\n" +
 	"\rDefaultFrozen\x18\x05 \x01(\bR\rDefaultFrozen\x123\n" +
-	"\x06Values\x18\x06 \x03(\x0e2\x1b.solana_messages.TokenFieldR\x06Values\"N\n" +
+	"\x06Values\x18\x06 \x03(\x0e2\x1b.solana_messages.TokenFieldR\x06Values\x12M\n" +
+	"\x10OlderTransferFee\x18\a \x01(\v2!.solana_messages.TokenTransferFeeR\x10OlderTransferFee\"d\n" +
 	"\x10TokenTransferFee\x12 \n" +
 	"\vBasisPoints\x18\x01 \x01(\rR\vBasisPoints\x12\x18\n" +
-	"\aMaximum\x18\x02 \x01(\x04R\aMaximum\"\xfa\x02\n" +
+	"\aMaximum\x18\x02 \x01(\x04R\aMaximum\x12\x14\n" +
+	"\x05Epoch\x18\x03 \x01(\x04R\x05Epoch\"\xfa\x02\n" +
 	"\vTokenLaunch\x12*\n" +
 	"\x10TransactionIndex\x18\x01 \x01(\rR\x10TransactionIndex\x12\x1c\n" +
 	"\tSignature\x18\x02 \x01(\fR\tSignature\x12\x1a\n" +
@@ -1272,15 +1296,16 @@ var file_solana_token_creation_block_message_proto_depIdxs = []int32{
 	0,  // 10: solana_messages.TokenExtensions.Kinds:type_name -> solana_messages.TokenExtension
 	8,  // 11: solana_messages.TokenExtensions.TransferFee:type_name -> solana_messages.TokenTransferFee
 	1,  // 12: solana_messages.TokenExtensions.Values:type_name -> solana_messages.TokenField
-	2,  // 13: solana_messages.TokenLaunch.Kind:type_name -> solana_messages.LaunchKind
-	13, // 14: solana_messages.TokenLaunch.Currency:type_name -> solana_messages.Currency
-	10, // 15: solana_messages.TokenLaunch.Pool:type_name -> solana_messages.LaunchPool
-	3,  // 16: solana_messages.TokenCurve.Measure:type_name -> solana_messages.CurveMeasure
-	17, // [17:17] is the sub-list for method output_type
-	17, // [17:17] is the sub-list for method input_type
-	17, // [17:17] is the sub-list for extension type_name
-	17, // [17:17] is the sub-list for extension extendee
-	0,  // [0:17] is the sub-list for field type_name
+	8,  // 13: solana_messages.TokenExtensions.OlderTransferFee:type_name -> solana_messages.TokenTransferFee
+	2,  // 14: solana_messages.TokenLaunch.Kind:type_name -> solana_messages.LaunchKind
+	13, // 15: solana_messages.TokenLaunch.Currency:type_name -> solana_messages.Currency
+	10, // 16: solana_messages.TokenLaunch.Pool:type_name -> solana_messages.LaunchPool
+	3,  // 17: solana_messages.TokenCurve.Measure:type_name -> solana_messages.CurveMeasure
+	18, // [18:18] is the sub-list for method output_type
+	18, // [18:18] is the sub-list for method input_type
+	18, // [18:18] is the sub-list for extension type_name
+	18, // [18:18] is the sub-list for extension extendee
+	0,  // [0:18] is the sub-list for field type_name
 }
 
 func init() { file_solana_token_creation_block_message_proto_init() }
