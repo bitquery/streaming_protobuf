@@ -226,6 +226,11 @@ message TokenLaunch {
   bytes Launchpad = 8;
   // Pool is the pool the token moved to, for LaunchGraduated. Absent for LaunchStarted.
   LaunchPool Pool = 9;
+  // Creator is the account a LaunchStarted instruction names as the token's creator: its argument
+  // creator when that is an address, as pump.fun's, else its account of that name, as the Raydium
+  // launchpad's and Meteora's. It is the launchpad's word and need not sign the transaction. Empty
+  // when the instruction names none, and for LaunchGraduated.
+  bytes Creator = 10;
 }
 
 // LaunchPool is a DEX pool as the trades on it name it.

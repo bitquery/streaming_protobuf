@@ -856,7 +856,12 @@ type TokenLaunch struct {
 	// Launchpad is the launchpad's program.
 	Launchpad []byte `protobuf:"bytes,8,opt,name=Launchpad,proto3" json:"Launchpad,omitempty"`
 	// Pool is the pool the token moved to, for LaunchGraduated. Absent for LaunchStarted.
-	Pool          *LaunchPool `protobuf:"bytes,9,opt,name=Pool,proto3" json:"Pool,omitempty"`
+	Pool *LaunchPool `protobuf:"bytes,9,opt,name=Pool,proto3" json:"Pool,omitempty"`
+	// Creator is the account a LaunchStarted instruction names as the token's creator: its argument
+	// creator when that is an address, as pump.fun's, else its account of that name, as the Raydium
+	// launchpad's and Meteora's. It is the launchpad's word and need not sign the transaction. Empty
+	// when the instruction names none, and for LaunchGraduated.
+	Creator       []byte `protobuf:"bytes,10,opt,name=Creator,proto3" json:"Creator,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -950,6 +955,13 @@ func (x *TokenLaunch) GetLaunchpad() []byte {
 func (x *TokenLaunch) GetPool() *LaunchPool {
 	if x != nil {
 		return x.Pool
+	}
+	return nil
+}
+
+func (x *TokenLaunch) GetCreator() []byte {
+	if x != nil {
+		return x.Creator
 	}
 	return nil
 }
@@ -1177,7 +1189,7 @@ const file_solana_token_creation_block_message_proto_rawDesc = "" +
 	"\x10TokenTransferFee\x12 \n" +
 	"\vBasisPoints\x18\x01 \x01(\rR\vBasisPoints\x12\x18\n" +
 	"\aMaximum\x18\x02 \x01(\x04R\aMaximum\x12\x14\n" +
-	"\x05Epoch\x18\x03 \x01(\x04R\x05Epoch\"\xfa\x02\n" +
+	"\x05Epoch\x18\x03 \x01(\x04R\x05Epoch\"\x94\x03\n" +
 	"\vTokenLaunch\x12*\n" +
 	"\x10TransactionIndex\x18\x01 \x01(\rR\x10TransactionIndex\x12\x1c\n" +
 	"\tSignature\x18\x02 \x01(\fR\tSignature\x12\x1a\n" +
@@ -1187,7 +1199,9 @@ const file_solana_token_creation_block_message_proto_rawDesc = "" +
 	"\bCurrency\x18\x06 \x01(\v2\x19.solana_messages.CurrencyR\bCurrency\x12\"\n" +
 	"\fProtocolName\x18\a \x01(\tR\fProtocolName\x12\x1c\n" +
 	"\tLaunchpad\x18\b \x01(\fR\tLaunchpad\x12/\n" +
-	"\x04Pool\x18\t \x01(\v2\x1b.solana_messages.LaunchPoolR\x04Pool\"r\n" +
+	"\x04Pool\x18\t \x01(\v2\x1b.solana_messages.LaunchPoolR\x04Pool\x12\x18\n" +
+	"\aCreator\x18\n" +
+	" \x01(\fR\aCreator\"r\n" +
 	"\n" +
 	"LaunchPool\x12\x18\n" +
 	"\aAddress\x18\x01 \x01(\fR\aAddress\x12&\n" +
