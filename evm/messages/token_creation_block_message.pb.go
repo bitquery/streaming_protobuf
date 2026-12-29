@@ -263,9 +263,15 @@ type TokenCreation struct {
 	// when two such functions disagree, and for a proxy that can be upgraded. The code may hold the limit
 	// in whole tokens, and an answer worked out from the block's time or number reads no storage either:
 	// a consumer gives it as a limit only beside a supply that is minted and not above it.
-	MaxSupply     []byte `protobuf:"bytes,6,opt,name=MaxSupply,proto3" json:"MaxSupply,omitempty"`
-	unknownFields protoimpl.UnknownFields
-	sizeCache     protoimpl.SizeCache
+	MaxSupply []byte `protobuf:"bytes,6,opt,name=MaxSupply,proto3" json:"MaxSupply,omitempty"`
+	// UserOperationSender is the account an ERC-4337 entry point ran the creating frame for: the sender
+	// of the user operation whose call the frame is under, as the entry point's UserOperationEvent
+	// names it. The transaction's sender (TransactionHeader.From) is then the bundler that carried the
+	// operation, not who created the token. Empty when no user operation of a known entry point holds
+	// the creating frame.
+	UserOperationSender []byte `protobuf:"bytes,7,opt,name=UserOperationSender,proto3" json:"UserOperationSender,omitempty"`
+	unknownFields       protoimpl.UnknownFields
+	sizeCache           protoimpl.SizeCache
 }
 
 func (x *TokenCreation) Reset() {
@@ -336,6 +342,13 @@ func (x *TokenCreation) GetAdmin() *TokenAdmin {
 func (x *TokenCreation) GetMaxSupply() []byte {
 	if x != nil {
 		return x.MaxSupply
+	}
+	return nil
+}
+
+func (x *TokenCreation) GetUserOperationSender() []byte {
+	if x != nil {
+		return x.UserOperationSender
 	}
 	return nil
 }
@@ -643,14 +656,15 @@ const file_evm_token_creation_block_message_proto_rawDesc = "" +
 	"\aChanges\x18\x05 \x03(\v2\x18.evm_messages.TokenEventR\aChanges\x125\n" +
 	"\bLaunches\x18\x06 \x03(\v2\x19.evm_messages.TokenLaunchR\bLaunches\x120\n" +
 	"\x06Curves\x18\a \x03(\v2\x18.evm_messages.TokenCurveR\x06CurvesB\v\n" +
-	"\t_L1Header\"\x99\x02\n" +
+	"\t_L1Header\"\xcb\x02\n" +
 	"\rTokenCreation\x12M\n" +
 	"\x11TransactionHeader\x18\x01 \x01(\v2\x1f.evm_messages.TransactionHeaderR\x11TransactionHeader\x12\x1c\n" +
 	"\tCallIndex\x18\x02 \x01(\rR\tCallIndex\x12\x18\n" +
 	"\aFactory\x18\x03 \x01(\fR\aFactory\x123\n" +
 	"\bCurrency\x18\x04 \x01(\v2\x17.evm_messages.TokenInfoR\bCurrency\x12.\n" +
 	"\x05Admin\x18\x05 \x01(\v2\x18.evm_messages.TokenAdminR\x05Admin\x12\x1c\n" +
-	"\tMaxSupply\x18\x06 \x01(\fR\tMaxSupply\"\xcb\x02\n" +
+	"\tMaxSupply\x18\x06 \x01(\fR\tMaxSupply\x120\n" +
+	"\x13UserOperationSender\x18\a \x01(\fR\x13UserOperationSender\"\xcb\x02\n" +
 	"\vTokenLaunch\x12M\n" +
 	"\x11TransactionHeader\x18\x01 \x01(\v2\x1f.evm_messages.TransactionHeaderR\x11TransactionHeader\x12\x1a\n" +
 	"\bLogIndex\x18\x02 \x01(\rR\bLogIndex\x12,\n" +

@@ -1987,7 +1987,12 @@ type Creation struct {
 	Deployer string `protobuf:"bytes,4,opt,name=Deployer,proto3" json:"Deployer,omitempty"`
 	// Factory is the contract or program that created the token on the deployer's behalf: an EVM
 	// factory, a Solana launchpad. Empty when the deployer created it directly.
-	Factory       string `protobuf:"bytes,5,opt,name=Factory,proto3" json:"Factory,omitempty"`
+	Factory string `protobuf:"bytes,5,opt,name=Factory,proto3" json:"Factory,omitempty"`
+	// Creator is the account the token was created for: on an EVM network the sender of the ERC-4337
+	// user operation that holds the creation, the Deployer then being the bundler that carried it;
+	// otherwise the Deployer. Empty in a row of a token whose creation was read before the field
+	// existed.
+	Creator       string `protobuf:"bytes,6,opt,name=Creator,proto3" json:"Creator,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -2053,6 +2058,13 @@ func (x *Creation) GetDeployer() string {
 func (x *Creation) GetFactory() string {
 	if x != nil {
 		return x.Factory
+	}
+	return ""
+}
+
+func (x *Creation) GetCreator() string {
+	if x != nil {
+		return x.Creator
 	}
 	return ""
 }
@@ -2826,13 +2838,14 @@ const file_market_price_index_proto_rawDesc = "" +
 	"\x13DefaultAccountState\x18\x06 \x01(\tR\x13DefaultAccountState\x12*\n" +
 	"\x10TransferFeeEpoch\x18\a \x01(\x04R\x10TransferFeeEpoch\x12F\n" +
 	"\x1ePreviousTransferFeeBasisPoints\x18\b \x01(\rR\x1ePreviousTransferFeeBasisPoints\x12>\n" +
-	"\x1aPreviousTransferFeeMaximum\x18\t \x01(\tR\x1aPreviousTransferFeeMaximum\"\x8c\x01\n" +
+	"\x1aPreviousTransferFeeMaximum\x18\t \x01(\tR\x1aPreviousTransferFeeMaximum\"\xa6\x01\n" +
 	"\bCreation\x12\x12\n" +
 	"\x04Time\x18\x01 \x01(\rR\x04Time\x12\x14\n" +
 	"\x05Block\x18\x02 \x01(\x04R\x05Block\x12 \n" +
 	"\vTransaction\x18\x03 \x01(\tR\vTransaction\x12\x1a\n" +
 	"\bDeployer\x18\x04 \x01(\tR\bDeployer\x12\x18\n" +
-	"\aFactory\x18\x05 \x01(\tR\aFactory\"\xad\x06\n" +
+	"\aFactory\x18\x05 \x01(\tR\aFactory\x12\x18\n" +
+	"\aCreator\x18\x06 \x01(\tR\aCreator\"\xad\x06\n" +
 	"\vAuthorities\x12$\n" +
 	"\rMintAuthority\x18\x01 \x01(\tR\rMintAuthority\x12(\n" +
 	"\x0fFreezeAuthority\x18\x02 \x01(\tR\x0fFreezeAuthority\x12(\n" +

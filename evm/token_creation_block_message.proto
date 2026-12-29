@@ -57,6 +57,12 @@ message TokenCreation {
   // in whole tokens, and an answer worked out from the block's time or number reads no storage either:
   // a consumer gives it as a limit only beside a supply that is minted and not above it.
   bytes MaxSupply = 6;
+  // UserOperationSender is the account an ERC-4337 entry point ran the creating frame for: the sender
+  // of the user operation whose call the frame is under, as the entry point's UserOperationEvent
+  // names it. The transaction's sender (TransactionHeader.From) is then the bundler that carried the
+  // operation, not who created the token. Empty when no user operation of a known entry point holds
+  // the creating frame.
+  bytes UserOperationSender = 7;
 }
 
 // LaunchKind is what a launchpad did with a token.
