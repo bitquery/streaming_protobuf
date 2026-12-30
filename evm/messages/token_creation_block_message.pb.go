@@ -132,9 +132,11 @@ func (CurveMeasure) EnumDescriptor() ([]byte, []int) {
 
 // TokenCreationBlockMessage is one block's new fungible tokens: each contract that a frame created
 // (CREATE, CREATE2, or a transaction with no recipient) and that, in the same transaction, emitted a
-// Transfer from the zero address or had a balance moved. Only frames that stood are read: the
-// transaction succeeded and no frame on the creating frame's path reverted. A token created without
-// minting is not here; it is first seen with its first transfer. Creations are in the block's order,
+// Transfer from the zero address or had a balance moved; and each token its network runs itself (Base's
+// B20, BNB Smart Chain's CAS20), which no frame creates: the network's factory makes it in a call and
+// logs it. Only frames that stood are read: the transaction succeeded and no frame on the creating
+// frame's path reverted. A contract's token created without minting is not here; it is first seen with
+// its first transfer. Creations are in the block's order,
 // by transaction index, then CallIndex; a block with no creation, no change and no launch publishes
 // nothing.
 // Guide: streaming_processor_trading _docs/topics/rwa-metadata/README.md.
@@ -245,10 +247,13 @@ type TokenCreation struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
 	// TransactionHeader is the creating transaction: its hash, its index and its sender (From).
 	TransactionHeader *TransactionHeader `protobuf:"bytes,1,opt,name=TransactionHeader,proto3" json:"TransactionHeader,omitempty"`
-	// CallIndex is the index of the frame that created the contract, as ParsedAbiCallHeader.Index.
+	// CallIndex is the index of the frame that made the token, as ParsedAbiCallHeader.Index: the frame
+	// that ran CREATE or CREATE2 for a contract, and for a native token the call of the network's factory
+	// that made it. One frame makes one token.
 	CallIndex uint32 `protobuf:"varint,2,opt,name=CallIndex,proto3" json:"CallIndex,omitempty"`
-	// Factory is the contract whose frame ran CREATE or CREATE2; empty when the transaction itself
-	// deployed the token, its sender then being the deployer.
+	// Factory is the contract whose frame ran CREATE or CREATE2, and for a native token the contract that
+	// called the network's factory; empty when the transaction itself deployed the token or called the
+	// network's factory, its sender then being the deployer.
 	Factory []byte `protobuf:"bytes,3,opt,name=Factory,proto3" json:"Factory,omitempty"`
 	// Currency is the token as the processor read it at this block: its address, name, symbol,
 	// decimals, total supply, standard, and Rwa when it is an issuer's.

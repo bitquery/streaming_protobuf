@@ -86,7 +86,8 @@ type ProxyKind int32
 const (
 	// ProxyUnknown: the processor could not tell.
 	ProxyKind_ProxyUnknown ProxyKind = 0
-	// ProxyNone: the token runs its own code.
+	// ProxyNone: the token runs its own code, or is a native token, whose logic only an upgrade of its
+	// network changes.
 	ProxyKind_ProxyNone ProxyKind = 1
 	// ProxyClone: an ERC-1167 minimal clone. Its target is fixed in its code: it cannot be upgraded.
 	ProxyKind_ProxyClone ProxyKind = 2
@@ -448,7 +449,8 @@ func (x *RoleMember) GetAccount() []byte {
 	return nil
 }
 
-// TokenCode is the code the processor read for a token's functions.
+// TokenCode is the code the processor read for a token's functions; for a native token, the one byte
+// its account holds, with the functions its network's specification gives every such token.
 type TokenCode struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
 	// Address is the contract whose code was read.
