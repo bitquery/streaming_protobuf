@@ -95,6 +95,12 @@ message TokenLaunch {
   // Pool is the pool the token graduated to, or was put into. Absent for LaunchStarted, and for the
   // others when the transaction's logs name no pool of the token.
   LaunchPool Pool = 7;
+  // Uri is where the launchpad's log says the token's metadata is: the text as the log gives it when it
+  // is a link, a scheme, :// and something after, or ipfs:// before a bare IPFS content id. It is whoever
+  // launched the token's text, of any scheme, never fetched or checked. Empty when the event states no
+  // such text, and for a text that is neither, is longer than 512 bytes, is not valid UTF-8, or has a
+  // space or a character that is not printed in it.
+  string Uri = 8;
 }
 
 // CurveMeasure is what a launchpad counts to tell that a bonding curve is complete.

@@ -371,7 +371,13 @@ type TokenLaunch struct {
 	Launchpad []byte `protobuf:"bytes,6,opt,name=Launchpad,proto3" json:"Launchpad,omitempty"`
 	// Pool is the pool the token graduated to, or was put into. Absent for LaunchStarted, and for the
 	// others when the transaction's logs name no pool of the token.
-	Pool          *LaunchPool `protobuf:"bytes,7,opt,name=Pool,proto3" json:"Pool,omitempty"`
+	Pool *LaunchPool `protobuf:"bytes,7,opt,name=Pool,proto3" json:"Pool,omitempty"`
+	// Uri is where the launchpad's log says the token's metadata is: the text as the log gives it when it
+	// is a link, a scheme, :// and something after, or ipfs:// before a bare IPFS content id. It is whoever
+	// launched the token's text, of any scheme, never fetched or checked. Empty when the event states no
+	// such text, and for a text that is neither, is longer than 512 bytes, is not valid UTF-8, or has a
+	// space or a character that is not printed in it.
+	Uri           string `protobuf:"bytes,8,opt,name=Uri,proto3" json:"Uri,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -453,6 +459,13 @@ func (x *TokenLaunch) GetPool() *LaunchPool {
 		return x.Pool
 	}
 	return nil
+}
+
+func (x *TokenLaunch) GetUri() string {
+	if x != nil {
+		return x.Uri
+	}
+	return ""
 }
 
 // TokenCurve is how far the sale of a token on a launchpad's bonding curve stands after a log of the
@@ -664,7 +677,7 @@ const file_evm_token_creation_block_message_proto_rawDesc = "" +
 	"\bCurrency\x18\x04 \x01(\v2\x17.evm_messages.TokenInfoR\bCurrency\x12.\n" +
 	"\x05Admin\x18\x05 \x01(\v2\x18.evm_messages.TokenAdminR\x05Admin\x12\x1c\n" +
 	"\tMaxSupply\x18\x06 \x01(\fR\tMaxSupply\x120\n" +
-	"\x13UserOperationSender\x18\a \x01(\fR\x13UserOperationSender\"\xcb\x02\n" +
+	"\x13UserOperationSender\x18\a \x01(\fR\x13UserOperationSender\"\xdd\x02\n" +
 	"\vTokenLaunch\x12M\n" +
 	"\x11TransactionHeader\x18\x01 \x01(\v2\x1f.evm_messages.TransactionHeaderR\x11TransactionHeader\x12\x1a\n" +
 	"\bLogIndex\x18\x02 \x01(\rR\bLogIndex\x12,\n" +
@@ -672,7 +685,8 @@ const file_evm_token_creation_block_message_proto_rawDesc = "" +
 	"\bCurrency\x18\x04 \x01(\v2\x17.evm_messages.TokenInfoR\bCurrency\x12\"\n" +
 	"\fProtocolName\x18\x05 \x01(\tR\fProtocolName\x12\x1c\n" +
 	"\tLaunchpad\x18\x06 \x01(\fR\tLaunchpad\x12,\n" +
-	"\x04Pool\x18\a \x01(\v2\x18.evm_messages.LaunchPoolR\x04Pool\"\xce\x02\n" +
+	"\x04Pool\x18\a \x01(\v2\x18.evm_messages.LaunchPoolR\x04Pool\x12\x10\n" +
+	"\x03Uri\x18\b \x01(\tR\x03Uri\"\xce\x02\n" +
 	"\n" +
 	"TokenCurve\x12*\n" +
 	"\x10TransactionIndex\x18\x01 \x01(\rR\x10TransactionIndex\x12\x1a\n" +
