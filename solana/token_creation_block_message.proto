@@ -170,7 +170,8 @@ message TokenTransferFee {
 // Symbol, Uri together, UpdateAuthority, IsMutable), and a Metaplex metadata account created
 // after the mint (all six metadata fields, MetadataAddress included); the Token-2022 metadata
 // pointer's initialize and update (MetadataAddress), the metadata extension's initialize (all
-// six), field update (Name, Symbol or Uri) and authority update (UpdateAuthority, IsMutable).
+// six), field update (Name, Symbol or Uri) and authority update (UpdateAuthority, IsMutable);
+// MintTo, MintToChecked, Burn and BurnChecked of a mint (TotalSupply).
 // Token-2022 metadata is mutable while it has an update authority.
 enum TokenField {
   TokenFieldUnknown = 0;
@@ -194,6 +195,11 @@ enum TokenField {
   TokenFieldTransferHookProgram = 12;
   // DefaultFrozen, as the default account state's update gave it.
   TokenFieldDefaultAccountState = 13;
+  // TotalSupply of Currency: the mint's raw supply after the transaction, which minted or burnt it
+  // without creating it. It is the supply the node states before the transaction, more what the
+  // transaction minted, less what it burnt; zero is a supply of zero. A mint of no decimals whose
+  // supply was one before the transaction or is one after it is an NFT and has no such change.
+  TokenFieldTotalSupply = 14;
 }
 
 // LaunchKind is what a launchpad did with a token.

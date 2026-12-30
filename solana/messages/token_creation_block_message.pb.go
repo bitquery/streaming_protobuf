@@ -128,7 +128,8 @@ func (TokenExtension) EnumDescriptor() ([]byte, []int) {
 // Symbol, Uri together, UpdateAuthority, IsMutable), and a Metaplex metadata account created
 // after the mint (all six metadata fields, MetadataAddress included); the Token-2022 metadata
 // pointer's initialize and update (MetadataAddress), the metadata extension's initialize (all
-// six), field update (Name, Symbol or Uri) and authority update (UpdateAuthority, IsMutable).
+// six), field update (Name, Symbol or Uri) and authority update (UpdateAuthority, IsMutable);
+// MintTo, MintToChecked, Burn and BurnChecked of a mint (TotalSupply).
 // Token-2022 metadata is mutable while it has an update authority.
 type TokenField int32
 
@@ -154,6 +155,11 @@ const (
 	TokenField_TokenFieldTransferHookProgram TokenField = 12
 	// DefaultFrozen, as the default account state's update gave it.
 	TokenField_TokenFieldDefaultAccountState TokenField = 13
+	// TotalSupply of Currency: the mint's raw supply after the transaction, which minted or burnt it
+	// without creating it. It is the supply the node states before the transaction, more what the
+	// transaction minted, less what it burnt; zero is a supply of zero. A mint of no decimals whose
+	// supply was one before the transaction or is one after it is an NFT and has no such change.
+	TokenField_TokenFieldTotalSupply TokenField = 14
 )
 
 // Enum value maps for TokenField.
@@ -173,6 +179,7 @@ var (
 		11: "TokenFieldPermanentDelegate",
 		12: "TokenFieldTransferHookProgram",
 		13: "TokenFieldDefaultAccountState",
+		14: "TokenFieldTotalSupply",
 	}
 	TokenField_value = map[string]int32{
 		"TokenFieldUnknown":             0,
@@ -189,6 +196,7 @@ var (
 		"TokenFieldPermanentDelegate":   11,
 		"TokenFieldTransferHookProgram": 12,
 		"TokenFieldDefaultAccountState": 13,
+		"TokenFieldTotalSupply":         14,
 	}
 )
 
@@ -1238,7 +1246,7 @@ const file_solana_token_creation_block_message_proto_rawDesc = "" +
 	"\"TokenExtensionConfidentialMintBurn\x10\r\x12 \n" +
 	"\x1cTokenExtensionScaledUiAmount\x10\x0e\x12\x1a\n" +
 	"\x16TokenExtensionPausable\x10\x0f\x12\"\n" +
-	"\x1eTokenExtensionPermissionedBurn\x10\x10*\x8f\x03\n" +
+	"\x1eTokenExtensionPermissionedBurn\x10\x10*\xaa\x03\n" +
 	"\n" +
 	"TokenField\x12\x15\n" +
 	"\x11TokenFieldUnknown\x10\x00\x12\x12\n" +
@@ -1255,7 +1263,8 @@ const file_solana_token_creation_block_message_proto_rawDesc = "" +
 	"\x12\x1f\n" +
 	"\x1bTokenFieldPermanentDelegate\x10\v\x12!\n" +
 	"\x1dTokenFieldTransferHookProgram\x10\f\x12!\n" +
-	"\x1dTokenFieldDefaultAccountState\x10\r*G\n" +
+	"\x1dTokenFieldDefaultAccountState\x10\r\x12\x19\n" +
+	"\x15TokenFieldTotalSupply\x10\x0e*G\n" +
 	"\n" +
 	"LaunchKind\x12\x11\n" +
 	"\rLaunchUnknown\x10\x00\x12\x11\n" +
