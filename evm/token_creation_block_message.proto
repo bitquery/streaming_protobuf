@@ -22,10 +22,14 @@ message TokenCreationBlockMessage {
   optional BlockHeader L1Header = 3;
   repeated TokenCreation Creations = 4;
   // Changes are the facts of this block's logs that change who may change a token the processor
-  // knows: the kinds ControlChanged (Subject "owner", "admin" or "authority"), RoleGranted,
-  // RoleRevoked, Upgraded, Paused and Unpaused, in the shape, the order and with the keys of
-  // TokenEventBlockMessage, for any token, not only the registry's. An Upgraded fact carries the
-  // token's TokenAdmin as its new code shows it.
+  // knows, what the token states of itself, or the most of it that can exist: the kinds
+  // ControlChanged (Subject "owner", "admin" or "authority"), RoleGranted, RoleRevoked, Upgraded,
+  // Paused, Unpaused, MetadataChanged (Subject "contract_uri", "name" or "symbol") and
+  // SupplyCapChanged, in the shape, the order and with the keys of TokenEventBlockMessage, for any
+  // token, not only the registry's. An Upgraded fact carries the token's TokenAdmin as its new code
+  // shows it. A SupplyCapChanged fact is of a native token, whether or not the processor knew it
+  // before. What a token logs in its creating transaction is its creation's and no change, but for
+  // the link it states there when no launch of that transaction states the same.
   repeated TokenEvent Changes = 5;
   // Launches are what the launchpads the processor reads say in this block's logs of the tokens they
   // sell: put on sale on a curve, moved to a DEX pool, or put straight into one. They are in the order
@@ -53,14 +57,20 @@ message TokenCreation {
   TokenInfo Currency = 4;
   // Admin is who may change the token and which privileged functions its code has, at this block.
   TokenAdmin Admin = 5;
-  // MaxSupply is the most of the token that can exist, as the code the token runs holds it: what its
-  // cap(), maxSupply() or MAX_SUPPLY() answers at this block, big-endian, as the function gives it. It
-  // is set only for an answer the call reads no storage for, in an ERC-20 token whose code cannot be
-  // replaced (Admin.ProxyKind is ProxyNone or ProxyClone). Empty when the code has no such function,
-  // when its answer is zero or the largest number a word holds, is read from storage or was not read,
-  // when two such functions disagree, and for a proxy that can be upgraded. The code may hold the limit
-  // in whole tokens, and an answer worked out from the block's time or number reads no storage either:
-  // a consumer gives it as a limit only beside a supply that is minted and not above it.
+  // MaxSupply is the most of the token that can exist, big-endian. Of a contract it is what the code
+  // the token runs holds: what its cap(), maxSupply() or MAX_SUPPLY() answers at this block, as the
+  // function gives it. It is set only for an answer the call reads no storage for, in an ERC-20 token
+  // whose code cannot be replaced (Admin.ProxyKind is ProxyNone or ProxyClone). Empty when the code has
+  // no such function, when its answer is zero or the largest number a word holds, is read from storage
+  // or was not read, when two such functions disagree, and for a proxy that can be upgraded. The code
+  // may hold the limit in whole tokens, and an answer worked out from the block's time or number reads
+  // no storage either: a consumer gives it as a limit only beside a supply that is minted and not above
+  // it. Of a native token (Base's B20, BNB Smart Chain's CAS20) it is the supply cap its creating
+  // transaction left in force: the new cap of the last SupplyCapUpdated the token logged in it. It is
+  // empty when the token logged no cap or the largest uint128, which both stand for no cap, and for a
+  // cap of zero. That cap is no constant: the token's admin role can move it later, by a log each
+  // time, which Changes carries as a SupplyCapChanged fact, and this field is the cap as of the
+  // creation.
   bytes MaxSupply = 6;
   // UserOperationSender is the account an ERC-4337 entry point ran the creating frame for: the sender
   // of the user operation whose call the frame is under, as the entry point's UserOperationEvent

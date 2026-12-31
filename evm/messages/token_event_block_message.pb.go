@@ -83,6 +83,13 @@ const (
 	// and Actor are empty, since the log names neither.
 	TokenEventKind_Minted TokenEventKind = 20
 	TokenEventKind_Burned TokenEventKind = 21
+	// SupplyCapChanged: the most of the token that can exist was set anew by a log of the token itself:
+	// the SupplyCapUpdated of a token its network runs (Base's B20, BNB Smart Chain's CAS20). Amount is
+	// the new cap; it is empty when the new cap is the largest uint128, which stands for none, and when
+	// it is zero. Actor is who set it, and Subject is empty. The log's data holds the cap before and the
+	// new one as the token wrote them. A transaction gives one such fact for a token, of the last cap
+	// the token logged in it.
+	TokenEventKind_SupplyCapChanged TokenEventKind = 22
 )
 
 // Enum value maps for TokenEventKind.
@@ -110,6 +117,7 @@ var (
 		19: "Unrecognized",
 		20: "Minted",
 		21: "Burned",
+		22: "SupplyCapChanged",
 	}
 	TokenEventKind_value = map[string]int32{
 		"UnknownTokenEvent":          0,
@@ -134,6 +142,7 @@ var (
 		"Unrecognized":               19,
 		"Minted":                     20,
 		"Burned":                     21,
+		"SupplyCapChanged":           22,
 	}
 )
 
@@ -278,11 +287,16 @@ type TokenEvent struct {
 	Actor []byte `protobuf:"bytes,18,opt,name=Actor,proto3" json:"Actor,omitempty"`
 	// Signature is the event's signature, "MultiplierUpdated(uint256)"; empty for Unrecognized.
 	Signature string `protobuf:"bytes,19,opt,name=Signature,proto3" json:"Signature,omitempty"`
-	// Uri is where the details the event points to are (an announcement's), as the issuer wrote it;
-	// it is never fetched. Empty when the event names none.
+	// Uri is where the details the event points to are (an announcement's), as the issuer wrote it. Of
+	// a MetadataChanged fact of Subject "contract_uri" whose log states the text of the token's link it
+	// is the link that text is, by the rule of TokenLaunch.Uri: NewText is the text as the token wrote
+	// it, and Uri is empty when that text is no link. It is never fetched. Empty when the event names
+	// none.
 	Uri string `protobuf:"bytes,20,opt,name=Uri,proto3" json:"Uri,omitempty"`
-	// Amount is the token amount of a Minted or Burned fact in the token's smallest unit, big-endian and
-	// unsigned, as TokenTransfer.Amount; empty for the other kinds.
+	// Amount is the token amount of a Minted or Burned fact, and the new supply cap of a
+	// SupplyCapChanged fact, in the token's smallest unit, big-endian and unsigned, as
+	// TokenTransfer.Amount; empty for the other kinds, and for a SupplyCapChanged fact that leaves no
+	// cap to state.
 	Amount []byte `protobuf:"bytes,21,opt,name=Amount,proto3" json:"Amount,omitempty"`
 	// Admin is the token's TokenAdmin as its new code shows it, on an Upgraded fact of
 	// TokenCreationBlockMessage.Changes. Absent on every other fact, and on TokenEventBlockMessage.
@@ -514,7 +528,7 @@ const file_evm_token_event_block_message_proto_rawDesc = "" +
 	"\tSignature\x18\x13 \x01(\tR\tSignature\x12\x10\n" +
 	"\x03Uri\x18\x14 \x01(\tR\x03Uri\x12\x16\n" +
 	"\x06Amount\x18\x15 \x01(\fR\x06Amount\x12.\n" +
-	"\x05Admin\x18\x16 \x01(\v2\x18.evm_messages.TokenAdminR\x05Admin*\x91\x03\n" +
+	"\x05Admin\x18\x16 \x01(\v2\x18.evm_messages.TokenAdminR\x05Admin*\xa7\x03\n" +
 	"\x0eTokenEventKind\x12\x15\n" +
 	"\x11UnknownTokenEvent\x10\x00\x12\x12\n" +
 	"\x0eControlChanged\x10\x01\x12\x0f\n" +
@@ -543,7 +557,8 @@ const file_evm_token_event_block_message_proto_rawDesc = "" +
 	"\n" +
 	"\x06Minted\x10\x14\x12\n" +
 	"\n" +
-	"\x06Burned\x10\x15b\x06proto3"
+	"\x06Burned\x10\x15\x12\x14\n" +
+	"\x10SupplyCapChanged\x10\x16b\x06proto3"
 
 var (
 	file_evm_token_event_block_message_proto_rawDescOnce sync.Once
